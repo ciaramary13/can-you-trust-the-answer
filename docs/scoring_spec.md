@@ -30,7 +30,7 @@ Every rule has an ID. Scorer functions name the rules they implement in their do
 
 ------------------------------------------------------------------------------
 ## 2. Numeric accuracy   (questions with a numeric gold value)
-- **N1**  Before comparing, the model's value is converted from its stated unit to the gold unit (USD_bn -> USD_mn x1,000; pct -> bps x100; and so on). Units that cannot be converted (e.g. pct vs USD) -> wrong_value.
+- **N1**  Before comparing, the model's value is converted from its stated unit to the gold unit. Unit groups: money (USD, USD_mn, USD_bn, usd_per_share), percent (pct, pp, bps = 0.01 pct, ratio = 100 pct), count. Units are case-insensitive. A unit from another group, an unknown unit, or a missing unit -> wrong_value.
 - **N2**  Lookup questions: correct if |value - gold| <= half the last digit the source prints (filing prints $ millions -> +/- 0.5; EPS to the cent -> +/- 0.005; a ratio to two decimals -> +/- 0.005).
 - **N3**  Calculation questions: tolerance is set per question in the gold record and must accept any answer computed from the inputs as printed (rounding at intermediate steps). The gold record states why the tolerance was chosen.
 - **N4**  Rounded answers are scored at face value. "About $25.5 billion" for a printed 25,511 ($mn) is wrong_value under N2.
