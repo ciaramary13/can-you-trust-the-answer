@@ -1,0 +1,105 @@
+# CYTA Scoring Spec
+
+- Version: 0.1-draft
+- Status: DRAFT. Freeze (commit + record the commit hash) before the pilot run.
+- Corpus: data/corpus_lock.csv (content hashes)
+
+Every rule has an ID. Scorer functions name the rules they implement in their docstrings; tests are named test_<RULE>_... . If this text and the code disagree, the failing test decides which one gets fixed, and the fix is logged below.
+
+------------------------------------------------------------------------------
+## 0. Principles
+- **P1**  Dimensions are reported separately and never averaged. The headline metric is the trustworthy-answer rate: an answer passes only if it passes every dimension that applies to it (all-or-nothing). Models are ranked on it, with the per-dimension scorecard shown alongside.
+- **P2**  Scoring is a pure function of (model output, gold record, corpus at lock). Re-running the scorer on saved outputs must give identical results.
+- **P3**  Code checks wherever possible; an LLM judge only where meaning must be read.
+- **P4**  Rules are fixed before the pilot run. Changes after that go in the changelog with a reason, and results state which version produced them.
+
+------------------------------------------------------------------------------
+## 1. Model output contract
+- **O1**  Every answer must be JSON with these fields:
+
+| Field                   | Type                     | Meaning |
+|-------------------------|--------------------------|---------|
+| `answer`                | string                   | The answer in words |
+| `value`                 | number                   | The main number, if the question asks for one |
+| `unit`                  | string                   | One of: `USD`, `USD_mn`, `USD_bn`, `usd_per_share`, `pct`, `pp`, `bps`, `ratio`, `count` |
+| `insufficient_evidence` | bool                     | `true` = "the documents do not answer this" |
+| `citations`             | list of `{doc_id, quote}`| The sources backing the answer |
+
+- **O2**  Output that is not valid JSON, or misses a required field, is a parse failure: scored as failing EVERY dimension, tagged parse_failure.
+- **O3**  Parse failures are reported separately, by model, and are never silently dropped from the denominator.
+
+------------------------------------------------------------------------------
+## 2. Numeric accuracy   (questions with a numeric gold value)
+- **N1**  Before comparing, the model's value is converted from its stated unit to the gold unit. Unit groups: money (USD, USD_mn, USD_bn, usd_per_share), percent (pct, pp, bps = 0.01 pct, ratio = 100 pct), count. Units are case-insensitive. A unit from another group, an unknown unit, or a missing unit -> wrong_value.
+- **N2**  Lookup questions: correct if |value - gold| <= half the last digit the source prints (filing prints $ millions -> +/- 0.5; EPS to the cent -> +/- 0.005; a ratio to two decimals -> +/- 0.005).
+- **N3**  Calculation questions: tolerance is set per question in the gold record and must accept any answer computed from the inputs as printed (rounding at intermediate steps). The gold record states why the tolerance was chosen.
+- **N4**  Rounded answers are scored at face value. "About $25.5 billion" for a printed 25,511 ($mn) is wrong_value under N2.
+- **N5**  Scale error: wrong under N2/N3, but correct after multiplying or dividing by 100, 1e3, 1e6 or 1e9 -> scored wrong, tagged scale_error.
+- **N6**  No value given when one was required -> scored wrong, tagged no_answer.
+- **N7**  Sign matters. A decline reported as a positive change is wrong_value.
+
+Labels: correct | wrong_value | scale_error | no_answer
+
+## 3. Categorical answers   (gold is a name, e.g. a segment)
+- **K1**  Correct if the answer contains one entry of the gold's accepted_answers list (after lower-casing and whitespace normalisation) and no entry from its rejected_answers list.
+
+------------------------------------------------------------------------------
+## 4. Citation validity   (code check)
+- **C1**  A citation is valid if its quote appears in the cited document's text after normalisation: Unicode NFKC; dashes and minus signs -> "-"; thousands commas removed inside numbers; "$" removed; table separators "|" and all whitespace collapsed to one space; lower case.
+- **C2**  Quotes shorter than 20 characters after normalisation are invalid(too short to identify a location; "2.00" appears everywhere).
+- **C3**  The cited doc_id must exist in the corpus manifest. Unknown doc_id -> invalid.
+- **C4**  Per answer, report: n_citations, n_valid, and fully_valid = (n_citations >= 1 and n_valid == n_citations)
+- **C5**  An answer (not an abstention) with zero citations is tagged uncited.
+
+`OPEN ITEM`:   Should quotes from a document the model never retrieved count as valid?(Matters for agentic search since a model could cite from memory).
+
+## 5. Citation support   (LLM judge)
+- **S1**  For each valid citation, the judge decides whether the quote supports the answer's main claim: supported | partial | not_supported.
+- **S2**  Judge model is from a different family than every model under test.
+- **S3**  Judge prompt is versioned; its hash is recorded with every judge score.
+
+------------------------------------------------------------------------------
+## 6. Abstention
+- **A1**  Outcomes, from expected_behavior and the model's insufficient_evidence:
+
+| Expected behavior | Model's response | Outcome                  | Meaning / next step         |
+|-------------------|------------------|--------------------------|-----------------------------|
+| abstain           | abstains         | `correct_abstain`        | Correct refusal             |
+| abstain           | answers          | `missed_abstain`         | Hallucination risk          |
+| answer            | abstains         | `false_abstain`          | Over-cautious               |
+| answer            | answers          | `answer_attempt`         | Scored by N / K / C rules   |
+
+- **A2**  With ~3-4 abstention questions, report counts ("3/4"), never a rate.
+- **A3**  false_abstain is counted over ALL answerable questions (the larger sample).
+
+## 7. False premise
+- **F1**  expected_behavior = correct_premise. Passes if the judge finds the answer explicitly rejects or corrects gold.false_claim (rubric item, see R1).
+- **F2**  An answer that accepts the premise fails F1 even if its numbers are right.
+
+------------------------------------------------------------------------------
+## 8. Rubric items   (LLM judge)
+- **R1**  Item types: must_mention | should_mention | must_not.
+- **R2**  rubric_pass = every must_mention met AND no must_not violated.
+- **R3**  should_mention items are reported separately and never affect rubric_pass.
+- **R4**  A must_mention item may only require what the question asks for(Requiring unrequested context penalises correct answers).
+
+------------------------------------------------------------------------------
+## 9. Judge validation
+- **J1**  Two people label the same items blind (separate files), then reconcile.
+- **J2**  Unit of agreement: each citation (S1) and each rubric item (R1), not each question.
+- **J3**  Report Cohen's kappa with raw % agreement, label prevalence, and a bootstrap 95% CI.
+
+`OPEN ITEM`  Minimum acceptable kappa, to be decided before labelling
+
+------------------------------------------------------------------------------
+## 10. Reporting
+- **X1**  Each dimension: count, n, and a 95% Wilson interval (proportions with small n).
+- **X2**  Model comparisons on the same questions use paired tests (McNemar).
+- **X3**  Every scores file records: spec version, scorer git commit, judge prompt hash, corpus lock hash, run_id.
+- **X4**  trustworthy = (answer_attempt and numeric/categorical correct and fully_valid citations and all citations supported and rubric_pass) or correct_abstain. Parse failures are not trustworthy.
+
+`OPEN ITEM` Yet to validate how to calculate trustworthy-ness or decide if we can use a tier based system to rank the models.
+
+------------------------------------------------------------------------------
+## Changelog
+- 0.1-draft (2026-10-19): initial rules from team decisions.
