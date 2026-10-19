@@ -1,0 +1,12 @@
+.env
+data/raw/
+data/corpus/
+data/pdf
+data/index/
+runs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+Thumbs.db
+.vscode/
