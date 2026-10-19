@@ -18,8 +18,10 @@ from ingest import (
     quarter_for_earnings_8k,
     select_filings,
     wctq_doc_id,
+    build_lock,
+    canonical_bytes,
+    compare_lock
 )
-
 
 def test_accession_nodash():
     assert accession_nodash("0001628280-26-054343") == "000162828026054343"
@@ -160,3 +162,45 @@ def test_coverage_and_duplicates():
             {"doc_id": "A", "ticker": "JPM", "period_end": "2026-09-30", "role": "deck"}]
     assert coverage(rows) == {("JPM", "2026Q3"): {"release", "deck"}}
     assert duplicate_ids(rows) == ["A"]
+
+# --- corpus lock -----------------------------------------------------------------
+
+# Two real downloads of the same SEC file differ only in this injected script
+FILING = b"<html><body><p>Net interest income 27,036</p>\n%s</body></html>\n"
+DOWNLOAD_1 = FILING % b'<script type="text/javascript"  src="/ZKIQkH/5jIN4S/q/Itm/RQU0NDU"></script>'
+DOWNLOAD_2 = FILING % b'<script type="text/javascript"  src="/4k06Qn/dnFL/JpI/pHn/QMTtgcXU"></script>'
+
+
+def test_canonical_bytes_ignores_sec_script_and_line_endings():
+    assert DOWNLOAD_1 != DOWNLOAD_2
+    assert canonical_bytes(DOWNLOAD_1) == canonical_bytes(DOWNLOAD_2)
+    assert canonical_bytes(DOWNLOAD_1.replace(b"\n", b"\r\n")) == canonical_bytes(DOWNLOAD_2)
+    assert b"Net interest income 27,036" in canonical_bytes(DOWNLOAD_1)
+
+
+def test_canonical_bytes_keeps_a_real_change():
+    edited = DOWNLOAD_2.replace(b"27,036", b"27,063")
+    assert canonical_bytes(DOWNLOAD_1) != canonical_bytes(edited)
+
+
+def test_build_lock_same_content_hash_for_two_downloads(tmp_path):
+    (tmp_path / "A.htm").write_bytes(DOWNLOAD_1)
+    (tmp_path / "B.htm").write_bytes(DOWNLOAD_2)
+    a, b = build_lock([{"doc_id": "A", "wctq_doc_id": "W"},
+                       {"doc_id": "B", "wctq_doc_id": "W"}], tmp_path)
+    assert a["content_sha256"] == b["content_sha256"]
+    assert a["raw_sha256"] != b["raw_sha256"]
+    assert a["bytes"] == len(DOWNLOAD_1)
+
+
+def test_build_lock_fails_on_missing_file(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        build_lock([{"doc_id": "A", "wctq_doc_id": "W"}], tmp_path)
+
+
+def test_compare_lock_reports_every_kind_of_difference():
+    locked = [{"doc_id": "A", "content_sha256": "1"}, {"doc_id": "B", "content_sha256": "2"}]
+    current = [{"doc_id": "A", "content_sha256": "1x"}, {"doc_id": "C", "content_sha256": "3"}]
+    assert compare_lock(locked, current) == [
+        "CHANGED  A", "MISSING  B (in lock, not in manifest)", "UNLOCKED C (in manifest, not in lock)"]
+    assert compare_lock(locked, locked) == []

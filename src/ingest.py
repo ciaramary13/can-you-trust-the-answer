@@ -90,6 +90,9 @@ RAW_DIR = DATA_DIR / "raw"  # gitignored: large, rebuildable from the manifest
 CANDIDATES_PATH = DATA_DIR / "manifest_candidates.csv"
 MANIFEST_PATH = DATA_DIR / "manifest.csv"  # committed: the reviewed list
 
+LOCK_PATH = DATA_DIR / "corpus_lock.csv"   # committed: SHA-256 of every corpus file
+LOCK_COLUMNS = ["doc_id", "content_sha256", "raw_sha256", "bytes", "wctq_doc_id"]
+
 MANIFEST_COLUMNS = [
     "doc_id", "ticker", "cik", "form", "period_end", "kind", "exhibit", "role",
     "accession", "filed", "report_date", "items", "url", "wctq_doc_id",
@@ -392,13 +395,92 @@ def download(client: SecClient) -> list[dict]:
     return results
 
 
+# SEC's servers append a bot-protection script with a RANDOM path to every file
+# they serve, just before </body>, e.g.
+#   <script type="text/javascript"  src="/4k06Qn/dnFL/JpI/..."></script></body>
+# So two downloads of the same filing never have the same raw hash. Git on
+# Windows can also turn LF line endings into CRLF. The content hash ignores both.
+SEC_INJECTED_SCRIPT = re.compile(
+    rb'<script type="text/javascript"\s+src="/[A-Za-z0-9/_\-]+"></script>(?=\s*</body>)',
+    re.IGNORECASE)
+
+
+def canonical_bytes(raw: bytes) -> bytes:
+    """The filing as the company filed it: LF line endings, SEC's script removed."""
+    return SEC_INJECTED_SCRIPT.sub(b"", raw.replace(b"\r\n", b"\n"))
+
+
+def build_lock(manifest_rows: list[dict], raw_dir: Path) -> list[dict]:
+    """Hash every manifest document as it is on disk now.
+
+    content_sha256: hash of the canonical bytes. Identical across downloads,
+                    machines and teams. This is what verify compares.
+    raw_sha256:     hash of this particular download, for the record.
+    """
+    lock_rows = []
+    for row in manifest_rows:
+        path = raw_dir / f"{row['doc_id']}.htm"
+        if not path.exists():
+            raise FileNotFoundError(f"{path} missing. Run download first.")
+        raw = path.read_bytes()
+        lock_rows.append({
+            "doc_id": row["doc_id"],
+            "content_sha256": hashlib.sha256(canonical_bytes(raw)).hexdigest(),
+            "raw_sha256": hashlib.sha256(raw).hexdigest(),
+            "bytes": len(raw),
+            "wctq_doc_id": row["wctq_doc_id"],
+        })
+    return sorted(lock_rows, key=lambda r: r["doc_id"])
+
+
+def compare_lock(locked: list[dict], current: list[dict]) -> list[str]:
+    """Differences between the committed lock and the files on disk (content hash)."""
+    old = {r["doc_id"]: r["content_sha256"] for r in locked}
+    new = {r["doc_id"]: r["content_sha256"] for r in current}
+    problems = [f"CHANGED  {d}" for d in sorted(old.keys() & new.keys()) if old[d] != new[d]]
+    problems += [f"MISSING  {d} (in lock, not in manifest)" for d in sorted(old.keys() - new.keys())]
+    problems += [f"UNLOCKED {d} (in manifest, not in lock)" for d in sorted(new.keys() - old.keys())]
+    return problems
+
+
+def read_csv(path: Path) -> list[dict]:
+    with path.open(newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def lock() -> None:
+    """Write data/corpus_lock.csv: the committed fingerprint of every corpus file."""
+    rows = build_lock(read_csv(MANIFEST_PATH), RAW_DIR)
+    with LOCK_PATH.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=LOCK_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Locked {len(rows)} documents -> {LOCK_PATH}. Commit this file.")
+
+
+def verify() -> None:
+    """Re-hash the files on disk and compare with the committed lock."""
+    if not LOCK_PATH.exists():
+        raise FileNotFoundError(f"{LOCK_PATH} not found. Run lock first.")
+    problems = compare_lock(read_csv(LOCK_PATH), build_lock(read_csv(MANIFEST_PATH), RAW_DIR))
+    if problems:
+        print("\n".join(problems))
+        sys.exit(f"Corpus does NOT match the lock ({len(problems)} problems).")
+    print(f"OK: all {len(read_csv(LOCK_PATH))} documents match the lock.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["discover", "download"])
+    parser.add_argument("command", choices=["discover", "download", "lock", "verify"])
     args = parser.parse_args()
     try:
-        client = make_client()
-        discover(client) if args.command == "discover" else download(client)
+        if args.command == "lock":
+            lock()
+        elif args.command == "verify":
+            verify()
+        else:
+            client = make_client()
+            discover(client) if args.command == "discover" else download(client)
     except (ValueError, FileNotFoundError) as err:
         sys.exit(str(err))
 
