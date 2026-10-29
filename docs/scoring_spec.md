@@ -25,6 +25,12 @@ Every rule has an ID. Scorer functions name the rules they implement in their do
 | `insufficient_evidence` | bool                     | `true` = "the documents do not answer this" |
 | `citations`             | list of `{doc_id, quote}`| The sources backing the answer |
 
+  Implemented in src/output_schema.py. Required keys: `answer`, `insufficient_evidence`, `citations` (may be empty).
+- **O1a** `value` and `unit` may be missing or null (text and abstention answers have no number). A numeric question with no value is no_answer (N6), not a parse failure.
+- **O1b** `unit` is not checked against the unit list at parse time; an unknown unit is wrong_value under N1.
+- **O1c** `value` must be a JSON number. Strings ("27,036"), booleans, NaN and infinity are parse failures.
+- **O1d** Extra fields (e.g. `reasoning`) are ignored.
+- **O1e** The whole response may be wrapped in one ```json code fence. Any other text around the JSON is a parse failure.
 - **O2**  Output that is not valid JSON, or misses a required field, is a parse failure: scored as failing EVERY dimension, tagged parse_failure.
 - **O3**  Parse failures are reported separately, by model, and are never silently dropped from the denominator.
 
@@ -103,3 +109,4 @@ Labels: correct | wrong_value | scale_error | no_answer
 ------------------------------------------------------------------------------
 ## Changelog
 - 0.1-draft (2026-10-19): initial rules from team decisions.
+- 0.1-draft (2026-10-28): added O1a-O1e (output parsing details) with src/output_schema.py. Proposed, pending team sign-off.
