@@ -75,6 +75,8 @@ Labels: correct | wrong_value | scale_error | no_answer
 | answer            | abstains         | `false_abstain`          | Over-cautious               |
 | answer            | answers          | `answer_attempt`         | Scored by N / K / C rules   |
 
+- **A1a** `correct_premise` questions count as answerable: abstaining on a false premise is `false_abstain`, because "insufficient evidence" does not correct the premise.
+- **A1b** A parse failure (O2) gets the outcome `parse_failure` and stays in every denominator (O3).
 - **A2**  With ~3-4 abstention questions, report counts ("3/4"), never a rate.
 - **A3**  false_abstain is counted over ALL answerable questions (the larger sample).
 
