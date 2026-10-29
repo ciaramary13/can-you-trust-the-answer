@@ -6,7 +6,7 @@ import pytest
 from scoring import convert, score_numeric, within
 
 # jpm001: JPM Q3 2026 net interest income, printed in $ millions
-NII = dict(gold_value=27036, gold_unit="USD_mn", tol_type="abs", tol_amount=0.5)
+NII = dict(gold_value=27036, gold_unit="USD_mn", abs_tol=0.5)
 
 
 def label(value, unit, **gold):
@@ -49,7 +49,7 @@ def test_N1_missing_unit_is_wrong_value():
 
 def test_N1_unknown_gold_unit_is_a_gold_bug_not_a_model_error():
     with pytest.raises(ValueError):
-        score_numeric(1, "pct", gold_value=1, gold_unit="percent", tol_type="abs", tol_amount=0)
+        score_numeric(1, "pct", gold_value=1, gold_unit="percent", abs_tol=0)
 
 
 # --- N2: lookup tolerance = half the last printed digit --------------------------
@@ -64,7 +64,7 @@ def test_N2_one_printed_digit_off_is_wrong():
 
 
 def test_N2_eps_to_the_cent():
-    eps = dict(gold_value=1.08, gold_unit="usd_per_share", tol_type="abs", tol_amount=0.005)
+    eps = dict(gold_value=1.08, gold_unit="usd_per_share", abs_tol=0.005)
     assert label(1.084, "usd_per_share", **eps) == "correct"
     assert label(1.09, "usd_per_share", **eps) == "wrong_value"
 
@@ -74,25 +74,40 @@ def test_N2_eps_to_the_cent():
 def test_N3_calculation_accepts_rounding_of_printed_inputs():
     # jpm009: coverage change -3.76 bps; from ratios rounded to 1.70% and 1.66%
     # an analyst gets -4 bps, which the +/-0.5 tolerance accepts
-    cov = dict(gold_value=-3.8, gold_unit="bps", tol_type="abs", tol_amount=0.5)
+    cov = dict(gold_value=-3.8, gold_unit="bps", abs_tol=0.5)
     assert label(-3.76, "bps", **cov) == "correct"
     assert label(-4, "bps", **cov) == "correct"
     assert label(-0.04, "pct", **cov) == "correct"           # same answer in pct
 
 
-def test_N3_relative_tolerance():
-    assert within(101, 100, "rel", 0.01) and not within(102, 100, "rel", 0.01)
+def test_N3_tolerance_is_the_larger_of_rel_and_abs():
+    assert within(101, 100, rel_tol=0.01) and not within(102, 100, rel_tol=0.01)
+    assert within(100.4, 100, rel_tol=0.001, abs_tol=0.5)    # abs floor (0.5) > rel (0.1)
+    assert within(100.9, 100, rel_tol=0.01, abs_tol=0.5)     # rel (1.0) > abs floor
 
 
-def test_N3_unknown_tolerance_type_raises():
+def test_N3_relative_alone_fails_near_zero_so_abs_floor_is_needed():
+    # wfc002 (gold 0 bps) and pnc002-style (gold -2 bps): rel alone is exact-match
+    assert not within(0.4, 0, rel_tol=0.005)
+    assert within(0.4, 0, rel_tol=0.005, abs_tol=0.5)
+    assert within(-2.4, -2, rel_tol=0.005, abs_tol=0.5) and not within(-2.6, -2, rel_tol=0.005, abs_tol=0.5)
+
+
+def test_N3_negative_tolerance_raises():
     with pytest.raises(ValueError):
-        within(1, 1, "approx", 0.1)
+        within(1, 1, rel_tol=-0.1)
 
 
 # --- N4: rounded answers are scored at face value --------------------------------
 
 def test_N4_rounded_billions_is_wrong():
     assert label(27.0, "USD_bn", **NII) == "wrong_value"     # "about $27 billion"
+
+
+def test_N4_a_relative_tolerance_on_lookups_would_accept_rounded_answers():
+    # Why lookups keep abs only: 0.5% of 27,036 is +/-135, so "about $27.0 billion" passes.
+    loose = {**NII, "rel_tol": 0.005}
+    assert label(27.0, "USD_bn", **loose) == "correct"
 
 
 # --- N5: scale errors --------------------------------------------------------------
@@ -103,13 +118,13 @@ def test_N5_right_digits_wrong_unit_label_is_scale_error():
 
 
 def test_N5_percent_vs_fraction_is_scale_error():
-    nim = dict(gold_value=2.94, gold_unit="pct", tol_type="abs", tol_amount=0.005)
+    nim = dict(gold_value=2.94, gold_unit="pct", abs_tol=0.005)
     assert score_numeric(0.0294, "pct", **nim)["scale_factor"] == 100
 
 
 def test_N5_bps_given_as_pct_number_is_scale_error():
     # pnc002: NIM change -2 bps; model writes -2 but labels it pct (= -200 bps)
-    d = dict(gold_value=-2, gold_unit="bps", tol_type="abs", tol_amount=0)
+    d = dict(gold_value=-2, gold_unit="bps", abs_tol=0)
     r = score_numeric(-2, "pct", **d)
     assert r["label"] == "scale_error" and r["scale_factor"] == pytest.approx(0.01)
 
@@ -127,14 +142,14 @@ def test_N6_no_value_is_no_answer():
 # --- N7: sign matters ------------------------------------------------------------
 
 def test_N7_wrong_sign_is_wrong_value():
-    d = dict(gold_value=-2, gold_unit="bps", tol_type="abs", tol_amount=0)
+    d = dict(gold_value=-2, gold_unit="bps", abs_tol=0)
     assert label(2, "bps", **d) == "wrong_value"
     assert label(-2, "bps", **d) == "correct"
 
 
 def test_N7_zero_change_scores_exactly():
     # wfc002: NIM unchanged, gold 0 bps with zero tolerance
-    d = dict(gold_value=0, gold_unit="bps", tol_type="abs", tol_amount=0)
+    d = dict(gold_value=0, gold_unit="bps", abs_tol=0)
     assert label(0, "bps", **d) == "correct"
     assert label(0.0, "pct", **d) == "correct"
     assert label(-18, "bps", **d) == "wrong_value"           # the YoY trap
