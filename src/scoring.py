@@ -92,3 +92,81 @@ def score_numeric(value: float | None, unit: str | None, gold_value: float,
                         "reason": f"correct if multiplied by {factor:g}"}
 
     return {**result, "label": "wrong_value", "reason": "outside tolerance"}
+
+
+# --- Section 4: citation validity (C1-C5) --------------------------------------
+
+import html as _html
+import re as _re
+import unicodedata as _ud
+from collections.abc import Iterable, Mapping
+
+MIN_QUOTE_CHARS = 20  # C2
+
+_DASHES = _re.compile(r"[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]")      # hyphens, en/em dash, minus
+_THOUSANDS = _re.compile(r"(?<=\d),(?=\d{3}(?!\d))")                     # 1,542,462 -> 1542462
+_SPACE = _re.compile(r"\s+")
+_DROP_BLOCKS = _re.compile(r"(?is)<(script|style|head)\b.*?</\1\s*>")   # incl. SEC's injected script
+_TAGS = _re.compile(r"<[^>]+>")
+
+
+def normalize(text: str) -> str:
+    """Implements C1's normalisation, applied to both the quote and the document:
+    NFKC; dashes and minus signs -> '-'; thousands commas removed inside numbers;
+    '$' removed; table separators '|' and all whitespace collapsed to one space;
+    lower case."""
+    t = _ud.normalize("NFKC", text)          # also turns non-breaking spaces into spaces
+    t = _DASHES.sub("-", t)
+    t = _THOUSANDS.sub("", t)
+    t = t.replace("$", " ").replace("|", " ")
+    return _SPACE.sub(" ", t).strip().lower()
+
+
+def html_to_text(raw: bytes | str) -> str:
+    """Plain text of a filing for C1. Tags become spaces, so the cells of a table
+    row read in order: '<td>Net income</td><td>775</td>' -> 'Net income 775'."""
+    t = raw.decode("utf-8", errors="ignore") if isinstance(raw, bytes) else raw
+    t = _DROP_BLOCKS.sub(" ", t)
+    return _html.unescape(_TAGS.sub(" ", t))
+
+
+def check_citation(doc_id: str, quote: str, doc_texts: Mapping[str, str]) -> dict:
+    """Implements C1-C3 for one citation. doc_texts maps doc_id -> NORMALISED text
+    of every document in the corpus manifest (see normalize / html_to_text)."""
+    if doc_id not in doc_texts:
+        return {"doc_id": doc_id, "valid": False, "reason": "unknown_doc_id"}      # C3
+    q = normalize(quote)
+    if len(q) < MIN_QUOTE_CHARS:
+        return {"doc_id": doc_id, "valid": False, "reason": "quote_too_short"}     # C2
+    if q not in doc_texts[doc_id]:
+        return {"doc_id": doc_id, "valid": False, "reason": "quote_not_found"}     # C1
+    return {"doc_id": doc_id, "valid": True, "reason": None}
+
+
+def score_citations(citations: Iterable, insufficient_evidence: bool,
+                    doc_texts: Mapping[str, str],
+                    retrieved_doc_ids: Iterable[str] | None = None) -> dict:
+    """Implements C1-C5 for one answer. `citations` are objects or dicts with
+    doc_id and quote (e.g. ModelAnswer.citations from output_schema).
+
+    Returns n_citations, n_valid, fully_valid (C4), uncited (C5) and, per
+    citation, valid + reason. If retrieved_doc_ids is given, valid citations to
+    documents the model never retrieved are tagged `unretrieved` but still count
+    as valid (spec OPEN ITEM under section 4: the team has not decided yet).
+    """
+    retrieved = set(retrieved_doc_ids) if retrieved_doc_ids is not None else None
+    rows = []
+    for c in citations:
+        doc_id = c["doc_id"] if isinstance(c, Mapping) else c.doc_id
+        quote = c["quote"] if isinstance(c, Mapping) else c.quote
+        row = check_citation(doc_id, quote, doc_texts)
+        row["unretrieved"] = bool(retrieved is not None and row["valid"] and doc_id not in retrieved)
+        rows.append(row)
+    n, n_valid = len(rows), sum(r["valid"] for r in rows)
+    return {
+        "n_citations": n,
+        "n_valid": n_valid,
+        "fully_valid": n >= 1 and n_valid == n,                    # C4
+        "uncited": n == 0 and not insufficient_evidence,           # C5
+        "citations": rows,
+    }
