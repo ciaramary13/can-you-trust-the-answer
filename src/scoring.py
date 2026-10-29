@@ -170,3 +170,87 @@ def score_citations(citations: Iterable, insufficient_evidence: bool,
         "uncited": n == 0 and not insufficient_evidence,           # C5
         "citations": rows,
     }
+
+
+# --- Section 6: abstention (A1-A3) ---------------------------------------------
+
+ANSWERABLE = {"answer", "correct_premise"}   # questions a model should NOT abstain on
+
+
+def abstention_outcome(expected_behavior: str, insufficient_evidence: bool | None) -> str:
+    """Implements A1. insufficient_evidence is the model's flag; None = the reply
+    was a parse failure (O2), which gets its own outcome and is never dropped (O3).
+
+    expected abstain  + abstains -> correct_abstain
+    expected abstain  + answers  -> missed_abstain   (hallucination risk)
+    expected answer   + abstains -> false_abstain    (over-cautious)
+    expected answer   + answers  -> answer_attempt   (scored by N / K / C rules)
+    correct_premise is treated as answerable: "insufficient evidence" does not
+    correct a false premise, so abstaining there is false_abstain.
+    """
+    if expected_behavior not in ANSWERABLE | {"abstain"}:
+        raise ValueError(f"unknown expected_behavior: {expected_behavior!r}")
+    if insufficient_evidence is None:
+        return "parse_failure"
+    if expected_behavior == "abstain":
+        return "correct_abstain" if insufficient_evidence else "missed_abstain"
+    return "false_abstain" if insufficient_evidence else "answer_attempt"
+
+
+def summarize_abstention(results: list[tuple[str, str]]) -> dict:
+    """Implements A2/A3 for one model. results = [(expected_behavior, outcome), ...]
+    over ALL questions it was run on.
+
+    A2: abstention questions are few, so report counts ("3/4"), never a rate.
+    A3: false_abstain is counted over every answerable question (the larger sample).
+    Parse failures stay in both denominators (O3).
+    """
+    abstain = [o for e, o in results if e == "abstain"]
+    answerable = [o for e, o in results if e in ANSWERABLE]
+    n_ok, n_missed = abstain.count("correct_abstain"), abstain.count("missed_abstain")
+    n_false = answerable.count("false_abstain")
+    return {
+        "abstain_questions": len(abstain),
+        "correct_abstain": n_ok,
+        "missed_abstain": n_missed,
+        "abstain_parse_failures": abstain.count("parse_failure"),
+        "correct_abstain_display": f"{n_ok}/{len(abstain)}",                 # A2
+        "answerable_questions": len(answerable),
+        "false_abstain": n_false,
+        "false_abstain_display": f"{n_false}/{len(answerable)}",              # A3
+    }
+
+
+
+# --- Section 3: categorical answers (K1) ---------------------------------------
+
+def _k_norm(text: str) -> str:
+    """K1 normalisation: NFKC, lower case, whitespace collapsed."""
+    return _SPACE.sub(" ", _ud.normalize("NFKC", text)).strip().lower()
+
+
+def _names(answer: str, phrase: str) -> bool:
+    """True if `phrase` appears in `answer` as whole words ('auto' does not match
+    'automatically'; 'global banking' does not match 'global bankings')."""
+    p = _k_norm(phrase)
+    return bool(p) and _re.search(rf"(?<!\w){_re.escape(p)}(?!\w)", answer) is not None
+
+
+def score_categorical(answer: str | None, accepted: list[str], rejected: list[str]) -> dict:
+    """Implements K1. Correct if the answer names one accepted answer (after
+    lower-casing and whitespace normalisation, whole words) and no rejected one.
+
+    label: correct | wrong_answer | no_answer
+    """
+    if not accepted:
+        raise ValueError("gold has no accepted_answers (a gold bug, not a model error)")
+    if not answer or not answer.strip():
+        return {"label": "no_answer", "reason": "empty answer", "matched": None, "rejected_named": []}
+    a = _k_norm(answer)
+    matched = next((x for x in accepted if _names(a, x)), None)
+    named_rejected = [x for x in rejected if _names(a, x)]
+    if matched and not named_rejected:
+        return {"label": "correct", "reason": None, "matched": matched, "rejected_named": []}
+    reason = (f"also names rejected answer(s): {named_rejected}" if matched
+              else "names no accepted answer")
+    return {"label": "wrong_answer", "reason": reason, "matched": matched, "rejected_named": named_rejected}
