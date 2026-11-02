@@ -2,6 +2,39 @@
 
 ---
 
+## Week of 2 November 2026
+
+### Decided at the 29 October meeting
+- **Cross-team test:** the WCTQ system will answer our questions, rather than us only grading its finished brief. WCTQ needs a query interface for this.
+- **Holdout:** keep about 20% of questions back for testing and tune on the other 80%. The held-out set has to be representative.
+- **Judge agreement:** Stuart did not set a kappa threshold. The team researches one and picks it before labelling.
+
+### Done
+- **80/20 split fixed** (`src/split.py`, `data/questions/split_v1.csv`). 8 holdout / 32 tune. The holdout covers all 7 banks and all 7 question types, includes 1 abstention and 1 false-premise question, and matches the authors' 5:3 share of the full set. Each perturbed question stays on the same side as the question it was made from, because `jpm014` asks the same question as `jpm001`. The split is deterministic, and its fingerprint (`dafaccd3939e`) is pinned by a test, so any change to the holdout shows up in a PR.
+- **Kappa threshold proposal** (`docs/kappa_threshold.md`, spec J4-J7): κ ≥ 0.61 between the two humans first, then the same bar for judge vs. human on each item type, no more than 0.10 below human-human agreement, raw agreement ≥ 80%, with Gwet's AC1 reported alongside. It also estimates how many labels we need for the result to mean something: about 150-330 per item type for a ±0.15 CI.
+
+### In progress
+| Item | Owner |
+|---|---|
+| Blind second-person check of all 40 questions (`verified_by` still empty) | Ciara & Niharika |
+| More KeyCorp questions, Q3 first (2 of 40 so far) | Ciara |
+| Parse and chunk the filings, build the indexes, measure recall@5 | Niharika |
+| Runner: one model, 5 tune questions, end to end | Niharika |
+| Judge prompt for citation support and rubric items | Ciara & Niharika |
+| API access and spending cap (via James and Aryan) | Ciara to follow up |
+
+### Decisions needed
+1. **Sign off on the holdout and kappa proposals** (spec 9b and J4-J7).
+2. **Keeping the holdout sealed:** the holdout questions and their answers sit in this repo. If WCTQ can read it, they aren't held out. Options: move the holdout to a private repo that only we and Stuart can see, or agree that WCTQ won't open those files.
+3. **Carried over:** relative tolerance on lookup questions (conflicts with rule N4), partial credit for scale errors (spec N5 still scores them as wrong), the prompt's false-premise hint, and the headline metric.
+
+### Next week
+- All 40 questions verified by a second person, and the holdout frozen in whichever place we agree on.
+- First end-to-end run on 5 tune questions, if API access is in place.
+- Human labelling starts once the judge prompt is ready.
+
+---
+
 ## Week of 26 October 2026
 
 ### Done
