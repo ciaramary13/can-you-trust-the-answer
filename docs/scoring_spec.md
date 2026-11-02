@@ -97,7 +97,16 @@ Labels: correct | wrong_value | scale_error | no_answer
 - **J2**  Unit of agreement: each citation (S1) and each rubric item (R1), not each question.
 - **J3**  Report Cohen's kappa with raw % agreement, label prevalence, and a bootstrap 95% CI.
 
-`OPEN ITEM`  Minimum acceptable kappa, to be decided before labelling
+`PROPOSED` (see docs/kappa_threshold.md; Stuart asked the team to choose, 29 Oct)
+- **J4**  Human vs. human kappa >= 0.61 before the judge is tested; otherwise fix the rubric and relabel.
+- **J5**  Judge vs. reconciled human kappa >= 0.61, per item type (S1, F1, R1 separately).
+- **J6**  Judge kappa no more than 0.10 below human-human kappa.
+- **J7**  Raw agreement >= 80%. Gwet's AC1 is reported with every kappa (prevalence paradox).
+
+------------------------------------------------------------------------------
+## 9b. Tune / holdout split   (Stuart, 29 Oct: hold out ~20%)
+- **H1-H5**  Defined in src/split.py; assignment committed in data/questions/split_v1.csv, holdout fingerprint `dafaccd3939e` (pinned by tests/test_split.py).
+- Tuning (prompts, retrieval, judge prompt) uses only `tune` questions. `holdout` questions are scored once per frozen system and never used to make changes.
 
 ------------------------------------------------------------------------------
 ## 10. Reporting
@@ -112,3 +121,4 @@ Labels: correct | wrong_value | scale_error | no_answer
 ## Changelog
 - 0.1-draft (2026-10-19): initial rules from team decisions.
 - 0.1-draft (2026-10-28): added O1a-O1e (output parsing details) with src/output_schema.py. Proposed, pending team sign-off.
+- 0.1-draft (2026-11-02): proposed J4-J7 (judge agreement thresholds) and section 9b (80/20 tune/holdout split, H1-H5). Pending team sign-off.
