@@ -117,3 +117,14 @@ def test_all_question_files_are_valid():
     known = manifest_doc_ids(ROOT / "data" / "manifest.csv")
     problems = check_unique_ids(questions) + check_doc_ids(questions, known)
     assert problems == [], "\n".join(problems)
+
+def test_N2a_relative_tolerance_rejected_on_lookups():
+    import json
+    from pathlib import Path
+    from schema import Question
+    path = Path(__file__).resolve().parents[1] / "data" / "questions" / "pilot_v03.jsonl"
+    rec = next(json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()
+               if json.loads(l)["id"] == "jpm001")
+    rec["gold"]["tolerance"]["rel"] = 0.001
+    with pytest.raises(Exception, match="N2a"):
+        Question.model_validate(rec)

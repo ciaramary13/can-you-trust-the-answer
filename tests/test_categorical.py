@@ -32,10 +32,11 @@ def test_K1_naming_a_rejected_answer_fails():
     assert r["label"] == "wrong_answer" and r["reason"] == "names no accepted answer"
 
 
-def test_K1_accepted_plus_rejected_fails_as_the_spec_is_written():
-    # OPEN: an explanatory answer that mentions a distractor is marked wrong under K1.
-    r = score_categorical("Auto, unlike Card Services, which fell.", ACCEPTED, REJECTED)
-    assert r["label"] == "wrong_answer" and r["rejected_named"] == ["Card Services"]
+def test_K1a_accepted_plus_rejected_goes_to_the_judge():
+    # An explanation ("unlike ...") and a hedge ("... or ...") look the same to code.
+    for answer in ["Auto, unlike Card Services, which fell.", "Auto or Card Services"]:
+        r = score_categorical(answer, ACCEPTED, REJECTED)
+        assert r["label"] == "needs_judge" and r["rejected_named"] == ["Card Services"]
 
 
 def test_K1_any_alias_counts():
