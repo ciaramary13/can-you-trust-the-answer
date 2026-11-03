@@ -4,32 +4,62 @@
 
 ## Week of 2 November 2026
 
+**Summary**
+- Scoring rules are frozen (spec v1.0), and the 80/20 tune/holdout split and kappa thresholds are adopted.
+- Retrieval is built and measured: the best method finds the gold evidence in the top 5 for 37% of tune questions, against a 0.80 gate. The gate fails.
+- We found why: most misses are large table chunks where the answer row is diluted, plus a quarter-filter bug. Fixes are planned and pre-registered; a team decision is needed on how the benchmark handles imperfect retrieval.
+
 ### Decided at the 29 October meeting
 - **Cross-team test:** the WCTQ system will answer our questions, rather than us only grading its finished brief. WCTQ needs a query interface for this.
 - **Holdout:** keep about 20% of questions back for testing and tune on the other 80%. The held-out set has to be representative.
-- **Judge agreement:** Stuart did not set a kappa threshold. The team researches one and picks it before labelling.
+- **Judge agreement:** The team researches one kappe threshold and picks it before labelling.
 
 ### Done
 - **80/20 split fixed** (`src/split.py`, `data/questions/split_v1.csv`). 8 holdout / 32 tune. The holdout covers all 7 banks and all 7 question types, includes 1 abstention and 1 false-premise question, and matches the authors' 5:3 share of the full set. Each perturbed question stays on the same side as the question it was made from, because `jpm014` asks the same question as `jpm001`. The split is deterministic, and its fingerprint (`dafaccd3939e`) is pinned by a test, so any change to the holdout shows up in a PR.
 - **Kappa threshold proposal** (`docs/kappa_threshold.md`, spec J4-J7): κ ≥ 0.61 between the two humans first, then the same bar for judge vs. human on each item type, no more than 0.10 below human-human agreement, raw agreement ≥ 80%, with Gwet's AC1 reported alongside. It also estimates how many labels we need for the result to mean something: about 150-330 per item type for a ±0.15 CI.
+- **Scoring spec v1.0 frozen** (`docs/scoring_spec.md`). Every open item is closed, so the rules are fixed before any model is run. Decisions: lookups use only the absolute half-digit tolerance, so a rounded answer can never pass (N2a; all 21 numeric golds already complied); an answer that names both the right and a wrong segment goes to the judge (K1a); a citation to a document the model was never shown is invalid (C6); the prompt no longer warns that a question may contain a false statement (F3, prompt v2); Ciara's J4-J7 and the 9b holdout rules are adopted as proposed; models are ranked by trustworthy-answer rate with tiers from paired tests (X5); new section 11 fixes the retrieval metrics and the gate (recall@5 ≥ 0.80 on tune questions).
+- **Retrieval built** (`src/chunker.py`, `src/search.py`). The 47 filings are split into 6,956 chunks (2,278 of them table chunks). Tables are split between rows into parts of up to 1,500 characters, with the table's header rows repeated on each part; page headers and footers are dropped. Each chunk is indexed with its bank, document type and quarter, because tables rarely say which bank or quarter they belong to. Search can be BM25 (keywords), dense (bge-small embeddings) or hybrid (both, combined by reciprocal rank fusion), filtered by bank, quarter, or excluded documents.
+- **Evidence and leak checks.** 55 of the 57 gold quotes for the tune questions fall inside a single chunk; jpm004's other two cross a chunk boundary. The three removed-evidence questions (jpm014, rf001-x, mtb001-x) leak nowhere.
+- **First recall@5 measurement** (`src/recall.py`, 27 answerable tune questions; the holdout is not used). recall@5 = share of questions with at least one gold quote in the top 5 chunks.
+
+  | Method | No filter | Bank filter | Bank + quarter |
+  |---|---|---|---|
+  | BM25 | 0.18 | 0.26 | 0.18 |
+  | Dense | 0.37 | 0.37 | 0.30 |
+  | Hybrid | 0.30 | 0.33 | 0.26 |
+
+  No method reaches the 0.80 gate; the best is dense at 0.37 with no filter. BM25 is weak because question words ("net interest income", "Q3 2026") appear in hundreds of chunks. Hybrid scores below dense because BM25's weak ranking pulls it down. For numeric lookups, the printed gold number appears in a dense top-5 chunk for 8 of 12 questions (`answer@5` = 0.67), so strict quote-matching undercounts somewhat.
+- **Diagnosis of the misses** (`src/diagnose_misses.py`, `src/check_tokens.py`):
+  - **Where the gold ranks:** for dense's 17 misses, the gold chunk ranks 12-54 for 12 questions and 143-492 for 5. Even a perfect reranker over the top 100 would reach only 0.81, so a reranker alone is unlikely to pass.
+  - **Main cause, dilution:** most gold chunks are table parts of 15-20 rows. The chunk's single embedding summarises all of them, so it represents the table's general topic, not the one row that answers the question.
+  - **Truncation:** 704 of 6,956 chunks exceed the embedding model's 512-token limit, because numeric tables use about 2.2 characters per token, not the 4 we assumed. The end of those chunks is never embedded.
+  - **Junk chunks:** heading-only and glossary chunks ("Loans", "ROTCE: Return on tangible common equity") outrank real content.
+  - **Quarter-filter bug:** questions about a full-year outlook or a year-end figure (wfc006, wfc010, jpm010) map to a quarter with no documents, so the filter removes the correct evidence. This explains the drop with the quarter filter. Fix in progress.
+- **Tests:** 164 pass.
 
 ### In progress
 | Item | Owner |
 |---|---|
-| Blind second-person check of all 40 questions (`verified_by` still empty) | Ciara & Niharika |
+| Record verification in the question file: set `verified_by` and `status: verified` on all 40 (currently empty / `draft` on every record) | Ciara & Niharika |
 | More KeyCorp questions, Q3 first (2 of 40 so far) | Ciara |
-| Parse and chunk the filings, build the indexes, measure recall@5 | Niharika |
+| Fix the quarter-filter bug, with a test | Niharika |
+| Q3 10-Qs into the corpus (corpus v1), re-lock, extend the removed-evidence exclusions | Niharika (4 Nov) |
 | Runner: one model, 5 tune questions, end to end | Niharika |
 | Judge prompt for citation support and rubric items | Ciara & Niharika |
 | API access and spending cap (via James and Aryan) | Ciara to follow up |
 
 ### Decisions needed
-1. **Sign off on the holdout and kappa proposals** (spec 9b and J4-J7).
-2. **Keeping the holdout sealed:** the holdout questions and their answers sit in this repo. If WCTQ can read it, they aren't held out. Options: move the holdout to a private repo that only we and Stuart can see, or agree that WCTQ won't open those files.
-3. **Carried over:** relative tolerance on lookup questions (conflicts with rule N4), partial credit for scale errors (spec N5 still scores them as wrong), the prompt's false-premise hint, and the headline metric.
+1. **Keeping the holdout sealed:** the holdout questions and their answers sit in this repo. If WCTQ can read it, they aren't held out. Options: move the holdout to a private repo that only we and Stuart can see, or agree that WCTQ won't open those files.
+2. **Partial credit for scale errors:** spec N5 still scores them as wrong (tagged `scale_error`). Keep that, or give partial credit?
+3. **Retrieval is far below the 0.80 gate** (best: dense, 0.37), and the gate is not moved (spec T3). Options:
+   (a) report the fixed top-5 condition as a retrieval-limited baseline;
+   (b) try the pre-registered setups on corpus v1, compare them by no-filter recall@5 with paired tests, and report all of them. C0: the current setup. C1: chunks capped by tokens, smaller table parts with headers repeated, heading-only chunks merged. C2: C1 plus a reranker over the top 100. C3: C1 with a larger embedding model
+   Proposal (Niharika): (b).
 
 ### Next week
-- All 40 questions verified by a second person, and the holdout frozen in whichever place we agree on.
+- Verification recorded on all 40 questions, and the holdout frozen in whichever place we agree on.
+- Corpus v1 with the Q3 10-Qs; leak check and quote-location check re-run.
+- Quarter-filter fix; then C0-C3 measured on tune questions.
 - First end-to-end run on 5 tune questions, if API access is in place.
 - Human labelling starts once the judge prompt is ready.
 
