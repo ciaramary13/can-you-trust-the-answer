@@ -98,11 +98,12 @@ def test_C5_abstention_without_citations_is_not_uncited():
     assert not score_citations([], insufficient_evidence=True, doc_texts=DOCS)["uncited"]
 
 
-# --- Open item: citations to documents the model never retrieved -----------------
+# --- C6: citations to documents the model never retrieved -------------------------
 
-def test_open_item_unretrieved_citation_is_tagged_but_still_valid():
+def test_C6_citation_to_a_document_never_retrieved_is_invalid():
     s = score_citations([GOOD], False, DOCS, retrieved_doc_ids=[])
-    assert s["fully_valid"] and s["citations"][0]["unretrieved"]
+    assert not s["fully_valid"] and s["citations"][0]["unretrieved"]
+    assert s["citations"][0]["reason"] == "unretrieved"
     s = score_citations([GOOD], False, DOCS, retrieved_doc_ids=["WFC-8K-2026Q3-EX991"])
     assert not s["citations"][0]["unretrieved"]
 

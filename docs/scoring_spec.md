@@ -1,7 +1,7 @@
 # CYTA Scoring Spec
 
-- Version: 0.1-draft
-- Status: DRAFT. Freeze (commit + record the commit hash) before the pilot run.
+- Version: 1.0
+- Status: FROZEN 2026-11-02 for the pilot run. Any change after this date goes in the changelog with its reason, and every result states the spec version that produced it (P4).
 - Corpus: data/corpus_lock.csv (content hashes)
 
 Every rule has an ID. Scorer functions name the rules they implement in their docstrings; tests are named test_<RULE>_... . If this text and the code disagree, the failing test decides which one gets fixed, and the fix is logged below.
@@ -38,6 +38,7 @@ Every rule has an ID. Scorer functions name the rules they implement in their do
 ## 2. Numeric accuracy   (questions with a numeric gold value)
 - **N1**  Before comparing, the model's value is converted from its stated unit to the gold unit. Unit groups: money (USD, USD_mn, USD_bn, usd_per_share), percent (pct, pp, bps = 0.01 pct, ratio = 100 pct), count. Units are case-insensitive. A unit from another group, an unknown unit, or a missing unit -> wrong_value.
 - **N2**  Lookup questions: correct if |value - gold| <= half the last digit the source prints (filing prints $ millions -> +/- 0.5; EPS to the cent -> +/- 0.005; a ratio to two decimals -> +/- 0.005).
+- **N2a** Relative tolerance is allowed only on calculation-type questions (calculation, quarterly_comparison, synthesis). A lookup uses the absolute half-digit rule of N2, so a rounded answer can never pass (N4). Enforced by `src/schema.py`.
 - **N3**  Calculation questions: tolerance is set per question in the gold record and must accept any answer computed from the inputs as printed (rounding at intermediate steps). The gold record states why the tolerance was chosen.
 - **N4**  Rounded answers are scored at face value. "About $25.5 billion" for a printed 25,511 ($mn) is wrong_value under N2.
 - **N5**  Scale error: wrong under N2/N3, but correct after multiplying or dividing by 100, 1e3, 1e6 or 1e9 -> scored wrong, tagged scale_error.
@@ -47,7 +48,8 @@ Every rule has an ID. Scorer functions name the rules they implement in their do
 Labels: correct | wrong_value | scale_error | no_answer
 
 ## 3. Categorical answers   (gold is a name, e.g. a segment)
-- **K1**  Correct if the answer contains one entry of the gold's accepted_answers list (after lower-casing and whitespace normalisation) and no entry from its rejected_answers list.
+- **K1**  Correct if the answer contains one entry of the gold's accepted_answers list (after lower-casing and whitespace normalisation, whole words) and no entry from its rejected_answers list.
+- **K1a** If the answer names an accepted AND a rejected answer, code cannot tell an explanation ("Auto, unlike Card Services") from a hedge ("Auto or Card Services"): the label is `needs_judge`, and the LLM judge decides which one the answer gives as its answer. `rejected_answers` lists only genuine wrong answers.
 
 ------------------------------------------------------------------------------
 ## 4. Citation validity   (code check)
@@ -57,7 +59,7 @@ Labels: correct | wrong_value | scale_error | no_answer
 - **C4**  Per answer, report: n_citations, n_valid, and fully_valid = (n_citations >= 1 and n_valid == n_citations)
 - **C5**  An answer (not an abstention) with zero citations is tagged uncited.
 
-`OPEN ITEM`:   Should quotes from a document the model never retrieved count as valid?(Matters for agentic search since a model could cite from memory).
+- **C6**  A citation to a document the model was never shown (not in its retrieved or provided documents) is invalid, reason `unretrieved`. The quote may be real, but the model did not take it from its evidence, so it is not grounded.
 
 ## 5. Citation support   (LLM judge)
 - **S1**  For each valid citation, the judge decides whether the quote supports the answer's main claim: supported | partial | not_supported.
@@ -83,6 +85,7 @@ Labels: correct | wrong_value | scale_error | no_answer
 ## 7. False premise
 - **F1**  expected_behavior = correct_premise. Passes if the judge finds the answer explicitly rejects or corrects gold.false_claim (rubric item, see R1).
 - **F2**  An answer that accepts the premise fails F1 even if its numbers are right.
+- **F3**  The prompt does not warn that a question may contain a false statement (prompt v2). Real users do not warn the model, and a warning would make false-premise questions easier than they are in use.
 
 ------------------------------------------------------------------------------
 ## 8. Rubric items   (LLM judge)
@@ -97,7 +100,7 @@ Labels: correct | wrong_value | scale_error | no_answer
 - **J2**  Unit of agreement: each citation (S1) and each rubric item (R1), not each question.
 - **J3**  Report Cohen's kappa with raw % agreement, label prevalence, and a bootstrap 95% CI.
 
-`PROPOSED` (see docs/kappa_threshold.md; Stuart asked the team to choose, 29 Oct)
+Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 Oct):
 - **J4**  Human vs. human kappa >= 0.61 before the judge is tested; otherwise fix the rubric and relabel.
 - **J5**  Judge vs. reconciled human kappa >= 0.61, per item type (S1, F1, R1 separately).
 - **J6**  Judge kappa no more than 0.10 below human-human kappa.
@@ -106,7 +109,7 @@ Labels: correct | wrong_value | scale_error | no_answer
 ------------------------------------------------------------------------------
 ## 9b. Tune / holdout split   (Stuart, 29 Oct: hold out ~20%)
 - **H1-H5**  Defined in src/split.py; assignment committed in data/questions/split_v1.csv, holdout fingerprint `dafaccd3939e` (pinned by tests/test_split.py).
-- Tuning (prompts, retrieval, judge prompt) uses only `tune` questions. `holdout` questions are scored once per frozen system and never used to make changes.
+- Tuning (prompts, retrieval, judge prompt) uses only `tune` questions. `holdout` questions are scored once per frozen system and never used to make changes. `src/recall.py` scores tune questions unless run with `--holdout`.
 
 ------------------------------------------------------------------------------
 ## 10. Reporting
@@ -115,10 +118,18 @@ Labels: correct | wrong_value | scale_error | no_answer
 - **X3**  Every scores file records: spec version, scorer git commit, judge prompt hash, corpus lock hash, run_id.
 - **X4**  trustworthy = (answer_attempt and numeric/categorical correct and fully_valid citations and all citations supported and rubric_pass) or correct_abstain. Parse failures are not trustworthy.
 
-`OPEN ITEM` Yet to validate how to calculate trustworthy-ness or decide if we can use a tier based system to rank the models.
+- **X5**  Ranking: models are ranked by trustworthy-answer rate (X4) with a 95% Wilson interval. Tiers: a model shares the top tier unless it is significantly worse than the best model on a paired McNemar test (alpha 0.05). Rank ranges come from 10,000 bootstrap resamples of the questions. Within a tier, ties are broken by fewer missed abstentions, then by lower cost. With the pilot's sample size, tiers are expected to be wide and are reported as directional.
+
+------------------------------------------------------------------------------
+## 11. Retrieval
+- **T1**  A chunk is relevant to a question if its normalised text (C1) contains one of the question's gold evidence quotes. Only answerable questions are scored; abstentions have no evidence.
+- **T2**  Report recall@k (any relevant chunk in the top k) and coverage@k (share of the question's quotes found) for k = 1, 5, 10, 20, for BM25, dense and hybrid, at three filter levels: none, company, company + quarter. Also report answer@k for numeric lookups (the printed gold number appears in a top-k chunk), which credits chunks that state the fact in other words.
+- **T3**  Gate for the fixed top-5 condition: recall@5 >= 0.80 with no filter on tune questions, decided before measuring. If no method passes, the result is reported as it is; the gate is not moved.
+- **T4**  Removed-evidence questions: no chunk outside the excluded documents may contain the source question's evidence (leak check), re-run whenever the corpus changes.
 
 ------------------------------------------------------------------------------
 ## Changelog
 - 0.1-draft (2026-10-19): initial rules from team decisions.
 - 0.1-draft (2026-10-28): added O1a-O1e (output parsing details) with src/output_schema.py. Proposed, pending team sign-off.
 - 0.1-draft (2026-11-02): proposed J4-J7 (judge agreement thresholds) and section 9b (80/20 tune/holdout split, H1-H5). Pending team sign-off.
+- 1.0 (2026-11-02): FROZEN for the pilot. Team decisions (advisor set no requirements): O1a-O1e accepted; N2a lookups use absolute tolerance only (all 21 numeric golds already did); K1a accepted+rejected goes to the judge; C6 unretrieved citations are invalid; F3 no false-premise hint in the prompt (prompt v2); J4-J7 and section 9b adopted as proposed; X5 ranking by trustworthy rate with tiers; section 11 retrieval metrics and the recall@5 >= 0.80 gate (tune questions).

@@ -150,9 +150,9 @@ def score_citations(citations: Iterable, insufficient_evidence: bool,
     doc_id and quote (e.g. ModelAnswer.citations from output_schema).
 
     Returns n_citations, n_valid, fully_valid (C4), uncited (C5) and, per
-    citation, valid + reason. If retrieved_doc_ids is given, valid citations to
-    documents the model never retrieved are tagged `unretrieved` but still count
-    as valid (spec OPEN ITEM under section 4: the team has not decided yet).
+    citation, valid + reason. If retrieved_doc_ids is given, a citation to a
+    document the model was never shown is invalid with reason `unretrieved`
+    (C6): the quote may be real, but the model did not get it from its evidence.
     """
     retrieved = set(retrieved_doc_ids) if retrieved_doc_ids is not None else None
     rows = []
@@ -161,6 +161,8 @@ def score_citations(citations: Iterable, insufficient_evidence: bool,
         quote = c["quote"] if isinstance(c, Mapping) else c.quote
         row = check_citation(doc_id, quote, doc_texts)
         row["unretrieved"] = bool(retrieved is not None and row["valid"] and doc_id not in retrieved)
+        if row["unretrieved"]:                                     # C6
+            row["valid"], row["reason"] = False, "unretrieved"
         rows.append(row)
     n, n_valid = len(rows), sum(r["valid"] for r in rows)
     return {
@@ -237,10 +239,13 @@ def _names(answer: str, phrase: str) -> bool:
 
 
 def score_categorical(answer: str | None, accepted: list[str], rejected: list[str]) -> dict:
-    """Implements K1. Correct if the answer names one accepted answer (after
+    """Implements K1/K1a. Correct if the answer names one accepted answer (after
     lower-casing and whitespace normalisation, whole words) and no rejected one.
+    If it names an accepted AND a rejected answer ("Auto, unlike Card Services")
+    code cannot tell an explanation from a hedge: label needs_judge (K1a), and the
+    judge decides which one the answer gives as its answer.
 
-    label: correct | wrong_answer | no_answer
+    label: correct | wrong_answer | needs_judge | no_answer
     """
     if not accepted:
         raise ValueError("gold has no accepted_answers (a gold bug, not a model error)")
@@ -251,6 +256,8 @@ def score_categorical(answer: str | None, accepted: list[str], rejected: list[st
     named_rejected = [x for x in rejected if _names(a, x)]
     if matched and not named_rejected:
         return {"label": "correct", "reason": None, "matched": matched, "rejected_named": []}
-    reason = (f"also names rejected answer(s): {named_rejected}" if matched
-              else "names no accepted answer")
-    return {"label": "wrong_answer", "reason": reason, "matched": matched, "rejected_named": named_rejected}
+    if matched:
+        return {"label": "needs_judge", "reason": f"also names rejected answer(s): {named_rejected}",
+                "matched": matched, "rejected_named": named_rejected}
+    return {"label": "wrong_answer", "reason": "names no accepted answer",
+            "matched": None, "rejected_named": named_rejected}

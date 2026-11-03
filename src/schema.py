@@ -124,6 +124,9 @@ class Question(Strict):
                 errs.append("numeric gold needs a numeric unit")
             if g.tolerance is None:
                 errs.append("numeric gold needs a tolerance (N2/N3)")
+            elif g.tolerance.rel > 0 and self.task_type not in CALC_TYPES:
+                errs.append("relative tolerance is for calculation questions only; "
+                            "a lookup uses half the last printed digit (N2a)")
         if self.expected_behavior == "answer":
             if not (self.evidence or self.inputs):
                 errs.append("answerable question needs evidence or inputs")

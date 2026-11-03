@@ -12,7 +12,7 @@ import json
 
 from output_schema import output_json_schema
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"   # v2: removed the false-premise hint (spec F3)
 UNITS = ["USD", "USD_mn", "USD_bn", "usd_per_share", "pct", "pp", "bps", "ratio", "count"]
 
 SYSTEM_PROMPT = f"""You answer questions about US bank filings using ONLY the documents provided.
@@ -21,14 +21,13 @@ Rules:
 1. Use only the documents below. Do not use outside knowledge or memory.
 2. If the documents do not contain the answer, set "insufficient_evidence" to true,
    give no value, and say so in "answer".
-3. If the question contains a false statement, say so and correct it.
-4. Cite every document you rely on. Each citation's "quote" must be copied
+3. Cite every document you rely on. Each citation's "quote" must be copied
    word for word from that document: at least 20 characters, no "...", no edits.
    Use the doc_id exactly as shown in the document header.
-5. If the question asks for a number, put it in "value" as a JSON number
+4. If the question asks for a number, put it in "value" as a JSON number
    (no commas, no quotes, no % sign) and its unit in "unit", one of: {", ".join(UNITS)}.
    Use a negative number for a decrease.
-6. Reply with one JSON object and nothing else, matching this JSON Schema:
+5. Reply with one JSON object and nothing else, matching this JSON Schema:
 {json.dumps(output_json_schema(), indent=2)}
 """
 
