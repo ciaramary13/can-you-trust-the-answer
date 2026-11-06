@@ -201,8 +201,8 @@ def gold_summary(q: dict) -> str:
     return g.get("text") or ", ".join(g.get("accepted_answers", [])) or "(see rubric)"
 
 
-def worksheet(verifier: str) -> str:
-    rows = read_raw()
+def worksheet(verifier: str, path: Path = QUESTIONS_PATH) -> str:
+    rows = read_raw(path)
     by_id = {r["id"]: r for r in rows}
     known = manifest_doc_ids(MANIFEST_PATH)
     split = read_split()
