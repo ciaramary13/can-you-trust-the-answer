@@ -1,0 +1,4 @@
+method,filter,n,recall@1,coverage@1,recall@5,coverage@5,recall@10,coverage@10,recall@20,coverage@20,n_numeric,answer@5
+bm25,company,27,0.074,0.033,0.185,0.114,0.259,0.206,0.407,0.361,12,0.333
+bm25,company+quarter,27,0.0,0.0,0.111,0.08,0.259,0.235,0.333,0.309,12,0.333
+bm25,none,27,0.0,0.0,0.111,0.058,0.222,0.151,0.333,0.249,12,0.25
