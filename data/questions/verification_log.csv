@@ -1,0 +1,17 @@
+date,id,verifier,result,note
+2026-11-06,jpm017,ciara,verified,
+2026-11-06,jpm018,ciara,verified,
+2026-11-06,key001,ciara,verified,
+2026-11-06,key002,ciara,verified,
+2026-11-06,mtb001,ciara,verified,
+2026-11-06,mtb002,ciara,verified,
+2026-11-06,mtb003,ciara,verified,
+2026-11-06,rf001,ciara,verified,
+2026-11-06,rf001-x,ciara,verified,
+2026-11-06,rf002,ciara,verified,
+2026-11-06,rf003,ciara,verified,
+2026-11-06,rf004,ciara,verified,
+2026-11-06,wfc009,ciara,verified,
+2026-11-06,wfc010,ciara,verified,
+2026-11-06,mtb001-x,ciara,needs_fix,"Q2 other income (740) appears in MTB-10Q-2026Q3, Summary of Financial Results table. Add it to removed docs."
+2026-11-06,mtb001-x,ciara,verified,Fix applied: MTB-10Q-2026Q3 added to removed_doc_ids.

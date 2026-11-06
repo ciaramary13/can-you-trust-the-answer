@@ -75,21 +75,15 @@ def test_formula_evaluator_refuses_code():
         eval_formula("__import__('os').system('echo hi')", {})
 
 
-# --- worksheet ----------------------------------------------------------------------
-
-def test_worksheet_skips_own_questions_and_puts_sources_first():
-    text = worksheet("ciara")
-    ids = [line.split()[1] for line in text.splitlines() if line.startswith("## ")]
-    assert ids and all(BY_ID[i]["created_by"] != "ciara" for i in ids)
-    assert ids.index("rf001") < ids.index("rf001-x")
-
-
 # --- recording results ------------------------------------------------------------------
 
 @pytest.fixture
 def tmp_files(tmp_path):
+    """A copy of the question file with every question back at draft, so these
+    tests don't depend on how much real verification has been done."""
     qp = tmp_path / "q.jsonl"
-    qp.write_text(QUESTIONS_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+    rows = [{**r, "status": "draft", "verified_by": None} for r in ROWS]
+    qp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     return qp, tmp_path / "log.csv"
 
 
@@ -122,3 +116,13 @@ def test_needs_fix_requires_a_note(tmp_files):
     mark("key001", "ciara", "needs_fix", note="wrong column", path=qp, log_path=lp)
     rec = next(json.loads(l) for l in qp.open() if json.loads(l)["id"] == "key001")
     assert rec["status"] == "needs_fix" and rec["verified_by"] is None
+
+
+# --- worksheet ----------------------------------------------------------------------
+
+def test_worksheet_skips_own_questions_and_puts_sources_first(tmp_files):
+    qp, _ = tmp_files
+    text = worksheet("ciara", path=qp)
+    ids = [line.split()[1] for line in text.splitlines() if line.startswith("## ")]
+    assert ids and all(BY_ID[i]["created_by"] != "ciara" for i in ids)
+    assert ids.index("rf001") < ids.index("rf001-x")
