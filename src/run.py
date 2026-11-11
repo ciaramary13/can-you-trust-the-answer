@@ -71,7 +71,7 @@ class FakeClient:
 
 def _env(name: str) -> str:
     if name not in os.environ and (PROJECT_ROOT / ".env").exists():
-        for line in (PROJECT_ROOT / ".env").read_text().splitlines():
+        for line in (PROJECT_ROOT / ".env").read_text(encoding="utf-8").splitlines():
             if line.strip().startswith(f"{name}="):
                 os.environ[name] = line.split("=", 1)[1].strip().strip('"')
     if not os.environ.get(name):
