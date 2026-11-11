@@ -2,6 +2,49 @@
 
 ---
 
+## Week of 9 November 2026
+
+**Summary**
+- Ciara built the verification tool, verified all 15 of Niharika's questions, added the Q3 10-Qs (corpus v1) and wrote two KeyCorp Q3 questions. 42 questions; 15 verified.
+- The quarter-filter bug is fixed, and the runner is written and tested end to end with a stand-in model. A real run still waits on API access.
+- Retrieval is still far below the 0.80 gate, and corpus v1 made BM25 worse. Dense has not been measured on corpus v1 yet.
+- At 42 questions we are at a third of the proposal's ~125. Decision 4 below proposes a smaller target.
+
+### Done
+- **Verification tool** (`src/verify.py`, Ciara). Automatic pre-checks V1-V6 (document exists, inputs printed in their quotes, formula reproduces the gold, and so on), a per-person worksheet and a `mark` command that records the result in the question file and in `data/questions/verification_log.csv`. Input names in bac003, jpm007, jpm009, pnc003 and wfc002 now match their formula variables; no gold values changed.
+- **15/15 of Niharika's questions verified by Ciara.** One fix: mtb001-x leaked, because MTB's Q3 10-Q prints Q2 other income as a comparative column under a label the quote-based leak check did not match. MTB-10Q-2026Q3 was added to its removed documents.
+- **Corpus v1** (Ciara): Q3 2026 10-Qs for BAC, JPM, KEY, MTB, PNC and WFC added and locked. RF's Q3 10-Q was not on EDGAR on 6 Nov and still needs adding. jpm014 excludes JPM-10Q-2026Q3.
+- **KeyCorp Q3 questions key003 and key004** (Ciara, branch `keycorp-q3`, now merged into this week's branch). key004 failed pre-check V3 because its input names did not match the formula; renamed, share count kept in thousands as printed. Gold unchanged (formula gives 22.56; gold 22.57, tolerance 0.04). Both are still `draft` and need Niharika's check.
+- **Quarter-filter fix** (`filter_quarters` in `src/recall.py`, 6 new tests). Only quarter and year-to-date periods inside the corpus filter by quarter. Full-year outlooks (wfc006, jpm010) and prior year-end comparatives (wfc010) now use the bank filter only, instead of a quarter with no documents. A test checks the real question file: no quarter filter may exclude every gold document. BM25 recall@5 with bank + quarter, on the corpus v0 index (29 tune questions): 0.17 → 0.28. The filter now helps rather than hurts.
+- **Recall on corpus v1, BM25 only** (Ciara, 6 Nov, before the fix): no filter 0.11, bank 0.19, bank + quarter 0.11 (v0: 0.19, 0.26, 0.19). The six 10-Qs add many chunks that repeat the same line items, so keyword search ranks more distractors above the gold.
+- **Runner** (`src/run.py`, 5 tests). Fixed top-5 condition: one retriever and k = 5 for every model, no filter, removed documents excluded for removed-evidence questions. Clients for OpenAI-compatible endpoints and Anthropic, plus a stand-in model that runs the whole pipeline at no cost. Every call is logged with `src/runlog.py` and a crashed run resumes. `score` re-scores a log without calling a model: abstention (A1), numeric (N) or categorical (K), citation validity (C1-C6). Judge-based dimensions are left for the judge pass.
+- **Tests:** 187 pass.
+
+### In progress
+| Item | Owner |
+|---|---|
+| Verify Ciara's 27 questions (worksheet: `python src/verify.py worksheet --by niha`) | Niharika |
+| Re-chunk and embed corpus v1; dense and hybrid recall@5 with the quarter fix; re-run leak checks | Niharika |
+| RF Q3 10-Q into the corpus when it is on EDGAR | Ciara |
+| API access and spending cap (via James and Aryan) | Ciara |
+| Judge prompt for citation support and rubric items | Ciara & Niharika |
+
+### Decisions needed
+1. **Holdout sealing** (open since 2 Nov): private repo, or an agreement that WCTQ won't open the holdout files.
+2. **Partial credit for scale errors** (open since 2 Nov).
+3. **Retrieval below the gate** (open since 2 Nov): (a) report the fixed top-5 condition as a retrieval-limited baseline, or (b) C0-C3 on corpus v1. Proposal: (b), with C1 first, since dilution and truncation explain most misses.
+4. **Question target.** The proposal says ~125; we have 42 with 4-5 weeks left, and every question needs a second person to check it. Proposal: target 60-70 verified questions, filling the task types furthest from their proposal targets (synthesis 3/15, quarterly comparison 5/20, calculation 7/25, abstention 6/20), and say in the report that this is a pilot-sized set.
+5. **Process for new questions:** new questions go through `src/split.py` (not appended to the split file by hand) and the V1-V6 pre-check before the PR. key003/key004 were appended by hand to tune, which is allowed under the 9b rules but moves the split off exactly 80/20.
+
+### Next week
+- All 42 questions verified, and the holdout frozen in the agreed place.
+- Corpus v1 index rebuilt; dense and hybrid recall@5 measured with the fix; C1 (token-capped chunks, smaller table parts) measured against C0.
+- First real run on 5 tune questions once the API key arrives (`python src/run.py run --client <provider> --model <pinned id> --n 5`).
+- Judge prompt drafted; human labelling for kappa starts.
+- BM25 + fixed-template baseline (proposal: "baselines first").
+
+---
+
 ## Week of 2 November 2026
 
 **Summary**
