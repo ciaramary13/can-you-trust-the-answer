@@ -15,3 +15,8 @@ date,id,verifier,result,note
 2026-11-06,wfc010,ciara,verified,
 2026-11-06,mtb001-x,ciara,needs_fix,"Q2 other income (740) appears in MTB-10Q-2026Q3, Summary of Financial Results table. Add it to removed docs."
 2026-11-06,mtb001-x,ciara,verified,Fix applied: MTB-10Q-2026Q3 added to removed_doc_ids.
+2026-11-11,bac001,niha,verified,
+2026-11-11,bac003,niha,verified,
+2026-11-11,bac004,niha,verified,
+2026-11-11,bac006,niha,needs_fix,Question cites the earnings call (not in corpus): change to 'earnings materials'. Rubric 'unusually strong Q2' not supported by the filings: change to 'Lower Global Markets revenue (~8.0B to ~5.9B)'
+2026-11-11,bac009,niha,verified,
