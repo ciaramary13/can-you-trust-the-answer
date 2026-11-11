@@ -90,6 +90,28 @@ def quarters_of(q: dict) -> set[str]:
     return out
 
 
+FILTERABLE_PERIODS = {"quarter", "ytd"}
+
+
+def filter_quarters(q: dict, corpus_quarters: set[str]) -> set[str] | None:
+    """Quarters to filter on at the company+quarter level, or None for no quarter
+    filter (company only).
+
+    A quarter or year-to-date period is reported in that quarter's filings, so it
+    filters to that quarter. Any other period cannot be tied to one filing quarter:
+    a full-year outlook (FY2026 -> 2026Q4) is stated in every 2026 filing, and a
+    prior year-end balance (Dec 31 2025 -> 2025Q4) is the comparative column of
+    every 2026 10-Q. Mapping those to their own calendar quarter left no documents
+    and removed the gold evidence (wfc006, wfc010, jpm010 on 2 Nov). So if any
+    period is of that kind, or maps to a quarter the corpus does not hold, the
+    question is not quarter-filtered."""
+    periods = q.get("periods", [])
+    if not periods or any(p.get("period_type") not in FILTERABLE_PERIODS for p in periods):
+        return None
+    wanted = quarters_of(q)
+    return wanted if wanted <= set(corpus_quarters) else None
+
+
 def printed_number(q: dict) -> str | None:
     """The gold value as it would be printed, normalised like the citation scorer
     (27036 -> '27036', 2.0 -> '2.00'), or None if the question is not a numeric
@@ -151,6 +173,7 @@ FILTERS = ("none", "company", "company+quarter")
 def evaluate(index: Index, questions: list[dict], methods: list[str], filter_level: str) -> list[dict]:
     """One row per (question, method): recall@k, coverage@k, first relevant rank."""
     norm_texts = [normalize(c.text) for c in index.chunks]
+    corpus_quarters = {c.quarter for c in index.chunks}
     rows = []
     for q in questions:
         if q["expected_behavior"] not in ANSWERABLE:
@@ -170,7 +193,7 @@ def evaluate(index: Index, questions: list[dict], methods: list[str], filter_lev
             ranked = [i for i, _ in index.ranking(
                 q["question"], method, depth=max(KS),
                 tickers=tickers_of(q) if filter_level != "none" else None,
-                quarters=quarters_of(q) if filter_level == "company+quarter" else None)]
+                quarters=filter_quarters(q, corpus_quarters) if filter_level == "company+quarter" else None)]
             row["measurable"] = True
             row["first_hit_rank"] = first_hit_rank(ranked, relevant)
             number = printed_number(q)

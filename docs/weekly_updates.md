@@ -2,6 +2,86 @@
 
 ---
 
+## Week of 9 November 2026
+
+**Summary**
+- 42 questions, 15 verified; verification tool in place (Ciara).
+- Corpus v1 locked with the Q3 10-Qs; leak checks clean.
+- Quarter-filter fixed; dense recall held steady on the larger corpus (0.37 on last week's questions). Next: C1 re-chunking toward the 0.80 gate.
+- Runner built and tested; first real run once API access is set up.
+- Proposed: a 60-70 verified-question target (decision 4).
+
+### Change since 2 November
+Recall rows compare the same 27 tune questions both weeks (the two new KeyCorp questions are left out so the weeks are comparable).
+
+| | 2 Nov | 11 Nov | Why |
+|---|---|---|---|
+| Questions / verified | 40 / 0 | 42 / 15 | key003, key004 added; Ciara verified Niharika's 15 |
+| Corpus | 47 docs, 6,956 chunks | 53 docs, 10,868 chunks | Q3 10-Qs (corpus v1) |
+| Dense recall@5, no filter (the gate metric) | 0.37 | 0.37 | Unchanged: the 10-Qs did not hurt dense retrieval |
+| Dense recall@5, bank + quarter | 0.30 | 0.37 | Quarter-filter fix (wfc006, wfc010 recovered) |
+| Hybrid recall@5, bank + quarter | 0.26 | 0.33 | Quarter-filter fix |
+| BM25 recall@5, no filter | 0.19 | 0.11 | 10-Qs add many chunks with the same line items |
+| Leak checks (3 removed-evidence questions) | clean | clean | Re-run on corpus v1 |
+| Tests | 164 | 188 | Verification tool, quarter filter, runner |
+| Runner | none | built, dry run only | Real run waits on API access |
+
+With all 29 questions, dense no-filter recall@5 is 0.34: both new KeyCorp questions just miss (gold at rank 8 and 6).
+
+### Done
+- **Verification tool** (`src/verify.py`, Ciara): automatic pre-checks (V1-V6), a per-person worksheet, and a `mark` command that records results and logs them. Formula input names now match in 5 questions; no golds changed.
+- **15/15 of Niharika's questions verified** (Ciara). The check caught a leak in mtb001-x (Q2 figure printed in MTB's Q3 10-Q), now fixed.
+- **Corpus v1** (Ciara): Q3 10-Qs for 6 banks added and locked. RF's will follow once filed.
+- **key003, key004** (Ciara): two KeyCorp Q3 questions, merged. key004's input names aligned with its formula; gold unchanged.
+- **Quarter-filter fix** (`src/recall.py`, 6 tests): full-year and prior year-end questions now keep their evidence. wfc006 and wfc010 recovered (rank 4 and 3).
+- **Recall on corpus v1** (53 docs, 10,868 chunks, 29 tune questions):
+
+  | Method | No filter | Bank filter | Bank + quarter |
+  |---|---|---|---|
+  | BM25 | 0.10 | 0.17 | 0.21 |
+  | Dense | 0.34 | 0.34 | 0.38 |
+  | Hybrid | 0.24 | 0.28 | 0.31 |
+
+  - Dense held at 0.37 on last week's 27 questions, despite 56% more chunks.
+  - Dense + bank + quarter is now the best setup (0.38), from the filter fix.
+  - Gate (0.80, no filter) not yet met. Most misses are outside the top 20, so C1 (re-chunking) comes before a reranker.
+- **Leak checks:** all 3 removed-evidence questions clean on v1.
+- **Runner** (`src/run.py`, 5 tests): retrieve → prompt → model → parse → log → score, resumable. Works end to end with a stand-in model; ready for a real model once the API key arrives.
+- **Tests:** 188 pass (Windows, with filings).
+
+### In progress
+| Item | Owner |
+|---|---|
+| Verify Ciara's 27 questions (worksheet: `python src/verify.py worksheet --by niha`) | Niharika |
+| C1: token-capped chunks, smaller table parts, heading-only chunks merged; measure against C0 (corpus v1, 11 Nov) | Niharika |
+| RF Q3 10-Q into the corpus when it is on EDGAR | Ciara |
+| API access and spending cap (via James and Aryan) | Ciara |
+| Judge prompt for citation support and rubric items | Ciara & Niharika |
+
+### Ideas explored (reading only, nothing adopted)
+Niharika looked at current retrieval and RAG methods for financial filings, to see which could help later. None is in the plan yet; any we adopt is written into the plan before it is measured (spec T3).
+- **Retrieval:** the best result in a 2026 benchmark of ten methods on financial text-and-table documents (arXiv 2604.01733) was hybrid search followed by a cross-encoder reranker over 50-100 candidates, plus LLM-written chunk context at indexing time. This matches our C1-C3; contextual retrieval would be a new C4. HyDE did worse than plain dense search on numeric questions. Their recall@5 of about 0.82 is not comparable to ours: they retrieve among short documents, we retrieve one chunk out of 10,868.
+- **Gold-context condition (most promising):** give the model exactly the gold evidence documents, no retrieval. Fin-RATE (2026) found models score far lower with RAG than with gold context, with retrieval the main bottleneck. A gold-context run would separate retrieval misses from reasoning errors (our error tags), and turn the failed retrieval gate into a measured gap. Cheap: no new retrieval code.
+- **Agentic condition:** systems that plan, search and re-search. The WCTQ system already fills this role; comparing it with our fixed top-5 condition bears on the abstention question.
+- **XBRL:** the 10-Qs are Inline XBRL, and the schema already has `xbrl_concept`. Possible uses: a free cross-check of 10-Q golds (in place of Compustat) and a non-LLM baseline for lookups. Earnings-release and non-GAAP figures are not tagged, so it covers only part of the set.
+- **Code for calculations** (program-of-thought): lets the model compute in Python; would show whether calculation errors are arithmetic or input selection.
+- **GraphRAG:** mixed results on financial reports and little fit for single-bank questions; not pursued.
+
+Given 4-5 weeks left, the proposal is to consider only the gold-context condition, after verification and the first real run.
+
+### Decisions needed
+1. **Partial credit for scale errors** (open since 2 Nov).
+2. **Retrieval below the gate** (open since 2 Nov): (a) report the fixed top-5 condition as a retrieval-limited baseline, or (b) C0-C3 on corpus v1. Proposal: (b), with C1 first, since dilution and truncation explain most misses.
+
+### Next week
+- All 42 questions verified, and the holdout frozen in the agreed place.
+- C1 (token-capped chunks, smaller table parts) measured against the C0 numbers above, with a paired test.
+- First real run on 5 tune questions once the API key arrives (`python src/run.py run --client <provider> --model <pinned id> --n 5`).
+- Judge prompt drafted; human labelling for kappa starts.
+- BM25 + fixed-template baseline (proposal: "baselines first").
+
+---
+
 ## Week of 2 November 2026
 
 **Summary**

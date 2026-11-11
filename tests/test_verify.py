@@ -90,16 +90,16 @@ def tmp_files(tmp_path):
 def test_mark_verified_updates_record_and_log(tmp_files):
     qp, lp = tmp_files
     mark("key001", "ciara", "verified", path=qp, log_path=lp, today=dt.date(2026, 11, 6))
-    rec = next(json.loads(l) for l in qp.open() if json.loads(l)["id"] == "key001")
+    rec = next(json.loads(l) for l in qp.open(encoding="utf-8") if json.loads(l)["id"] == "key001")
     assert rec["status"] == "verified" and rec["verified_by"] == "ciara"
-    assert list(csv.DictReader(lp.open()))[0]["result"] == "verified"
+    assert list(csv.DictReader(lp.open(encoding="utf-8", newline="")))[0]["result"] == "verified"
 
 
 def test_mark_changes_only_that_line(tmp_files):
     qp, lp = tmp_files
-    before = qp.read_text().splitlines()
+    before = qp.read_text(encoding="utf-8").splitlines()
     mark("key001", "ciara", "verified", path=qp, log_path=lp)
-    after = qp.read_text().splitlines()
+    after = qp.read_text(encoding="utf-8").splitlines()
     assert sum(a != b for a, b in zip(before, after)) == 1
 
 
@@ -114,7 +114,7 @@ def test_needs_fix_requires_a_note(tmp_files):
     with pytest.raises(SystemExit):
         mark("key001", "ciara", "needs_fix", path=qp, log_path=lp)
     mark("key001", "ciara", "needs_fix", note="wrong column", path=qp, log_path=lp)
-    rec = next(json.loads(l) for l in qp.open() if json.loads(l)["id"] == "key001")
+    rec = next(json.loads(l) for l in qp.open(encoding="utf-8") if json.loads(l)["id"] == "key001")
     assert rec["status"] == "needs_fix" and rec["verified_by"] is None
 
 

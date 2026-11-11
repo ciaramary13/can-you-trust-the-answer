@@ -39,3 +39,5 @@ wfc007,tune,wfc007,WFC,quarterly_comparison,answer,ciara
 wfc008,tune,wfc008,WFC,synthesis,answer,ciara
 wfc009,tune,wfc009,WFC,extraction,answer,niha
 wfc010,tune,wfc010,WFC,table_interpretation,answer,niha
+key003,tune,key003,KEY,table_interpretation,answer,ciara
+key004,tune,key004,KEY,calculation,answer,ciara

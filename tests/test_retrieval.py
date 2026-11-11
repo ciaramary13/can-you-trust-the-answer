@@ -5,7 +5,7 @@ import pytest
 
 from chunker import (Chunk, chunk_blocks, header_rows, parse_blocks, quarter_label,
                      running_key, split_sentences, table_parts)
-from recall import (answer_at_k, coverage_at_k, first_hit_rank, gold_quotes, load_split,
+from recall import (answer_at_k, coverage_at_k, filter_quarters, first_hit_rank, gold_quotes, load_split,
                     printed_number, quarters_of, recall_at_k, select_split)
 from scoring import normalize
 from search import Index, context_header, index_text, rrf, tokenize
@@ -183,6 +183,57 @@ def test_gold_quotes_deduplicated_and_normalised():
 def test_quarters_of_question():
     q = {"periods": [{"period_end": "2026-06-30"}, {"period_end": "2026-09-30"}]}
     assert quarters_of(q) == {"2026Q2", "2026Q3"}
+
+
+CORPUS_Q = {"2026Q2", "2026Q3"}
+
+
+def period(end, kind):
+    return {"label": "x", "period_end": end, "period_type": kind}
+
+
+def test_filter_quarters_keeps_quarter_and_ytd_periods():
+    q = {"periods": [period("2026-06-30", "quarter"), period("2026-09-30", "ytd")]}
+    assert filter_quarters(q, CORPUS_Q) == {"2026Q2", "2026Q3"}
+
+
+def test_filter_quarters_drops_filter_for_full_year_outlook():
+    # wfc006 / jpm010: FY2026 maps to 2026Q4, which has no documents
+    q = {"periods": [period("2026-12-31", "annual")]}
+    assert filter_quarters(q, CORPUS_Q) is None
+
+
+def test_filter_quarters_drops_filter_for_prior_year_end_comparative():
+    # wfc010: Dec 31 2025 balance, printed in the Q2 2026 10-Q
+    q = {"periods": [period("2025-12-31", "point_in_time")]}
+    assert filter_quarters(q, CORPUS_Q) is None
+
+
+def test_filter_quarters_drops_filter_when_any_period_is_unfilterable():
+    q = {"periods": [period("2026-09-30", "quarter"), period("2026-12-31", "annual")]}
+    assert filter_quarters(q, CORPUS_Q) is None
+
+
+def test_filter_quarters_drops_filter_for_quarter_outside_corpus():
+    q = {"periods": [period("2025-09-30", "quarter")]}
+    assert filter_quarters(q, CORPUS_Q) is None
+
+
+def test_quarter_filter_never_removes_gold_on_real_questions():
+    """Every answerable question with a quarter filter must keep the quarter of
+    each gold evidence document (doc_id ...-2026Q3...)."""
+    import json, re
+    from recall import QUESTIONS_PATH
+    for line in QUESTIONS_PATH.read_text(encoding="utf-8").splitlines():
+        q = json.loads(line)
+        if q["expected_behavior"] == "abstain":
+            continue
+        fq = filter_quarters(q, CORPUS_Q)
+        if fq is None:
+            continue
+        docs = [e["doc_id"] for e in q["evidence"]] + [i["evidence"]["doc_id"] for i in q.get("inputs", [])]
+        doc_q = {f"2026Q{m}" for d in docs for m in re.findall(r"2026Q(\d)", d)}
+        assert doc_q & fq, f"{q['id']}: filter {fq} excludes all gold documents {sorted(doc_q)}"
 
 
 def test_answer_at_k_matches_whole_printed_number_only():
