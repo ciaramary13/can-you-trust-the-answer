@@ -10,6 +10,23 @@
 - Retrieval on corpus v1 is still far below the 0.80 gate (best: dense, 0.34). Dense held steady on the new 10-Qs; BM25 got worse. Leak checks are clean.
 - At 42 questions we are at a third of the proposal's ~125. Decision 4 below proposes a smaller target.
 
+### Change since 2 November
+Recall rows compare the same 27 tune questions both weeks (the two new KeyCorp questions are left out so the weeks are comparable).
+
+| | 2 Nov | 11 Nov | Why |
+|---|---|---|---|
+| Questions / verified | 40 / 0 | 42 / 15 | key003, key004 added; Ciara verified Niharika's 15 |
+| Corpus | 47 docs, 6,956 chunks | 53 docs, 10,868 chunks | Q3 10-Qs (corpus v1) |
+| Dense recall@5, no filter (the gate metric) | 0.37 | 0.37 | Unchanged: the 10-Qs did not hurt dense retrieval |
+| Dense recall@5, bank + quarter | 0.30 | 0.37 | Quarter-filter fix (wfc006, wfc010 recovered) |
+| Hybrid recall@5, bank + quarter | 0.26 | 0.33 | Quarter-filter fix |
+| BM25 recall@5, no filter | 0.19 | 0.11 | 10-Qs add many chunks with the same line items |
+| Leak checks (3 removed-evidence questions) | clean | clean | Re-run on corpus v1 |
+| Tests | 164 | 188 | Verification tool, quarter filter, runner |
+| Runner | none | built, dry run only | Real run waits on API access |
+
+With all 29 questions, dense no-filter recall@5 is 0.34: both new KeyCorp questions just miss (gold at rank 8 and 6).
+
 ### Done
 - **Verification tool** (`src/verify.py`, Ciara). Automatic pre-checks V1-V6 (document exists, inputs printed in their quotes, formula reproduces the gold, and so on), a per-person worksheet and a `mark` command that records the result in the question file and in `data/questions/verification_log.csv`. Input names in bac003, jpm007, jpm009, pnc003 and wfc002 now match their formula variables; no gold values changed.
 - **15/15 of Niharika's questions verified by Ciara.** One fix: mtb001-x leaked, because MTB's Q3 10-Q prints Q2 other income as a comparative column under a label the quote-based leak check did not match. MTB-10Q-2026Q3 was added to its removed documents.
@@ -37,6 +54,17 @@
 | RF Q3 10-Q into the corpus when it is on EDGAR | Ciara |
 | API access and spending cap (via James and Aryan) | Ciara |
 | Judge prompt for citation support and rubric items | Ciara & Niharika |
+
+### Ideas explored (reading only, nothing adopted)
+Niharika looked at current retrieval and RAG methods for financial filings, to see which could help later. None is in the plan yet; any we adopt is written into the plan before it is measured (spec T3).
+- **Retrieval:** the best result in a 2026 benchmark of ten methods on financial text-and-table documents (arXiv 2604.01733) was hybrid search followed by a cross-encoder reranker over 50-100 candidates, plus LLM-written chunk context at indexing time. This matches our C1-C3; contextual retrieval would be a new C4. HyDE did worse than plain dense search on numeric questions. Their recall@5 of about 0.82 is not comparable to ours: they retrieve among short documents, we retrieve one chunk out of 10,868.
+- **Gold-context condition (most promising):** give the model exactly the gold evidence documents, no retrieval. Fin-RATE (2026) found models score far lower with RAG than with gold context, with retrieval the main bottleneck. A gold-context run would separate retrieval misses from reasoning errors (our error tags), and turn the failed retrieval gate into a measured gap. Cheap: no new retrieval code.
+- **Agentic condition:** systems that plan, search and re-search. The WCTQ system already fills this role; comparing it with our fixed top-5 condition bears on the abstention question.
+- **XBRL:** the 10-Qs are Inline XBRL, and the schema already has `xbrl_concept`. Possible uses: a free cross-check of 10-Q golds (in place of Compustat) and a non-LLM baseline for lookups. Earnings-release and non-GAAP figures are not tagged, so it covers only part of the set.
+- **Code for calculations** (program-of-thought): lets the model compute in Python; would show whether calculation errors are arithmetic or input selection.
+- **GraphRAG:** mixed results on financial reports and little fit for single-bank questions; not pursued.
+
+Given 4-5 weeks left, the proposal is to consider only the gold-context condition, after verification and the first real run.
 
 ### Decisions needed
 1. **Holdout sealing** (open since 2 Nov): private repo, or an agreement that WCTQ won't open the holdout files.
