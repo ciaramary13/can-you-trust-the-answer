@@ -7,7 +7,7 @@
 **Summary**
 - Ciara built the verification tool, verified all 15 of Niharika's questions, added the Q3 10-Qs (corpus v1) and wrote two KeyCorp Q3 questions. 42 questions; 15 verified.
 - The quarter-filter bug is fixed, and the runner is written and tested end to end with a stand-in model. A real run still waits on API access.
-- Retrieval is still far below the 0.80 gate, and corpus v1 made BM25 worse. Dense has not been measured on corpus v1 yet.
+- Retrieval on corpus v1 is still far below the 0.80 gate (best: dense, 0.34). Dense held steady on the new 10-Qs; BM25 got worse. Leak checks are clean.
 - At 42 questions we are at a third of the proposal's ~125. Decision 4 below proposes a smaller target.
 
 ### Done
@@ -15,8 +15,17 @@
 - **15/15 of Niharika's questions verified by Ciara.** One fix: mtb001-x leaked, because MTB's Q3 10-Q prints Q2 other income as a comparative column under a label the quote-based leak check did not match. MTB-10Q-2026Q3 was added to its removed documents.
 - **Corpus v1** (Ciara): Q3 2026 10-Qs for BAC, JPM, KEY, MTB, PNC and WFC added and locked. RF's Q3 10-Q was not on EDGAR on 6 Nov and still needs adding. jpm014 excludes JPM-10Q-2026Q3.
 - **KeyCorp Q3 questions key003 and key004** (Ciara, branch `keycorp-q3`, now merged into this week's branch). key004 failed pre-check V3 because its input names did not match the formula; renamed, share count kept in thousands as printed. Gold unchanged (formula gives 22.56; gold 22.57, tolerance 0.04). Both are still `draft` and need Niharika's check.
-- **Quarter-filter fix** (`filter_quarters` in `src/recall.py`, 6 new tests). Only quarter and year-to-date periods inside the corpus filter by quarter. Full-year outlooks (wfc006, jpm010) and prior year-end comparatives (wfc010) now use the bank filter only, instead of a quarter with no documents. A test checks the real question file: no quarter filter may exclude every gold document. BM25 recall@5 with bank + quarter, on the corpus v0 index (29 tune questions): 0.17 → 0.28. The filter now helps rather than hurts.
-- **Recall on corpus v1, BM25 only** (Ciara, 6 Nov, before the fix): no filter 0.11, bank 0.19, bank + quarter 0.11 (v0: 0.19, 0.26, 0.19). The six 10-Qs add many chunks that repeat the same line items, so keyword search ranks more distractors above the gold.
+- **Quarter-filter fix** (`filter_quarters` in `src/recall.py`, 6 new tests). Only quarter and year-to-date periods inside the corpus filter by quarter. Full-year outlooks (wfc006, jpm010) and prior year-end comparatives (wfc010) now use the bank filter only, instead of a quarter with no documents. A test checks the real question file: no quarter filter may exclude every gold document. With the fix, wfc006 and wfc010 move from not found in the top 20 to rank 4 and 3 (dense, bank + quarter); jpm010 is still missed with or without the filter.
+- **Recall on corpus v1** (`results/recall_*_tune_2026-11-11.csv`): 53 documents, 10,868 chunks (3,503 tables), 29 answerable tune questions (27 + key003, key004).
+
+  | Method | No filter | Bank filter | Bank + quarter |
+  |---|---|---|---|
+  | BM25 | 0.10 | 0.17 | 0.21 |
+  | Dense | 0.34 | 0.34 | 0.38 |
+  | Hybrid | 0.24 | 0.28 | 0.31 |
+
+  Gate: best no-filter recall@5 is dense at 0.34 → FAIL. On the same 27 questions as 2 Nov, dense no-filter recall@5 is unchanged at 0.37, so the six 10-Qs did not hurt dense retrieval; the lower headline comes from the two new KeyCorp questions, which both miss narrowly (gold at rank 8 and 6). Dense with bank + quarter rises from 0.30 to 0.37 on those 27, from the quarter fix. BM25 got worse on v1 (no filter 0.19 → 0.10): the 10-Qs repeat the same line items, so keyword search ranks more distractors above the gold. 15 of dense's 19 misses have no gold chunk in the top 20 at all, so a reranker over the current candidates cannot recover them; that supports doing C1 (re-chunking) before C2.
+- **Leak checks re-run on corpus v1:** jpm014, rf001-x and mtb001-x leak nowhere.
 - **Runner** (`src/run.py`, 5 tests). Fixed top-5 condition: one retriever and k = 5 for every model, no filter, removed documents excluded for removed-evidence questions. Clients for OpenAI-compatible endpoints and Anthropic, plus a stand-in model that runs the whole pipeline at no cost. Every call is logged with `src/runlog.py` and a crashed run resumes. `score` re-scores a log without calling a model: abstention (A1), numeric (N) or categorical (K), citation validity (C1-C6). Judge-based dimensions are left for the judge pass.
 - **Tests:** 187 pass.
 
@@ -24,7 +33,7 @@
 | Item | Owner |
 |---|---|
 | Verify Ciara's 27 questions (worksheet: `python src/verify.py worksheet --by niha`) | Niharika |
-| Re-chunk and embed corpus v1; dense and hybrid recall@5 with the quarter fix; re-run leak checks | Niharika |
+| C1: token-capped chunks, smaller table parts, heading-only chunks merged; measure against C0 (corpus v1, 11 Nov) | Niharika |
 | RF Q3 10-Q into the corpus when it is on EDGAR | Ciara |
 | API access and spending cap (via James and Aryan) | Ciara |
 | Judge prompt for citation support and rubric items | Ciara & Niharika |
@@ -38,7 +47,7 @@
 
 ### Next week
 - All 42 questions verified, and the holdout frozen in the agreed place.
-- Corpus v1 index rebuilt; dense and hybrid recall@5 measured with the fix; C1 (token-capped chunks, smaller table parts) measured against C0.
+- C1 (token-capped chunks, smaller table parts) measured against the C0 numbers above, with a paired test.
 - First real run on 5 tune questions once the API key arrives (`python src/run.py run --client <provider> --model <pinned id> --n 5`).
 - Judge prompt drafted; human labelling for kappa starts.
 - BM25 + fixed-template baseline (proposal: "baselines first").
