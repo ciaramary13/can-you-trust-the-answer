@@ -5,10 +5,11 @@
 ## Week of 9 November 2026
 
 **Summary**
-- 42 questions, 15 verified; verification tool in place (Ciara).
+- All 42 questions checked: 34 verified, 8 need small wording or rubric fixes (no gold values change).
 - Corpus v1 locked with the Q3 10-Qs; leak checks clean.
-- Quarter-filter fixed; dense recall held steady on the larger corpus (0.37 on last week's questions). Next: C1 re-chunking toward the 0.80 gate.
+- Quarter-filter fixed; dense recall held steady on the larger corpus (0.37 on last week's questions). C1 re-chunking deferred.
 - Runner built and tested; first real run once API access is set up.
+- Judge prompt drafted (`src/judge.py`); three open points below.
 - Proposed: a 60-70 verified-question target (decision 4).
 
 ### Change since 2 November
@@ -47,16 +48,24 @@ With all 29 questions, dense no-filter recall@5 is 0.34: both new KeyCorp questi
   - Gate (0.80, no filter) not yet met. Most misses are outside the top 20, so C1 (re-chunking) comes before a reranker.
 - **Leak checks:** all 3 removed-evidence questions clean on v1.
 - **Runner** (`src/run.py`, 5 tests): retrieve → prompt → model → parse → log → score, resumable. Works end to end with a stand-in model; ready for a real model once the API key arrives.
-- **Tests:** 188 pass (Windows, with filings).
+- **Ciara's 27 questions checked** (Niharika, against the filing text): 19 verified, 8 need_fix. No gold value is wrong; the fixes are wording, rubric or scoring:
+  - `accepted_answers` missing name variants: jpm004 ("AWM", "Asset and Wealth Management"), wfc004 ("Corporate & Investment Banking", "CIB"). K1 scores "&" and "and" as different words.
+  - Basis not stated (GAAP vs taxable-equivalent NII): pnc001, wfc001 (corpus v1 adds WFC's TE figure, 12,591).
+  - Rubric asks for more than the question, or names the smaller driver: jpm007, pnc005 (the Q2 $140mn PNC Foundation contribution is the larger part of the gap).
+  - Wording / gold text: bac006 (cites the earnings call, not in the corpus), wfc008 (mixes total ACL +46 with ACL for loans +51).
+  - Notes for each are in `data/questions/verification_log.csv`.
+- **Judge prompt draft** (`src/judge.py`, 11 tests): four judge tasks, one label per citation or rubric item (spec J2): citation support (S1), rubric items (R1/R2), false premise (F1), and accepted-vs-rejected choice (K1a). The judge does not see the gold answer; prompts are versioned and hashed (S3). Humans label with the same instructions.
+- **Tests:** 199 pass (Windows, with filings).
 
 ### In progress
 | Item | Owner |
 |---|---|
-| Verify Ciara's 27 questions (worksheet: `python src/verify.py worksheet --by niha`) | Niharika |
-| C1: token-capped chunks, smaller table parts, heading-only chunks merged; measure against C0 (corpus v1, 11 Nov) | Niharika |
+| Fix the 8 needs_fix questions (notes in the verification log) | Ciara |
+| Re-check the 8 after the fixes | Niharika |
+| C1 re-chunking (deferred; C0 numbers above are the baseline) | Niharika |
 | RF Q3 10-Q into the corpus when it is on EDGAR | Ciara |
 | API access and spending cap (via James and Aryan) | Ciara |
-| Judge prompt for citation support and rubric items | Ciara & Niharika |
+| Judge prompt: agree the open points, then start human labelling for kappa | Ciara & Niharika |
 
 ### Ideas explored (reading only, nothing adopted)
 Niharika looked at current retrieval and RAG methods for financial filings, to see which could help later. None is in the plan yet; any we adopt is written into the plan before it is measured (spec T3).
@@ -72,12 +81,13 @@ Given 4-5 weeks left, the proposal is to consider only the gold-context conditio
 ### Decisions needed
 1. **Partial credit for scale errors** (open since 2 Nov).
 2. **Retrieval below the gate** (open since 2 Nov): (a) report the fixed top-5 condition as a retrieval-limited baseline, or (b) C0-C3 on corpus v1. Proposal: (b), with C1 first, since dilution and truncation explain most misses.
+3. **"&" vs "and" in categorical scoring:** add name variants per question (no spec change), or treat "&" as "and" in K1 normalisation (spec amendment, fixes all categorical questions at once).
+4. **Judge open points:** (a) does "partial" citation support count as supported for the trustworthy rate (X4)? Proposal: no. (b) Judge model family: S2 requires a family not under test, which limits the choice once the model list is fixed. (c) Should the judge see the retrieved passages, or only the quote? Draft: quote only.
 
 ### Next week
-- All 42 questions verified, and the holdout frozen in the agreed place.
-- C1 (token-capped chunks, smaller table parts) measured against the C0 numbers above, with a paired test.
+- The 8 fixes re-checked, so all 42 are verified; holdout frozen.
 - First real run on 5 tune questions once the API key arrives (`python src/run.py run --client <provider> --model <pinned id> --n 5`).
-- Judge prompt drafted; human labelling for kappa starts.
+- Judge open points agreed; human labelling for kappa starts.
 - BM25 + fixed-template baseline (proposal: "baselines first").
 
 ---
