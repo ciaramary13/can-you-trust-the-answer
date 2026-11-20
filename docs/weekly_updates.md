@@ -9,7 +9,7 @@
 - **Fixes and split.** The 8 needs_fix questions are fixed and back with Niharika for re-checking. The holdout is 20 of 100; all 14 earlier holdout assignments are unchanged.
 - **Corpus v2 locked:** 82 documents, 22,007 chunks. Leak checks are clean.
 - **Retrieval unchanged.** Dense recall@5 is still 0.34 on the 29 tune questions, against the 0.80 gate.
-- **Chunk context explored.** Adding a statement-type label ("income statement", "segment results") to each chunk did not improve recall on corpus v1, and removing a table's numbers made it worse. The corpus v2 run is in progress. Nothing is adopted.
+- **Chunk context explored.** Adding a statement-type label ("income statement", "segment results") to each chunk did not improve recall on corpus v1, and removing a table's numbers made it worse. The corpus v2 run (20 Nov) gave the same answer. Nothing is adopted.
 
 ### Change since 9 November
 Recall rows use the same 29 tune questions both weeks.
@@ -61,7 +61,9 @@ Recall rows use the same 29 tune questions both weeks.
   - None helps at k = 5; with n = 29 a difference of one question is 3.4 points.
   - The statement label moved three questions from outside the top 20 into it (recall@20 rose from 0.48 to 0.59), but pushed others out of the top 5.
   - Indexing tables without their numbers was worst on every measure, which argues against the idea that the numbers drown out the meaning.
-  - Corpus v2 run and the 512-token check: *in progress*.
+  - Corpus v2 run (20 Nov): dense recall@5 identical to v1 for every variant. Hybrid: current 0.28, + statement 0.31 (+3 / −2, p = 1.00), + row labels 0.24, without numbers 0.24. No variant is reliably better.
+  - 512-token check (v2, 22,007 chunks): 1,518 chunks over the limit now; 1,690 with the statement label; 2,309 with row labels; 125 without numbers. Extra context pushes table rows out of the embedding window.
+  - Full tables: `docs/exploratory_chunk_context.md` on branch `exploratory-chunk-context`.
   - Nothing is adopted. Any variant we keep would go into the spec as C4 before it is measured for real.
 
 ### In progress
@@ -77,7 +79,7 @@ Recall rows use the same 29 tune questions both weeks.
 
 ### Decisions needed
 1. **Question count:** we have 100 drafts against the 60-70 verified target. Proposal: stop writing new questions, and spend next week verifying, with retirements allowed. The set must still meet the split rules afterwards.
-2. **Chunk context as C4:** rule-based headers did not help on v1. Proposal: do not register them as C4 unless the v2 run shows a clear gain. LLM-written chunk context (the 2026 benchmark's best setup) needs API access and costs about one call per chunk (22,007). Revisit once the API is in place.
+2. **Chunk context as C4:** rule-based headers did not help on v1. The v2 run showed no gain either. Proposal: do not register rule-based headers as C4. LLM-written chunk context (the 2026 benchmark's best setup) needs API access and costs about one call per chunk (22,007). Revisit once the API is in place.
 3. **"&" vs "and" in categorical scoring** (open since 9 Nov): jpm004 and wfc004 were fixed by adding name variants. Amending K1 normalisation would cover future questions too.
 4. **Retrieval below the gate** (open since 2 Nov): 0.34 on v2. Proposal unchanged: C1 re-chunking first. Also consider the gold-context condition (from the 9 Nov reading), which would separate retrieval misses from reasoning errors.
 5. **Partial credit for scale errors** (open since 2 Nov).
@@ -85,7 +87,7 @@ Recall rows use the same 29 tune questions both weeks.
 
 ### Next week
 - Cross-verification of all 66 drafts, and the WCTQ list re-exported.
-- Chunk-context v2 results; decision on C4.
+- Look at the 13 tune questions whose gold chunk is outside the top 20 under every variant (query wording, gold chunk, 512-token cut).
 - C1 re-chunking measured against C0 on the tune questions.
 - First real run on 5 tune questions, once the API key arrives.
 - Judge points agreed; human labelling for kappa starts.
