@@ -135,12 +135,23 @@ def make_index_text(variant: str):
 
 VARIANTS = ("base", "stmt", "stmt_rows", "labels")
 
+# The 29 answerable tune questions fixed in docs/exploratory_chunk_context.md (split as of
+# commit 50c6112). Pinned so questions added later do not change the pre-registered set.
+PREREG_IDS = {
+    "bac004", "bac006", "jpm001", "jpm002", "jpm004", "jpm005", "jpm007", "jpm009", "jpm010",
+    "jpm017", "jpm018", "key001", "key003", "key004", "mtb001", "mtb003", "pnc001", "pnc003",
+    "pnc005", "rf001", "rf002", "rf003", "wfc001", "wfc002", "wfc006", "wfc007", "wfc008",
+    "wfc009", "wfc010",
+}
+
 
 def run(variants, methods, filters) -> list[dict]:
     import recall                              # imports search; patched per variant below
     questions = recall.select_split(
         [json.loads(l) for l in recall.QUESTIONS_PATH.read_text(encoding="utf-8").splitlines() if l.strip()],
         recall.load_split(), "tune")
+    questions = [q for q in questions if q["id"] in PREREG_IDS]
+    assert len(questions) == len(PREREG_IDS), "pre-registered question missing"
     chunks = read_chunks()
     original = search.index_text
     summary = []
