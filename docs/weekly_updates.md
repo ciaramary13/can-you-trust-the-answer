@@ -5,8 +5,8 @@
 ## Week of 16 November 2026 (draft)
 
 **Summary**
-- **100 questions, 12 banks.** Wave 1 added 58 questions (Niharika 28, Ciara 30), including the first for Citigroup, Goldman Sachs, Morgan Stanley, Huntington and Schwab. 34 are verified; 66 drafts are waiting for the other person to check them.
-- **Fixes and split.** The 8 needs_fix questions are fixed and back with Niharika for re-checking. The holdout is 20 of 100; all 14 earlier holdout assignments are unchanged.
+- **100 questions, 12 banks.** Wave 1 added 58 questions (Niharika 28, Ciara 30), including the first for Citigroup, Goldman Sachs, Morgan Stanley, Huntington and Schwab. **98 of 100 are verified**; pnc009 and pnc010 need small fixes.
+- **Fixes and split.** The 8 needs_fix questions are fixed and re-verified by Niharika. The holdout is 20 of 100; all 14 earlier holdout assignments are unchanged.
 - **Corpus v2 locked:** 82 documents, 22,007 chunks. Leak checks are clean.
 - **Retrieval unchanged.** Dense recall@5 is still 0.34 on the 29 tune questions, against the 0.80 gate.
 - **Chunk context explored.** Adding a statement-type label ("income statement", "segment results") to each chunk did not improve recall on corpus v1, and removing a table's numbers made it worse. The corpus v2 run (20 Nov) gave the same answer. Nothing is adopted.
@@ -16,13 +16,13 @@ Recall rows use the same 29 tune questions both weeks.
 
 | | 9 Nov | 20 Nov | Why |
 |---|---|---|---|
-| Questions / verified | 42 / 34 | 100 / 34 | Wave 1 (58 new); 8 fixed questions back to draft for re-checking |
+| Questions / verified | 42 / 34 | 100 / 98 | Wave 1 (58 new); all cross-verified; 2 need fixes |
 | Banks | 7 | 12 | C, GS, MS, HBAN, SCHW added |
 | Holdout / tune | 8 / 34 | 20 / 80 | 12 new holdout; existing 8 unchanged |
 | Corpus | 53 docs, 10,868 chunks | 82 docs, 22,007 chunks | Corpus v2 |
 | Dense recall@5, no filter (gate metric) | 0.34 | 0.34 | Unchanged despite twice the chunks |
 | Dense recall@20, no filter | 0.48 | 0.45 | jpm007 dropped out of the top 20 |
-| Tests | 199 | 199 | |
+| Tests | 199 | 200 | Zero-width character test (citation check) |
 
 ### Done
 - **Corpus v2** (Niharika; `data/manifest.csv`, `data/corpus_lock.csv`): 29 new documents. Exhibit roles were checked by hand and recorded in `src/ingest.py`: C release + supplement (its EX-99.3, a list of registered securities, is left out); GS release + deck; MS release + supplement; HBAN release + supplement; SCHW release only. RF's Q3 10-Q is added now that it is on EDGAR. Ciara re-downloaded it independently, and all 82 files match the lock.
@@ -46,6 +46,8 @@ Recall rows use the same 29 tune questions both weeks.
   - bac006: refers to the "earnings materials", not the earnings call.
 - **Wave 1, Niharika (28):** Citigroup 4, Morgan Stanley 5, Goldman Sachs 4, Huntington 3, Schwab 4, KeyCorp 3, M&T 2, PNC 3. By type: 10 extraction, 6 quarterly comparison, 5 calculation, 4 table interpretation, 1 synthesis, 2 abstention, 2 false premise. Holdout: citi004, gs002, hban003, ms002, pnc008, schw001 (one per new bank, no second false-premise question).
 - **Wave 1, Ciara (30):** GS 3, MS 4, C 3, HBAN 4, SCHW 3, RF 3, BAC 3, WFC 2, KEY 2, MTB 2, PNC 1. By type: 6 extraction, 5 table interpretation, 5 quarterly comparison, 5 calculation, 4 synthesis, 3 false premise, 2 abstention (one Q4 not-yet-reported, and ms006-x with removed evidence; its leak check is clean). Most have a named trap, for example a year-to-date ratio printed next to the quarterly one, release text describing the year-over-year change, or a bank subsidiary's ratio next to the holding company's. Holdout: bac012, gs006, ms007, mtb006, rf007, schw006.
+- **Cross-verification** (20 Nov; `data/questions/verification_log.csv`): Niharika verified all 38 of Ciara's (30 wave-1 + the 8 fixes). Ciara verified 26 of Niharika's 28; pnc009 and pnc010 are needs_fix. In both, the answer is printed in the release (pnc009: "decreased 2 basis points"; pnc010: "(6)%"), so a model can copy it instead of computing it. Fix: relabel as extraction, or reword so the result isn't printed (e.g. two decimals, -6.01%).
+- **Citation check fix** (Niharika; `src/scoring.py`): Citigroup's filings are full of zero-width spaces (`&#8203;`), which NFKC keeps, so correct Citi quotes failed C1. Zero-width characters are now treated as whitespace in C1 and K1 normalisation; test added.
 - **Checks on all 58 new questions:** schema, V1-V6 pre-checks, and an exact-quote check against the filings all pass. Every quote of Ciara's lies inside a single chunk, so retrieval can be scored on it (spec T1).
 - **Question set now** (100): 26 extraction, 17 table interpretation, 17 calculation, 15 quarterly comparison, 10 abstention, 8 synthesis, 7 false premise. Per bank: JPM 12, WFC 10, KEY 9, MS 9, BAC 8, MTB 8, PNC 8, RF 8, and C, GS, HBAN, SCHW 7 each.
 - **Split extended by hand:** the 14 earlier holdout assignments are unchanged, and 6 new ones from each author (above). 100 questions, 20 holdout / 80 tune; holdout fingerprint `c09345c27f99`. The holdout has exactly 1 false-premise question and at most 2 abstentions (rule H3), and covers every bank and task type (H4).
@@ -69,24 +71,23 @@ Recall rows use the same 29 tune questions both weeks.
 ### In progress
 | Item | Owner |
 |---|---|
-| Verify Ciara's 38 drafts (30 wave-1 + 8 fixed) with `src/verify.py worksheet --by niha` | Niharika |
-| Verify Niharika's 28 wave-1 drafts | Ciara |
-| Chunk-context run on corpus v2, plus the token check | Ciara |
+| Fix pnc009 and pnc010, then re-verify | Niharika, then Ciara |
 | C1 re-chunking (deferred; C0 is the baseline) | Niharika |
 | WCTQ tune export: re-export once verification is done | Niharika |
 | API access and spending cap (via James and Aryan) | Ciara |
 | Judge open points, then human labelling for kappa | Ciara & Niharika |
 
 ### Decisions needed
-1. **Question count:** we have 100 drafts against the 60-70 verified target. Proposal: stop writing new questions, and spend next week verifying, with retirements allowed. The set must still meet the split rules afterwards.
-2. **Chunk context as C4:** rule-based headers did not help on v1. The v2 run showed no gain either. Proposal: do not register rule-based headers as C4. LLM-written chunk context (the 2026 benchmark's best setup) needs API access and costs about one call per chunk (22,007). Revisit once the API is in place.
-3. **"&" vs "and" in categorical scoring** (open since 9 Nov): jpm004 and wfc004 were fixed by adding name variants. Amending K1 normalisation would cover future questions too.
-4. **Retrieval below the gate** (open since 2 Nov): 0.34 on v2. Proposal unchanged: C1 re-chunking first. Also consider the gold-context condition (from the 9 Nov reading), which would separate retrieval misses from reasoning errors.
-5. **Partial credit for scale errors** (open since 2 Nov).
-6. **Judge open points** (from 9 Nov): partial support, judge model family, and whether the judge sees the retrieved passages.
+1. **Question count:** 98 verified against the 60-70 target. Proposal: stop writing new questions and freeze the set once pnc009 and pnc010 are fixed.
+2. **C1 normalisation amended:** zero-width characters now count as whitespace. This changes the spec's C1 rule; confirm it, and record it in the spec.
+3. **Chunk context as C4:** rule-based headers did not help on v1. The v2 run showed no gain either. Proposal: do not register rule-based headers as C4. LLM-written chunk context (the 2026 benchmark's best setup) needs API access and costs about one call per chunk (22,007). Revisit once the API is in place.
+4. **"&" vs "and" in categorical scoring** (open since 9 Nov): jpm004 and wfc004 were fixed by adding name variants. Amending K1 normalisation would cover future questions too.
+5. **Retrieval below the gate** (open since 2 Nov): 0.34 on v2. Proposal unchanged: C1 re-chunking first. Also consider the gold-context condition (from the 9 Nov reading), which would separate retrieval misses from reasoning errors.
+6. **Partial credit for scale errors** (open since 2 Nov).
+7. **Judge open points** (from 9 Nov): partial support, judge model family, and whether the judge sees the retrieved passages.
 
 ### Next week
-- Cross-verification of all 66 drafts, and the WCTQ list re-exported.
+- pnc009 and pnc010 fixed and re-verified; question set frozen; WCTQ list re-exported.
 - Look at the 12 tune questions whose gold chunk is outside the top 20 under every variant and method (query wording, gold chunk, 512-token cut).
 - C1 re-chunking measured against C0 on the tune questions.
 - First real run on 5 tune questions, once the API key arrives.
