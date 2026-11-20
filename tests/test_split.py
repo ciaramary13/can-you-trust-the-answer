@@ -14,7 +14,7 @@ HOLD = [q for q in QS if SPLIT[q["id"]] == "holdout"]
 
 # Fingerprint of the agreed holdout. Changing the holdout means changing this
 # line on purpose, in a PR the whole team (and WCTQ) can see.
-FROZEN_FINGERPRINT = "ae5f86c50709"   # 19 Nov 2026: wave-1 drafts added; 6 new holdout, existing 8 unchanged (was dafaccd3939e)
+FROZEN_FINGERPRINT = "ec77eb3003ad"   # 20 Nov 2026: Ciara's 27 wave-1 drafts; 5 new holdout (gs006, ms007, rf007, mtb006, schw006), existing 14 unchanged (was ae5f86c50709)
 
 
 def test_split_file_covers_every_question_once():
