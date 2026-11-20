@@ -6,7 +6,7 @@
 
 **Summary**
 - Corpus v2: 5 banks added (Citigroup, Goldman Sachs, Morgan Stanley, Huntington, Charles Schwab) plus RF's Q3 10-Q. 82 documents, 22,007 chunks; leak checks clean.
-- Target raised to 150-200 questions, and the timeline moved up a week: questions are written in two waves.
+- Wave 1 started: 28 new questions (70 total), covering all 5 new banks plus KEY, MTB and PNC, awaiting verification by Ciara.
 
 ### Done
 - **Corpus v2** (`data/manifest.csv`, `data/corpus_lock.csv`): 29 new documents. Exhibit roles checked by hand and recorded in `src/ingest.py`: C release + supplement (its EX-99.3, a list of registered securities, is left out); GS release + deck; MS release + supplement; HBAN release + supplement; SCHW release only. RF's Q3 10-Q added now that it is on EDGAR.
@@ -20,17 +20,9 @@
   | BM25 recall@5, no filter | 0.10 | 0.17 |
   | Hybrid recall@5, no filter | 0.24 | 0.28 |
 
-  Doubling the corpus left dense recall@5 unchanged; jpm007 dropped out of the top 20. Gate (0.80) not met. Leak checks: jpm014, rf001-x (incl. RF's new Q3 10-Q) and mtb001-x clean.
-
-### Revised plan (timeline moved up one week)
-| Dates | Questions | Other |
-|---|---|---|
-| 19-22 Nov | Wave 1: ~58 new (about 100 total), ~29 each, cross-verified | Decide by Sat 21 Nov: API key and budget, model list and judge, holdout sealing and WCTQ rule |
-| Mon 23 Nov | Freeze wave 1 and its holdout (new questions added to the split without changing existing assignments) | Model runs on wave 1 tune set |
-| 23-29 Nov | Wave 2: 50-100 more (to 150-200), own split, frozen 29 Nov | Human labelling and kappa; judge validated |
-| 30 Nov - 4 Dec | - | Wave 2 runs, judge pass, holdout runs (once), scorecard, leaderboard, failure taxonomy, report, demo |
-
-Proposed cuts to fit the timeline (to agree): retrieval reported as a retrieval-limited baseline (no C1/C3); 3 repeat runs only for the top 3-4 models; per-bank results in an appendix.
+  Doubling the corpus left dense recall@5 unchanged; jpm007 dropped out of the top 20. Leak checks: jpm014, rf001-x (incl. RF's new Q3 10-Q) and mtb001-x clean.
+- **Wave 1 questions (28)** added to `data/questions/pilot_v03.jsonl`: Citigroup 4, Morgan Stanley 5, Goldman Sachs 4, Huntington 3, Schwab 4, KeyCorp 3, M&T 2, PNC 3. By type: 10 extraction, 6 quarterly comparison, 5 calculation, 4 table interpretation, 1 synthesis, 2 abstention, 2 false premise. All pass the schema, the V1-V6 pre-checks and an exact-quote check against the filings; status `draft` until verified.
+- **Split extended** by hand: existing 42 assignments unchanged; 6 new questions to holdout (citi004, gs002, hban003, ms002, pnc008, schw001: one per new bank, no second false-premise question). 70 questions, 14 holdout / 56 tune.
 
 ---
 
