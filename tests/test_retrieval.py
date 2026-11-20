@@ -251,7 +251,7 @@ def test_recall_scores_tune_only_by_default_and_never_mixes_sides():
     qs = [{"id": i} for i in split]
     tune, hold = select_split(qs, split, "tune"), select_split(qs, split, "holdout")
     assert {q["id"] for q in tune}.isdisjoint({q["id"] for q in hold})
-    assert len(tune) + len(hold) == len(split) and len(hold) == 8
+    assert len(tune) + len(hold) == len(split) and len(hold) == round(0.2 * len(split))   # spec H2
 
 
 def test_unassigned_question_cannot_be_scored():
