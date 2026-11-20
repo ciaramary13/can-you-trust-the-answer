@@ -87,7 +87,7 @@ Recall rows use the same 29 tune questions both weeks.
 
 ### Next week
 - Cross-verification of all 66 drafts, and the WCTQ list re-exported.
-- Look at the 13 tune questions whose gold chunk is outside the top 20 under every variant (query wording, gold chunk, 512-token cut).
+- Look at the 12 tune questions whose gold chunk is outside the top 20 under every variant and method (query wording, gold chunk, 512-token cut).
 - C1 re-chunking measured against C0 on the tune questions.
 - First real run on 5 tune questions, once the API key arrives.
 - Judge points agreed; human labelling for kappa starts.
