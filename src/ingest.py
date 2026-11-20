@@ -46,6 +46,13 @@ BANKS = {  # ticker -> CIK (SEC's permanent company ID)
     "KEY": 91576,
     "RF": 1281761,
     "MTB": 36270,
+    # Added 13 Nov 2026 (corpus v2). Exhibit roles below are not yet mapped:
+    # discover labels them "unknown" until each one is checked by hand.
+    "C": 831001,       # Citigroup
+    "GS": 886982,      # Goldman Sachs
+    "MS": 895421,      # Morgan Stanley
+    "HBAN": 49196,     # Huntington Bancshares
+    "SCHW": 316709,    # Charles Schwab
 }
 
 QUARTER_ENDS = [date(2026, 6, 30), date(2026, 9, 30)]
