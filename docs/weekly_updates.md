@@ -2,6 +2,38 @@
 
 ---
 
+## Week of 16 November 2026 (draft)
+
+**Summary**
+- Corpus v2: 5 banks added (Citigroup, Goldman Sachs, Morgan Stanley, Huntington, Charles Schwab) plus RF's Q3 10-Q. 82 documents, 22,007 chunks; leak checks clean.
+- Target raised to 150-200 questions, and the timeline moved up a week: questions are written in two waves.
+
+### Done
+- **Corpus v2** (`data/manifest.csv`, `data/corpus_lock.csv`): 29 new documents. Exhibit roles checked by hand and recorded in `src/ingest.py`: C release + supplement (its EX-99.3, a list of registered securities, is left out); GS release + deck; MS release + supplement; HBAN release + supplement; SCHW release only. RF's Q3 10-Q added now that it is on EDGAR.
+- **Recall on corpus v2** (`results/recall_*_tune_2026-11-19.csv`, same 29 tune questions as 11 Nov; the new banks have no questions yet):
+
+  | | v1 (10,868 chunks) | v2 (22,007 chunks) |
+  |---|---|---|
+  | Dense recall@5, no filter | 0.34 | 0.34 |
+  | Dense recall@5, bank + quarter | 0.38 | 0.38 |
+  | Dense recall@20, no filter | 0.48 | 0.45 |
+  | BM25 recall@5, no filter | 0.10 | 0.17 |
+  | Hybrid recall@5, no filter | 0.24 | 0.28 |
+
+  Doubling the corpus left dense recall@5 unchanged; jpm007 dropped out of the top 20. Gate (0.80) not met. Leak checks: jpm014, rf001-x (incl. RF's new Q3 10-Q) and mtb001-x clean.
+
+### Revised plan (timeline moved up one week)
+| Dates | Questions | Other |
+|---|---|---|
+| 19-22 Nov | Wave 1: ~58 new (about 100 total), ~29 each, cross-verified | Decide by Sat 21 Nov: API key and budget, model list and judge, holdout sealing and WCTQ rule |
+| Mon 23 Nov | Freeze wave 1 and its holdout (new questions added to the split without changing existing assignments) | Model runs on wave 1 tune set |
+| 23-29 Nov | Wave 2: 50-100 more (to 150-200), own split, frozen 29 Nov | Human labelling and kappa; judge validated |
+| 30 Nov - 4 Dec | - | Wave 2 runs, judge pass, holdout runs (once), scorecard, leaderboard, failure taxonomy, report, demo |
+
+Proposed cuts to fit the timeline (to agree): retrieval reported as a retrieval-limited baseline (no C1/C3); 3 repeat runs only for the top 3-4 models; per-bank results in an appendix.
+
+---
+
 ## Week of 9 November 2026
 
 **Summary**
