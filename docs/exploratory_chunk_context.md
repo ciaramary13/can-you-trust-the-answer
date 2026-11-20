@@ -67,7 +67,7 @@ Hybrid v1 gains and losses: `stmt` +jpm002 / -wfc001, wfc006; `stmt_rows` none /
 
 ### What this says (exploratory)
 
-- No variant beats `base` on dense recall@5 in either run; every difference is 1-4 questions, and no McNemar p is below 0.05. The dense results are identical on v1 and v2 because the 29 questions' gold chunks come from documents in both corpora.
+- No variant beats `base` on dense recall@5 in either run; every difference is 1-4 questions, and no McNemar p is below 0.05. The dense results are identical on v1 and v2, probably because the 29 questions' gold chunks come from documents in both corpora.
 - On hybrid v2, `stmt` is one question ahead of `base` (9 vs 8) but trades three gains for two losses (p = 1.00), and it was one question behind on v1. That is noise, not a gain.
 - `stmt` moves some gold chunks from outside the top 20 into it (dense recall@20 0.45 to 0.55 on v2), but it does not get them into the top 5.
 - Indexing tables without their numbers (`labels`) is the worst dense variant in both runs (4 losses, no gains). This argues against the idea that the numbers dilute the embedding.
