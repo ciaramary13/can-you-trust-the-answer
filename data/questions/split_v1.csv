@@ -96,3 +96,6 @@ key008,tune,key008,KEY,synthesis,answer,ciara
 key009,tune,key009,KEY,extraction,answer,ciara
 mtb006,holdout,mtb006,MTB,table_interpretation,answer,ciara
 mtb007,tune,mtb007,MTB,synthesis,answer,ciara
+hban007,tune,hban007,HBAN,synthesis,answer,ciara
+pnc011,tune,pnc011,PNC,false_premise,correct_premise,ciara
+bac012,holdout,bac012,BAC,calculation,answer,ciara
