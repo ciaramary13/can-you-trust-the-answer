@@ -106,6 +106,7 @@ MIN_QUOTE_CHARS = 20  # C2
 _DASHES = _re.compile(r"[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]")      # hyphens, en/em dash, minus
 _THOUSANDS = _re.compile(r"(?<=\d),(?=\d{3}(?!\d))")                     # 1,542,462 -> 1542462
 _SPACE = _re.compile(r"\s+")
+_ZERO_WIDTH = _re.compile(r"[\u200b-\u200d\u2060\ufeff]")  # NFKC keeps these; Citi's filings are full of &#8203;
 _DROP_BLOCKS = _re.compile(r"(?is)<(script|style|head)\b.*?</\1\s*>")   # incl. SEC's injected script
 _TAGS = _re.compile(r"<[^>]+>")
 
@@ -113,9 +114,10 @@ _TAGS = _re.compile(r"<[^>]+>")
 def normalize(text: str) -> str:
     """Implements C1's normalisation, applied to both the quote and the document:
     NFKC; dashes and minus signs -> '-'; thousands commas removed inside numbers;
-    '$' removed; table separators '|' and all whitespace collapsed to one space;
-    lower case."""
+    '$' removed; zero-width characters, table separators '|' and all whitespace
+    collapsed to one space; lower case."""
     t = _ud.normalize("NFKC", text)          # also turns non-breaking spaces into spaces
+    t = _ZERO_WIDTH.sub(" ", t)
     t = _DASHES.sub("-", t)
     t = _THOUSANDS.sub("", t)
     t = t.replace("$", " ").replace("|", " ")
@@ -228,7 +230,7 @@ def summarize_abstention(results: list[tuple[str, str]]) -> dict:
 
 def _k_norm(text: str) -> str:
     """K1 normalisation: NFKC, lower case, whitespace collapsed."""
-    return _SPACE.sub(" ", _ud.normalize("NFKC", text)).strip().lower()
+    return _SPACE.sub(" ", _ZERO_WIDTH.sub(" ", _ud.normalize("NFKC", text))).strip().lower()
 
 
 def _names(answer: str, phrase: str) -> bool:

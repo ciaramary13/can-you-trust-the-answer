@@ -139,3 +139,10 @@ def test_gold_evidence_quotes_pass_C1():
                 bad.append(f"{q.id}: {r['reason']}: {e.doc_id}: {e.quote}")
     bad = sorted(set(bad))
     assert not bad, f"{len(bad)} gold quotes fail C1/C2:\n" + "\n".join(bad)
+
+def test_C1_zero_width_spaces_are_ignored():
+    """Citi's filings put &#8203; (zero-width space) between blocks; NFKC keeps it,
+    so a correct quote copied from a chunk failed to match (smoke run 9f33122e76a3, citi006)."""
+    doc = normalize(html_to_text("<p>&#8203;</p><p>Services</p><p>&#8203;</p><p>Services revenues of $6.6 billion were up 15%</p>"))
+    assert check_citation("C-8K-2026Q3-EX991", "Services\nServices revenues of $6.6 billion were up 15%",
+                          {"C-8K-2026Q3-EX991": doc})["valid"]
