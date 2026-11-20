@@ -5,24 +5,27 @@
 ## Week of 16 November 2026 (draft)
 
 **Summary**
-- **100 questions, 12 banks.** Wave 1 added 58 questions (Niharika 28, Ciara 30), including the first for Citigroup, Goldman Sachs, Morgan Stanley, Huntington and Schwab. 34 are verified; 66 drafts are waiting for the other person to check them.
-- **Fixes and split.** The 8 needs_fix questions are fixed and back with Niharika for re-checking. The holdout is 20 of 100; all 14 earlier holdout assignments are unchanged.
+- **100 questions, 12 banks.** Wave 1 added 58 questions (Niharika 28, Ciara 30), including the first for Citigroup, Goldman Sachs, Morgan Stanley, Huntington and Schwab. 72 are verified: Niharika verified all 38 of Ciara's drafts (30 wave-1 + 8 fixed) on 20 Nov. Niharika's 28 wave-1 drafts are with Ciara.
+- **Fixes and split.** The 8 needs_fix questions are fixed and verified. The holdout is 20 of 100; all 14 earlier holdout assignments are unchanged.
 - **Corpus v2 locked:** 82 documents, 22,007 chunks. Leak checks are clean.
-- **Retrieval unchanged.** Dense recall@5 is still 0.34 on the 29 tune questions, against the 0.80 gate.
+- **Retrieval unchanged.** Dense recall@5 is still 0.34 on the 29 tune questions.
 - **Chunk context explored.** Adding a statement-type label ("income statement", "segment results") to each chunk did not improve recall on corpus v1, and removing a table's numbers made it worse. The corpus v2 run (20 Nov) gave the same answer. Nothing is adopted.
+- **Scorer fix.** Citigroup filings contain zero-width spaces, so correct quotes from them failed C1. Fixed and tested.
+- **Run harness works end to end** with a fake model on 20 tune questions. No real model has been called yet: API keys are still outstanding.
+- **Judge agreement (kappa) code started.** Real labelling needs real model outputs, so it waits for the API keys.
 
 ### Change since 9 November
 Recall rows use the same 29 tune questions both weeks.
 
 | | 9 Nov | 20 Nov | Why |
 |---|---|---|---|
-| Questions / verified | 42 / 34 | 100 / 34 | Wave 1 (58 new); 8 fixed questions back to draft for re-checking |
+| Questions / verified | 42 / 34 | 100 / 72 | Wave 1 (58 new); Ciara's 38 drafts verified 20 Nov; Niharika's 28 still draft |
 | Banks | 7 | 12 | C, GS, MS, HBAN, SCHW added |
 | Holdout / tune | 8 / 34 | 20 / 80 | 12 new holdout; existing 8 unchanged |
 | Corpus | 53 docs, 10,868 chunks | 82 docs, 22,007 chunks | Corpus v2 |
 | Dense recall@5, no filter (gate metric) | 0.34 | 0.34 | Unchanged despite twice the chunks |
 | Dense recall@20, no filter | 0.48 | 0.45 | jpm007 dropped out of the top 20 |
-| Tests | 199 | 199 | |
+| Tests | 199 | 200 | +1 C1 test for zero-width spaces |
 
 ### Done
 - **Corpus v2** (Niharika; `data/manifest.csv`, `data/corpus_lock.csv`): 29 new documents. Exhibit roles were checked by hand and recorded in `src/ingest.py`: C release + supplement (its EX-99.3, a list of registered securities, is left out); GS release + deck; MS release + supplement; HBAN release + supplement; SCHW release only. RF's Q3 10-Q is added now that it is on EDGAR. Ciara re-downloaded it independently, and all 82 files match the lock.
@@ -49,6 +52,10 @@ Recall rows use the same 29 tune questions both weeks.
 - **Checks on all 58 new questions:** schema, V1-V6 pre-checks, and an exact-quote check against the filings all pass. Every quote of Ciara's lies inside a single chunk, so retrieval can be scored on it (spec T1).
 - **Question set now** (100): 26 extraction, 17 table interpretation, 17 calculation, 15 quarterly comparison, 10 abstention, 8 synthesis, 7 false premise. Per bank: JPM 12, WFC 10, KEY 9, MS 9, BAC 8, MTB 8, PNC 8, RF 8, and C, GS, HBAN, SCHW 7 each.
 - **Split extended by hand:** the 14 earlier holdout assignments are unchanged, and 6 new ones from each author (above). 100 questions, 20 holdout / 80 tune; holdout fingerprint `c09345c27f99`. The holdout has exactly 1 false-premise question and at most 2 abstentions (rule H3), and covers every bank and task type (H4).
+- **Verification of Ciara's 38 drafts** (Niharika; `data/questions/verification_log.csv`): the 30 wave-1 questions and the 8 fixed ones are all verified. One note: citi005's gold leaves out other provisions (+$20mn, 16 to 36); the allowance build is the main driver, and the bridge is −187 + 231 + 20 = 64.
+- **Verified set now** (72): 58 tune / 14 holdout, all 12 banks. 17 extraction, 13 table interpretation, 12 calculation, 10 quarterly comparison, 8 abstention, 7 synthesis, 5 false premise.
+- **Scorer fix: zero-width spaces** (Niharika; `src/scoring.py`, test in `tests/test_citations.py`). Citigroup's filings contain invisible zero-width characters inside the text, so a quote copied correctly from them was not found in the document and failed C1. Normalisation now treats them as spaces, as categorical scoring (K1) already did.
+- **Run harness smoke test** (Niharika; `src/run.py`, run `9f33122e76a3`, not committed because `runs/` is ignored). A fake model answered 20 tune questions; every call was logged, scored from the log, and skipped on re-run. This tests the plumbing only; the fake model's scores mean nothing.
 - **Exploratory: context headers for chunks** (Ciara; `docs/exploratory_chunk_context.md`, `src/chunk_context.py`). Most gold chunks are tables, and their section heading often says only "THIRD QUARTER 2026", so nothing tells search what kind of table a chunk is. We tested three rule-based headers. The variants and the metric were committed before any results were seen. Dense recall@5, no filter, on the 29 tune questions, corpus v1:
 
   | Variant | recall@5 | vs current setup (gains / losses) | McNemar p |
@@ -60,7 +67,7 @@ Recall rows use the same 29 tune questions both weeks.
 
   - None helps at k = 5; with n = 29 a difference of one question is 3.4 points.
   - The statement label moved three questions from outside the top 20 into it (recall@20 rose from 0.48 to 0.59), but pushed others out of the top 5.
-  - Indexing tables without their numbers was worst on every measure, which argues against the idea that the numbers drown out the meaning.
+  - Indexing tables without their numbers was worst on every measure, which argues against the idea that the numbers drown out the meaning(cross-validate).
   - Corpus v2 run (20 Nov): dense recall@5 identical to v1 for every variant. Hybrid: current 0.28, + statement 0.31 (+3 / −2, p = 1.00), + row labels 0.24, without numbers 0.24. No variant is reliably better.
   - 512-token check (v2, 22,007 chunks): 1,518 chunks over the limit now; 1,690 with the statement label; 2,309 with row labels; 125 without numbers. Extra context pushes table rows out of the embedding window.
   - Full tables: `docs/exploratory_chunk_context.md` on branch `exploratory-chunk-context`.
@@ -69,28 +76,31 @@ Recall rows use the same 29 tune questions both weeks.
 ### In progress
 | Item | Owner |
 |---|---|
-| Verify Ciara's 38 drafts (30 wave-1 + 8 fixed) with `src/verify.py worksheet --by niha` | Niharika |
-| Verify Niharika's 28 wave-1 drafts | Ciara |
-| Chunk-context run on corpus v2, plus the token check | Ciara |
+| Verify Niharika's 28 wave-1 drafts (6 are holdout: citi004, gs002, hban003, ms002, pnc008, schw001) | Ciara |
 | C1 re-chunking (deferred; C0 is the baseline) | Niharika |
 | WCTQ tune export: re-export once verification is done | Niharika |
-| API access and spending cap (via James and Aryan) | Ciara |
+| API access and spending cap (via James and Aryan). Plan: one OpenRouter account, hosting provider pinned per model. A claude.ai seat does not include API access. | Ciara |
+| Judge agreement code: `src/kappa.py` (kappa, Gwet's AC1, bootstrap CI, checks J4-J7) and `src/label.py` (blind label sheets, model names hidden) | Niharika |
 | Judge open points, then human labelling for kappa | Ciara & Niharika |
 
 ### Decisions needed
-1. **Question count:** we have 100 drafts against the 60-70 verified target. Proposal: stop writing new questions, and spend next week verifying, with retirements allowed. The set must still meet the split rules afterwards.
+1. **Question count:** we have 100 questions against the 60-70 verified target, and 72 are already verified. Proposal: stop writing new questions, and spend next week verifying, with retirements allowed. The set must still meet the split rules afterwards. The timeline under Next week instead plans a wave 2 to 150+ by 29 Nov. We need to pick one.
 2. **Chunk context as C4:** rule-based headers did not help on v1. The v2 run showed no gain either. Proposal: do not register rule-based headers as C4. LLM-written chunk context (the 2026 benchmark's best setup) needs API access and costs about one call per chunk (22,007). Revisit once the API is in place.
 3. **"&" vs "and" in categorical scoring** (open since 9 Nov): jpm004 and wfc004 were fixed by adding name variants. Amending K1 normalisation would cover future questions too.
 4. **Retrieval below the gate** (open since 2 Nov): 0.34 on v2. Proposal unchanged: C1 re-chunking first. Also consider the gold-context condition (from the 9 Nov reading), which would separate retrieval misses from reasoning errors.
 5. **Partial credit for scale errors** (open since 2 Nov).
 6. **Judge open points** (from 9 Nov): partial support, judge model family, and whether the judge sees the retrieved passages.
+7. **Models (proposed, not final).** Under test: Claude Opus 5.5 and Haiku 5.5, GPT-5.6 Sol and Luna, Grok 4.7, MAI-Thinking-1 (in place of Copilot, which is a product, not a model), DeepSeek V4 Pro and V4.1 Flash, Kimi K3/K3.1, GLM-5.3, Qwen 3.6, Llama 4 Maverick. Judge: Gemini 4 Argon. Spec S2 requires the judge's family to be absent from the test, so this choice means no Gemini model is tested. Gemini's promotional pricing ends 30 Nov, the day results start, so the judge budget should use the full price.
+8. **Kappa labelling sample.** Proposal: about 40 questions × 3 models, drawn from verified tune questions only (labelling holdout items would let judge-prompt changes see the holdout), with every false-premise question and every answer that needs the judge to pick between options always included, since a random 40 could miss them. Citations in answers that abstain get no support label, because an abstention makes no claim for a quote to support. The judge pass must use the same rule.
 
 ### Next week
-- Cross-verification of all 66 drafts, and the WCTQ list re-exported.
+- **Wave-1 freeze Mon 23 Nov.** Ciara's verification of Niharika's 28 drafts, and the WCTQ list re-exported.
+- **Wave 2 to 150+ by Sun 29 Nov** (Thanksgiving Thu 26), if decision 1 goes that way.
+- **Results 30 Nov - 4 Dec.**
 - Look at the 12 tune questions whose gold chunk is outside the top 20 under every variant and method (query wording, gold chunk, 512-token cut).
 - C1 re-chunking measured against C0 on the tune questions.
 - First real run on 5 tune questions, once the API key arrives.
-- Judge points agreed; human labelling for kappa starts.
+- Judge points agreed; human labelling for kappa starts. It needs real model outputs (about 40 questions × 3 models), so it waits for the API keys.
 
 ---
 
