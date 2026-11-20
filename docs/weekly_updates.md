@@ -5,12 +5,28 @@
 ## Week of 16 November 2026 (draft)
 
 **Summary**
-- Corpus v2: 5 banks added (Citigroup, Goldman Sachs, Morgan Stanley, Huntington, Charles Schwab) plus RF's Q3 10-Q. 82 documents, 22,007 chunks; leak checks clean.
-- Wave 1 started: 28 new questions (70 total), covering all 5 new banks plus KEY, MTB and PNC, awaiting verification by Ciara.
+- **100 questions, 12 banks.** Wave 1 added 58 questions (Niharika 28, Ciara 30), including the first for Citigroup, Goldman Sachs, Morgan Stanley, Huntington and Schwab. 34 are verified; 66 drafts are waiting for the other person to check them.
+- **Fixes and split.** The 8 needs_fix questions are fixed and back with Niharika for re-checking. The holdout is 20 of 100; all 14 earlier holdout assignments are unchanged.
+- **Corpus v2 locked:** 82 documents, 22,007 chunks. Leak checks are clean.
+- **Retrieval unchanged.** Dense recall@5 is still 0.34 on the 29 tune questions, against the 0.80 gate.
+- **Chunk context explored.** Adding a statement-type label ("income statement", "segment results") to each chunk did not improve recall on corpus v1, and removing a table's numbers made it worse. The corpus v2 run is in progress. Nothing is adopted.
+
+### Change since 9 November
+Recall rows use the same 29 tune questions both weeks.
+
+| | 9 Nov | 20 Nov | Why |
+|---|---|---|---|
+| Questions / verified | 42 / 34 | 100 / 34 | Wave 1 (58 new); 8 fixed questions back to draft for re-checking |
+| Banks | 7 | 12 | C, GS, MS, HBAN, SCHW added |
+| Holdout / tune | 8 / 34 | 20 / 80 | 12 new holdout; existing 8 unchanged |
+| Corpus | 53 docs, 10,868 chunks | 82 docs, 22,007 chunks | Corpus v2 |
+| Dense recall@5, no filter (gate metric) | 0.34 | 0.34 | Unchanged despite twice the chunks |
+| Dense recall@20, no filter | 0.48 | 0.45 | jpm007 dropped out of the top 20 |
+| Tests | 199 | 199 | |
 
 ### Done
-- **Corpus v2** (`data/manifest.csv`, `data/corpus_lock.csv`): 29 new documents. Exhibit roles checked by hand and recorded in `src/ingest.py`: C release + supplement (its EX-99.3, a list of registered securities, is left out); GS release + deck; MS release + supplement; HBAN release + supplement; SCHW release only. RF's Q3 10-Q added now that it is on EDGAR.
-- **Recall on corpus v2** (`results/recall_*_tune_2026-11-19.csv`, same 29 tune questions as 11 Nov; the new banks have no questions yet):
+- **Corpus v2** (Niharika; `data/manifest.csv`, `data/corpus_lock.csv`): 29 new documents. Exhibit roles were checked by hand and recorded in `src/ingest.py`: C release + supplement (its EX-99.3, a list of registered securities, is left out); GS release + deck; MS release + supplement; HBAN release + supplement; SCHW release only. RF's Q3 10-Q is added now that it is on EDGAR. Ciara re-downloaded it independently, and all 82 files match the lock.
+- **Recall on corpus v2** (`results/recall_*_tune_2026-11-19.csv`; same 29 tune questions as 11 Nov; the new banks have no tune questions in this measurement):
 
   | | v1 (10,868 chunks) | v2 (22,007 chunks) |
   |---|---|---|
@@ -20,9 +36,59 @@
   | BM25 recall@5, no filter | 0.10 | 0.17 |
   | Hybrid recall@5, no filter | 0.24 | 0.28 |
 
-  Doubling the corpus left dense recall@5 unchanged; jpm007 dropped out of the top 20. Leak checks: jpm014, rf001-x (incl. RF's new Q3 10-Q) and mtb001-x clean.
-- **Wave 1 questions (28)** added to `data/questions/pilot_v03.jsonl`: Citigroup 4, Morgan Stanley 5, Goldman Sachs 4, Huntington 3, Schwab 4, KeyCorp 3, M&T 2, PNC 3. By type: 10 extraction, 6 quarterly comparison, 5 calculation, 4 table interpretation, 1 synthesis, 2 abstention, 2 false premise. All pass the schema, the V1-V6 pre-checks and an exact-quote check against the filings; status `draft` until verified.
-- **Split extended** by hand: existing 42 assignments unchanged; 6 new questions to holdout (citi004, gs002, hban003, ms002, pnc008, schw001: one per new bank, no second false-premise question). 70 questions, 14 holdout / 56 tune.
+  Doubling the corpus left dense recall@5 unchanged; jpm007 dropped out of the top 20. Leak checks: jpm014, rf001-x (incl. RF's new Q3 10-Q) and mtb001-x are clean.
+- **8 needs_fix questions fixed** (Ciara; notes in `data/questions/verification_log.csv`). No gold values changed.
+  - jpm004, wfc004: name variants added to accepted answers ("AWM", "Corporate & Investment Banking", "CIB").
+  - jpm007: the Visa explanation is now should_mention (spec R4).
+  - pnc001, wfc001: questions now say "on a GAAP basis", and the rubric marks the taxable-equivalent figure (4,232; 12,591) as wrong.
+  - pnc005: the $234mn gap is the $140mn PNC Foundation contribution plus integration costs in expense falling from $121mn to $27mn.
+  - wfc008: the gold text names both allowance measures (+$51mn for loans, +$46mn in total).
+  - bac006: refers to the "earnings materials", not the earnings call.
+- **Wave 1, Niharika (28):** Citigroup 4, Morgan Stanley 5, Goldman Sachs 4, Huntington 3, Schwab 4, KeyCorp 3, M&T 2, PNC 3. By type: 10 extraction, 6 quarterly comparison, 5 calculation, 4 table interpretation, 1 synthesis, 2 abstention, 2 false premise. Holdout: citi004, gs002, hban003, ms002, pnc008, schw001 (one per new bank, no second false-premise question).
+- **Wave 1, Ciara (30):** GS 3, MS 4, C 3, HBAN 4, SCHW 3, RF 3, BAC 3, WFC 2, KEY 2, MTB 2, PNC 1. By type: 6 extraction, 5 table interpretation, 5 quarterly comparison, 5 calculation, 4 synthesis, 3 false premise, 2 abstention (one Q4 not-yet-reported, and ms006-x with removed evidence; its leak check is clean). Most have a named trap, for example a year-to-date ratio printed next to the quarterly one, release text describing the year-over-year change, or a bank subsidiary's ratio next to the holding company's. Holdout: bac012, gs006, ms007, mtb006, rf007, schw006.
+- **Checks on all 58 new questions:** schema, V1-V6 pre-checks, and an exact-quote check against the filings all pass. Every quote of Ciara's lies inside a single chunk, so retrieval can be scored on it (spec T1).
+- **Question set now** (100): 26 extraction, 17 table interpretation, 17 calculation, 15 quarterly comparison, 10 abstention, 8 synthesis, 7 false premise. Per bank: JPM 12, WFC 10, KEY 9, MS 9, BAC 8, MTB 8, PNC 8, RF 8, and C, GS, HBAN, SCHW 7 each.
+- **Split extended by hand:** the 14 earlier holdout assignments are unchanged, and 6 new ones from each author (above). 100 questions, 20 holdout / 80 tune; holdout fingerprint `c09345c27f99`. The holdout has exactly 1 false-premise question and at most 2 abstentions (rule H3), and covers every bank and task type (H4).
+- **Exploratory: context headers for chunks** (Ciara; `docs/exploratory_chunk_context.md`, `src/chunk_context.py`). Most gold chunks are tables, and their section heading often says only "THIRD QUARTER 2026", so nothing tells search what kind of table a chunk is. We tested three rule-based headers. The variants and the metric were committed before any results were seen. Dense recall@5, no filter, on the 29 tune questions, corpus v1:
+
+  | Variant | recall@5 | vs current setup (gains / losses) | McNemar p |
+  |---|---|---|---|
+  | Current setup (bank, document, quarter) | 0.34 (10/29) | | |
+  | + statement type and table title | 0.31 (9/29) | +1 / −2 | 1.00 |
+  | + row labels | 0.31 (9/29) | +1 / −2 | 1.00 |
+  | Tables indexed without their numbers | 0.21 (6/29) | 0 / −4 | 0.13 |
+
+  - None helps at k = 5; with n = 29 a difference of one question is 3.4 points.
+  - The statement label moved three questions from outside the top 20 into it (recall@20 rose from 0.48 to 0.59), but pushed others out of the top 5.
+  - Indexing tables without their numbers was worst on every measure, which argues against the idea that the numbers drown out the meaning.
+  - Corpus v2 run and the 512-token check: *in progress*.
+  - Nothing is adopted. Any variant we keep would go into the spec as C4 before it is measured for real.
+
+### In progress
+| Item | Owner |
+|---|---|
+| Verify Ciara's 38 drafts (30 wave-1 + 8 fixed) with `src/verify.py worksheet --by niha` | Niharika |
+| Verify Niharika's 28 wave-1 drafts | Ciara |
+| Chunk-context run on corpus v2, plus the token check | Ciara |
+| C1 re-chunking (deferred; C0 is the baseline) | Niharika |
+| WCTQ tune export: re-export once verification is done | Niharika |
+| API access and spending cap (via James and Aryan) | Ciara |
+| Judge open points, then human labelling for kappa | Ciara & Niharika |
+
+### Decisions needed
+1. **Question count:** we have 100 drafts against the 60-70 verified target. Proposal: stop writing new questions, and spend next week verifying, with retirements allowed. The set must still meet the split rules afterwards.
+2. **Chunk context as C4:** rule-based headers did not help on v1. Proposal: do not register them as C4 unless the v2 run shows a clear gain. LLM-written chunk context (the 2026 benchmark's best setup) needs API access and costs about one call per chunk (22,007). Revisit once the API is in place.
+3. **"&" vs "and" in categorical scoring** (open since 9 Nov): jpm004 and wfc004 were fixed by adding name variants. Amending K1 normalisation would cover future questions too.
+4. **Retrieval below the gate** (open since 2 Nov): 0.34 on v2. Proposal unchanged: C1 re-chunking first. Also consider the gold-context condition (from the 9 Nov reading), which would separate retrieval misses from reasoning errors.
+5. **Partial credit for scale errors** (open since 2 Nov).
+6. **Judge open points** (from 9 Nov): partial support, judge model family, and whether the judge sees the retrieved passages.
+
+### Next week
+- Cross-verification of all 66 drafts, and the WCTQ list re-exported.
+- Chunk-context v2 results; decision on C4.
+- C1 re-chunking measured against C0 on the tune questions.
+- First real run on 5 tune questions, once the API key arrives.
+- Judge points agreed; human labelling for kappa starts.
 
 ---
 
