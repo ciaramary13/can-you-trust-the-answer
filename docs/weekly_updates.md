@@ -2,6 +2,30 @@
 
 ---
 
+## Week of 16 November 2026 (draft)
+
+**Summary**
+- Corpus v2: 5 banks added (Citigroup, Goldman Sachs, Morgan Stanley, Huntington, Charles Schwab) plus RF's Q3 10-Q. 82 documents, 22,007 chunks; leak checks clean.
+- Wave 1 started: 28 new questions (70 total), covering all 5 new banks plus KEY, MTB and PNC, awaiting verification by Ciara.
+
+### Done
+- **Corpus v2** (`data/manifest.csv`, `data/corpus_lock.csv`): 29 new documents. Exhibit roles checked by hand and recorded in `src/ingest.py`: C release + supplement (its EX-99.3, a list of registered securities, is left out); GS release + deck; MS release + supplement; HBAN release + supplement; SCHW release only. RF's Q3 10-Q added now that it is on EDGAR.
+- **Recall on corpus v2** (`results/recall_*_tune_2026-11-19.csv`, same 29 tune questions as 11 Nov; the new banks have no questions yet):
+
+  | | v1 (10,868 chunks) | v2 (22,007 chunks) |
+  |---|---|---|
+  | Dense recall@5, no filter | 0.34 | 0.34 |
+  | Dense recall@5, bank + quarter | 0.38 | 0.38 |
+  | Dense recall@20, no filter | 0.48 | 0.45 |
+  | BM25 recall@5, no filter | 0.10 | 0.17 |
+  | Hybrid recall@5, no filter | 0.24 | 0.28 |
+
+  Doubling the corpus left dense recall@5 unchanged; jpm007 dropped out of the top 20. Leak checks: jpm014, rf001-x (incl. RF's new Q3 10-Q) and mtb001-x clean.
+- **Wave 1 questions (28)** added to `data/questions/pilot_v03.jsonl`: Citigroup 4, Morgan Stanley 5, Goldman Sachs 4, Huntington 3, Schwab 4, KeyCorp 3, M&T 2, PNC 3. By type: 10 extraction, 6 quarterly comparison, 5 calculation, 4 table interpretation, 1 synthesis, 2 abstention, 2 false premise. All pass the schema, the V1-V6 pre-checks and an exact-quote check against the filings; status `draft` until verified.
+- **Split extended** by hand: existing 42 assignments unchanged; 6 new questions to holdout (citi004, gs002, hban003, ms002, pnc008, schw001: one per new bank, no second false-premise question). 70 questions, 14 holdout / 56 tune.
+
+---
+
 ## Week of 9 November 2026
 
 **Summary**
@@ -55,6 +79,7 @@ With all 29 questions, dense no-filter recall@5 is 0.34: both new KeyCorp questi
   - Wording / gold text: bac006 (cites the earnings call, not in the corpus), wfc008 (mixes total ACL +46 with ACL for loans +51).
   - Notes for each are in `data/questions/verification_log.csv`.
 - **Judge prompt draft** (`src/judge.py`, 11 tests): four judge tasks, one label per citation or rubric item (spec J2): citation support (S1), rubric items (R1/R2), false premise (F1), and accepted-vs-rejected choice (K1a). The judge does not see the gold answer; prompts are versioned and hashed (S3). Humans label with the same instructions.
+- **Tune questions for WCTQ** (`wctq/`, `scripts/export_wctq.py`): all 34 tune questions with every field (question, gold answer, evidence, inputs, rubric, perturbation), as CSV and JSONL. Holdout not included; WCTQ's reported score comes from the holdout only, and tune results are labelled as tuned-on. Fingerprint `a799c3a7b73b`; 7 questions still `needs_fix`, re-exported after the fixes.
 - **Tests:** 199 pass (Windows, with filings).
 
 ### In progress
@@ -86,6 +111,8 @@ Given 4-5 weeks left, the proposal is to consider only the gold-context conditio
 
 ### Next week
 - The 8 fixes re-checked, so all 42 are verified; holdout frozen.
+- **New questions: Ciara and Niharika each write and push 15-20**, then verify each other's with `src/verify.py` (about 72-82 in total). New questions are assigned to tune or holdout with `src/split.py` before the PR, and fill the task types furthest behind the proposal (synthesis, quarterly comparison, calculation, abstention).
+- WCTQ list re-exported after the fixes and the new questions.
 - First real run on 5 tune questions once the API key arrives (`python src/run.py run --client <provider> --model <pinned id> --n 5`).
 - Judge open points agreed; human labelling for kappa starts.
 - BM25 + fixed-template baseline (proposal: "baselines first").

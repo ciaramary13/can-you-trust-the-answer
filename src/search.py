@@ -48,6 +48,8 @@ COMPANY_NAMES = {
     "JPM": "JPMorgan Chase", "WFC": "Wells Fargo", "BAC": "Bank of America",
     "PNC": "PNC Financial Services", "KEY": "KeyCorp", "RF": "Regions Financial",
     "MTB": "M&T Bank",
+    "C": "Citigroup", "GS": "Goldman Sachs", "MS": "Morgan Stanley",
+    "HBAN": "Huntington Bancshares", "SCHW": "Charles Schwab",
 }
 DOC_LABELS = {
     "release": "earnings release", "supplement": "financial supplement",

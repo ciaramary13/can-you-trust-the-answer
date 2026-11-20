@@ -46,6 +46,12 @@ BANKS = {  # ticker -> CIK (SEC's permanent company ID)
     "KEY": 91576,
     "RF": 1281761,
     "MTB": 36270,
+    # Added 13 Nov 2026 (corpus v2); exhibit roles mapped 19 Nov (see EXHIBIT_ROLES).
+    "C": 831001,       # Citigroup
+    "GS": 886982,      # Goldman Sachs
+    "MS": 895421,      # Morgan Stanley
+    "HBAN": 49196,     # Huntington Bancshares
+    "SCHW": 316709,    # Charles Schwab
 }
 
 QUARTER_ENDS = [date(2026, 6, 30), date(2026, 9, 30)]
@@ -79,6 +85,17 @@ EXHIBIT_ROLES = {
     ("RF", "earnings", "EX-99.3"): "deck",
     ("MTB", "earnings", "EX-99.1"): "release",
     ("MTB", "earnings", "EX-99.2"): "deck",        # MTB files no supplement
+    # Corpus v2 (19 Nov 2026), checked by hand from the downloaded exhibits:
+    ("C", "earnings", "EX-99.1"): "release",
+    ("C", "earnings", "EX-99.2"): "supplement",    # Quarterly Financial Data Supplement
+    # C EX-99.3 is a list of registered securities, not earnings content: left out
+    ("GS", "earnings", "EX-99.1"): "release",      # release incl. financial tables
+    ("GS", "earnings", "EX-99.2"): "deck",         # earnings presentation; GS files no supplement
+    ("MS", "earnings", "EX-99.1"): "release",
+    ("MS", "earnings", "EX-99.2"): "supplement",   # MS files no deck in the 8-K
+    ("HBAN", "earnings", "EX-99.1"): "release",
+    ("HBAN", "earnings", "EX-99.2"): "supplement", # HBAN files no deck in the 8-K
+    ("SCHW", "earnings", "EX-99.1"): "release",    # Schwab files only the release
 }
 
 # SEC allows at most 10 requests/second. We stay at 5 to leave a margin.
