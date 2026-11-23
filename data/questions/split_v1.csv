@@ -50,7 +50,7 @@ pnc003,tune,pnc003,PNC,calculation,answer,ciara
 pnc005,tune,pnc005,PNC,quarterly_comparison,answer,ciara
 pnc007,holdout,pnc007,PNC,abstention,abstain,ciara
 pnc008,holdout,pnc008,PNC,table_interpretation,answer,niha
-pnc009,tune,pnc009,PNC,quarterly_comparison,answer,niha
+pnc009,tune,pnc009,PNC,extraction,answer,niha
 pnc010,tune,pnc010,PNC,calculation,answer,niha
 rf001,tune,rf001,RF,extraction,answer,niha
 rf001-x,tune,rf001,RF,abstention,abstain,niha
