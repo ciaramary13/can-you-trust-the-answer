@@ -2,6 +2,74 @@
 
 ---
 
+## Week of 23 November 2026 (draft)
+
+<!-- TODO before the meeting: outcomes of the 23 Nov decisions (question count, C1 zero-width amendment, chunk context as C4, models table) -->
+
+**Summary**
+- **Reranking works, with a hosted model.** Cohere Rerank 5 Pro over dense's top 50 raises recall@5 from 0.32 to **0.69** on the 71 answerable tune questions (29 gained, 3 lost, McNemar p = 2.6e-6). It is adopted for the project (spec T5). The 0.80 gate (T3) is still not met.
+- **A small open reranker does not.** bge-reranker-base over dense's top 100 lowered recall@5 to 0.25 (Ciara's C2a run, 20-21 Nov). Not adopted.
+- **pnc009 and pnc010 fixed** (Niharika); both are back to draft and need re-verifying. Then all 100 questions are checked.
+- **API access is in place** through OpenRouter, with one pinned host per model; the run harness can now call real models and read a saved retrieval file.
+- **Spec needs reconciling:** both of us wrote a "T5" for the reranker on different branches (below, decision 1).
+
+### Change since 16 November
+| | 20 Nov | 30 Nov | Why |
+|---|---|---|---|
+| Verified questions | 98 / 100 | 98 / 100 | pnc009 and pnc010 fixed, awaiting re-verification |
+| Fixed top-5 retrieval | dense (C0) | dense top 50 + Cohere Rerank 5 Pro | Spec T5, adopted 30 Nov |
+| Recall@5, no filter, 71 answerable tune questions | 0.31-0.32 | **0.69** | Reranking |
+| Recall@20, same questions | 0.54 | 0.82 | |
+| Tests | 248 | 269 | `test_rerank.py`, `test_run.py` |
+
+### Done
+- **pnc009 and pnc010 fixed** (Niharika; commit b70efe0). pnc009 is relabelled extraction and cites the printed change ("decreased 2 basis points"); pnc010 asks for two decimals and names the non-GAAP measure. Both are status draft again; the split file now lists pnc009 as extraction (still tune).
+- **Run harness on OpenRouter** (Niharika; `src/run.py`): one pinned host per model (X3); the base URL is read from `.env`; `--retrieval-file` makes every model read the same saved reranked top 5.
+- **Reranker, spec T5** (Niharika; `src/rerank.py`, `results/rerank_*_tune_2026-11-30.csv`). Written 29 Nov before any reranked result: dense top 50, no filter, saved once; the reranker reads the question and `search.index_text` of each candidate; its top 5 replace dense's. Results on the 71 answerable tune questions:
+
+  | | R@1 | R@5 | R@10 | R@20 | vs dense at k = 5 | McNemar p |
+  |---|---|---|---|---|---|---|
+  | Dense | 0.10 | 0.32 | 0.48 | 0.54 | | |
+  | Cohere Rerank 5 Pro | 0.23 | **0.69** | 0.79 | 0.82 | +29 / -3 | 2.6e-6 |
+
+  - Lost: bac006, gs001, hban007.
+  - Not in the top 20 after reranking (13): bac006, bac011, citi003, citi005, hban002, hban005, jpm010, jpm017, mtb001, mtb003, pnc003, rf001, rf002. 12 of the 13 were not in dense's top 50, so no reranker over that list can reach them; they are the case for C1 (re-chunking). The exception is bac006: dense ranked it 4, Cohere 24.
+  - Decision (30 Nov): Cohere adopted for the whole project. The planned bge-reranker-v2-m3 comparison was stopped after 21 of 71 questions and never evaluated. Cohere is closed and hosted, so the dated model string and the served model are logged, and each question's reranked order is computed once and reused by every model run.
+- **Reranker C2a, bge-reranker-base** (Ciara; branch `reranker-c2a`, `docs/reranker_c2a_results.md`). Registered 20 Nov before any result: dense top 100, `BAAI/bge-reranker-base` (512 tokens). Run 20-21 Nov; results seen 29 Nov.
+
+  | | R@5 | vs dense (gains / losses) | McNemar p |
+  |---|---|---|---|
+  | Dense | 0.31 | | |
+  | bge-reranker-base, top 100 | 0.25 | +8 / -12 | 0.50 |
+  | (secondary) top 50 / top 200 | 0.28 / 0.27 | +9 / -11; +10 / -13 | 0.82; 0.68 |
+
+  - It ranks narrative sentences that state a rounded figure ("net revenues of $18.68 billion") above the table row that holds the gold number ("$ 18,679"), and scores almost every candidate above 0.99.
+  - Cohere keeps 8 of the 11 questions bge-base lost (only bac006, gs001 and hban007 are lost by both), so the problem was this model, not reranking itself.
+  - Not adopted. Its numbers are tune-set only and use the 20 Nov question text (before the pnc009/pnc010 fixes), which is why dense is 0.31 here and 0.32 above.
+- **Found: hybrid fusion uses too few candidates** (Ciara). `Index.ranking` fuses only the top `depth` of BM25 and dense, not the top 200 (`CANDIDATES`) its docstring describes. `search(k=5)` therefore fuses just the top 5 of each, and hybrid recall depends on how deep you ask (recall@5 0.28 at depth 20, 0.21 at depth 200). Dense and the reranker are unaffected. Not fixed yet (decision 3).
+
+### In progress
+| Item | Owner |
+|---|---|
+| Re-verify pnc009 and pnc010 | Ciara |
+| First real model runs on tune questions with the saved Cohere retrieval | Niharika & Ciara |
+| C1 re-chunking for the questions whose gold chunk is outside dense's top 50 | Niharika |
+| Judge open points, then human labelling for kappa | Ciara & Niharika |
+
+### Decisions needed
+1. **Two T5s.** Niharika's T5 (Cohere, adopted) is on `nov23-week`; Ciara's T5-T6 (C2a, bge-base) is on `reranker-c2a`, and both branches add `src/rerank.py`. Proposal: keep Niharika's T5 as the rule; record C2a as a completed, not-adopted run in the changelog and in `docs/reranker_c2a_results.md`; rename Ciara's script (e.g. `src/rerank_bge_base.py`) so the branches merge.
+2. **Record of what was seen.** T5 says the Cohere decision was taken before any bge result was seen. That is true of bge-reranker-v2-m3; Ciara's bge-reranker-base result (a different model) had been seen on 29 Nov. Proposal: add one sentence saying so, so the record is exact. It does not change the decision.
+3. **Hybrid fusion depth:** fix `Index.ranking` to fuse the top `CANDIDATES` of each ranking whatever `k` is, and re-report hybrid. Hybrid is not in the adopted setup, so this does not block the runs.
+4. **Recall@5 0.69 against the 0.80 gate.** The gate is not moved (T3). Proposal: report the reranked setup as it is, and add the gold-context condition (model given the gold passage) so reasoning errors can be separated from retrieval misses.
+
+### Next week
+- pnc009 and pnc010 re-verified; question set frozen.
+- Spec T5 reconciled and both reranker branches merged.
+- First real runs on tune questions with the saved reranked top 5.
+- C1 re-chunking measured on the 12 questions whose gold chunk is outside dense's top 50.
+
+---
+
 ## Week of 16 November 2026 (draft)
 
 **Summary**
