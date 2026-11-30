@@ -133,6 +133,7 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
   - Report, on the same questions: recall@1, 5, 10, 20 and the first relevant rank for dense and each reranker; questions gained and lost against dense at k = 5; an exact McNemar test.
   - Adoption: a reranker is adopted only if its tune recall@5 is higher than dense's. If both are run and both qualify, the higher one is adopted, unless the McNemar test between them gives p >= 0.05, in which case bge is adopted (open weights, runs locally, exactly reproducible). The adopted setup is scored once on the holdout.
   - One run each: no other depth, model, input text or prompt is tried on these questions. The gate (T3) is unchanged.
+  - **Decision (30 Nov 2026, 00:00, Niharika and Ciara):** Cohere Rerank 5 Pro is adopted for the whole project. Taken before any bge result was seen: the bge run was stopped after 21 of 71 questions; its partial output was never evaluated and is not used. Basis: Cohere beat dense on all 71 tune questions (recall@5 0.32 -> 0.69, 29 gained / 3 lost, McNemar p = 2.6e-6). The bge comparison planned above was not completed, so the tie rule did not apply. Cohere is a hosted, closed model: the dated model string and the served model (`rerank-v5.0-pro`) are logged, and each question's reranked order is computed once and reused by every model run.
 
 ------------------------------------------------------------------------------
 ## Changelog
@@ -141,3 +142,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 0.1-draft (2026-11-02): proposed J4-J7 (judge agreement thresholds) and section 9b (80/20 tune/holdout split, H1-H5). Pending team sign-off.
 - 1.0 (2026-11-02): FROZEN for the pilot. Team decisions (advisor set no requirements): O1a-O1e accepted; N2a lookups use absolute tolerance only (all 21 numeric golds already did); K1a accepted+rejected goes to the judge; C6 unretrieved citations are invalid; F3 no false-premise hint in the prompt (prompt v2); J4-J7 and section 9b adopted as proposed; X5 ranking by trustworthy rate with tiers; section 11 retrieval metrics and the recall@5 >= 0.80 gate (tune questions).
 - 1.1-draft (2026-11-29): T5 reranker condition, fixed before any reranked result. Pending team sign-off.
+- 1.1-draft (2026-11-30): T5 decision recorded: Cohere Rerank 5 Pro adopted; bge run stopped before any result.

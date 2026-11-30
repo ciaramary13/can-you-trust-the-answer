@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from rerank import (evaluate, first_hit, mcnemar_exact, openrouter_scorer, recall_at, rerank_file,
+from rerank import (evaluate, first_hit, head_to_head, mcnemar_exact, openrouter_scorer, recall_at, rerank_file,
                     write_candidates, write_results)
 
 
@@ -130,3 +130,13 @@ def test_reranked_file_must_match_the_candidates(cands, tmp_path):
     out.write_text("\n".join([json.dumps(row)] + lines[1:]) + "\n")
     with pytest.raises(ValueError, match="re-ordering"):
         evaluate(cands, [out])
+
+
+def test_head_to_head_compares_rerankers_only(cands, tmp_path):
+    good = rerank_file(scorer_preferring("g"), "good", cands, tmp_path)
+    bad = rerank_file(scorer_preferring("f"), "bad", cands, tmp_path)
+    per_q, _ = evaluate(cands, [good, bad])
+    (h,) = head_to_head(per_q)
+    assert (h["first"], h["second"]) == ("bad", "good")
+    assert (h["only_first@5"], h["only_second@5"]) == (0, 2)
+    assert h["mcnemar_p"] == pytest.approx(0.5)

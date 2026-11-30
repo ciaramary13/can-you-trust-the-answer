@@ -227,9 +227,25 @@ def evaluate(candidates_path: Path = CANDIDATES_PATH, reranked: Sequence[Path] =
         gains = sum(hit[(name, q)] and not hit[("dense", q)] for q in measurable)
         losses = sum(hit[("dense", q)] and not hit[(name, q)] for q in measurable)
         s.update({f"gained_vs_dense@{GATE_K}": gains, f"lost_vs_dense@{GATE_K}": losses,
-                  "mcnemar_p_vs_dense": round(mcnemar_exact(gains, losses), 4) if name != "dense" else None})
+                  "mcnemar_p_vs_dense": float(f"{mcnemar_exact(gains, losses):.3g}") if name != "dense" else None})
         summary.append(s)
     return per_q, summary
+
+
+def head_to_head(per_q: list[dict], k: int = GATE_K) -> list[dict]:
+    """Every pair of rerankers (not dense) on the same questions at k: questions
+    only one of them gets, and the exact McNemar p (T5 tie rule)."""
+    hit = {(r["system"], r["id"]): r[f"recall@{k}"] for r in per_q}
+    names = sorted({r["system"] for r in per_q} - {"dense"})
+    qids = sorted({r["id"] for r in per_q})
+    out = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            only_a = sum(hit[(a, q)] and not hit[(b, q)] for q in qids)
+            only_b = sum(hit[(b, q)] and not hit[(a, q)] for q in qids)
+            out.append({"first": a, "second": b, f"only_first@{k}": only_a, f"only_second@{k}": only_b,
+                        "mcnemar_p": float(f"{mcnemar_exact(only_a, only_b):.3g}")})
+    return out
 
 
 def write_results(per_q: list[dict], summary: list[dict], out_dir: Path = RESULTS_DIR,
@@ -250,7 +266,7 @@ def format_summary(summary: list[dict]) -> str:
     lines = [head]
     for s in summary:
         lines.append(f"{s['system']:40s} {s['n']:3d}  " + "  ".join(f"{s[f'recall@{k}']:.2f} " for k in KS)
-                     + (f"   {s['gained_vs_dense@5']:>3d} / {s['lost_vs_dense@5']:<3d}              {s['mcnemar_p_vs_dense']}"
+                     + (f"   {s['gained_vs_dense@5']:>3d} / {s['lost_vs_dense@5']:<3d}              {s['mcnemar_p_vs_dense']:.2g}"
                         if s["system"] != "dense" else ""))
     lines.append(f"Gate (T3, recall@5 >= 0.80): " + ", ".join(
         f"{s['system']} {'PASS' if s['recall@5'] >= 0.8 else 'FAIL'}" for s in summary))
@@ -291,6 +307,9 @@ def main(argv=None) -> None:
         reranked = sorted(p for p in RUNS_DIR.glob("rerank_*.jsonl") if p != CANDIDATES_PATH)
         per_q, summary = evaluate(CANDIDATES_PATH, reranked)
         print(format_summary(summary))
+        for h in head_to_head(per_q):
+            print(f"head to head @5: {h['first']} only {h['only_first@5']}, {h['second']} only {h['only_second@5']}, "
+                  f"McNemar p {h['mcnemar_p']:.2g} ({'no significant difference: T5 tie rule applies' if h['mcnemar_p'] >= 0.05 else 'significant'})")
         print("wrote", *write_results(per_q, summary))
 
 
