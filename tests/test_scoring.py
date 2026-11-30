@@ -153,3 +153,28 @@ def test_N7_zero_change_scores_exactly():
     assert label(0, "bps", **d) == "correct"
     assert label(0.0, "pct", **d) == "correct"
     assert label(-18, "bps", **d) == "wrong_value"           # the YoY trap
+
+
+# --- N4a: rounded answers are tagged, still wrong for strict accuracy -------------
+
+KEY_DEPOSITS = dict(gold_value=153089, gold_unit="USD_mn", abs_tol=0.5)
+
+
+def test_N4a_rounded_to_the_models_precision_is_tagged_rounded():
+    assert label(153.1, "USD_bn", **KEY_DEPOSITS) == "rounded"          # key001, Llama 4 Maverick
+    assert label(153.0, "USD_bn", **KEY_DEPOSITS) == "rounded"          # "$153bn": given to the unit
+
+
+def test_N4a_needs_three_significant_digits():
+    assert label(27.0, "USD_bn", **NII) == "wrong_value"                # "about $27 billion"
+    assert label(150.0, "USD_bn", **KEY_DEPOSITS) == "wrong_value"      # 150: two significant digits
+
+
+def test_N4a_wrong_digit_or_sign_is_not_rounded():
+    assert label(153.2, "USD_bn", **KEY_DEPOSITS) == "wrong_value"
+    assert label(-153.1, "USD_bn", **KEY_DEPOSITS) == "wrong_value"
+
+
+def test_N4a_correct_and_scale_errors_keep_their_labels():
+    assert label(153089, "USD_mn", **KEY_DEPOSITS) == "correct"
+    assert score_numeric(27036, "USD", **NII)["label"] == "scale_error"

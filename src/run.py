@@ -342,6 +342,10 @@ def score(log: Path, questions_path: Path = QUESTIONS_PATH) -> list[dict]:
     print(f"{len(rows)} calls | parse failures {sum(r['parse_failure'] for r in rows)} | cost ${cost:.4f}")
     for key in ("abstention", "answer", "citations_fully_valid"):
         print(f"  {key}: {dict(Counter(r.get(key) for r in rows if key in r))}")
+    scored = [r["answer"] for r in rows if r.get("answer") not in (None, "needs_judge")]
+    if scored:
+        strict, lenient = scored.count("correct"), scored.count("correct") + scored.count("rounded")
+        print(f"  accuracy of code-scored answers: strict {strict}/{len(scored)}, lenient {lenient}/{len(scored)} (N4a)")
     print(f"wrote {out}")
     return rows
 

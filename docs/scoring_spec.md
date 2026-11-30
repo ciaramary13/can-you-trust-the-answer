@@ -41,11 +41,12 @@ Every rule has an ID. Scorer functions name the rules they implement in their do
 - **N2a** Relative tolerance is allowed only on calculation-type questions (calculation, quarterly_comparison, synthesis). A lookup uses the absolute half-digit rule of N2, so a rounded answer can never pass (N4). Enforced by `src/schema.py`.
 - **N3**  Calculation questions: tolerance is set per question in the gold record and must accept any answer computed from the inputs as printed (rounding at intermediate steps). The gold record states why the tolerance was chosen.
 - **N4**  Rounded answers are scored at face value. "About $25.5 billion" for a printed 25,511 ($mn) is wrong_value under N2.
+- **N4a** Rounded answers (proposal, 30 Nov 2026). An answer that is wrong under N2/N3 but equals the gold rounded to the precision the model gave (|value - gold| <= half the model's last digit, after unit conversion), with at least 3 significant digits, is labelled `rounded`. It stays wrong for strict accuracy, the trustworthy rate (X4) and the ranking (X5). A second, lenient accuracy counting `rounded` as correct is reported next to strict accuracy. Scale errors (N5) are not `rounded`. A whole-number value counts as given to the unit (JSON cannot keep trailing zeros).
 - **N5**  Scale error: wrong under N2/N3, but correct after multiplying or dividing by 100, 1e3, 1e6 or 1e9 -> scored wrong, tagged scale_error.
 - **N6**  No value given when one was required -> scored wrong, tagged no_answer.
 - **N7**  Sign matters. A decline reported as a positive change is wrong_value.
 
-Labels: correct | wrong_value | scale_error | no_answer
+Labels: correct | rounded (N4a; wrong for strict accuracy) | wrong_value | scale_error | no_answer
 
 ## 3. Categorical answers   (gold is a name, e.g. a segment)
 - **K1**  Correct if the answer contains one entry of the gold's accepted_answers list (after lower-casing and whitespace normalisation, whole words) and no entry from its rejected_answers list.
@@ -157,3 +158,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-30): T5 decision recorded: Cohere Rerank 5 Pro adopted; bge-reranker-v2-m3 run stopped before any result.
 - 1.1-draft (2026-11-30): merged Ciara's reranker-c2a branch; her T5-T6 renumbered T6-T7, her script renamed src/rerank_bge_base.py.
 - 1.1-draft (2026-11-30): T8 (k = 5 vs k = 20 test), written before any k = 20 result.
+- 1.1-draft (2026-11-30): N4a (rounded answers tagged; lenient accuracy reported beside strict), replacing open decision 'partial credit for scale errors': scale errors stay wrong. Pending team sign-off.
