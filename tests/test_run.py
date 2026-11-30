@@ -156,3 +156,26 @@ def test_saved_retrieval_must_cover_every_question_on_the_same_side(tmp_path):
     write_retrieval(rf, ids, side="holdout")
     with pytest.raises(SystemExit, match="other split"):
         run(args(tmp_path, ids=ids, retrieval_file=str(rf)), index=tiny_index())
+
+
+def test_temperature_none_is_left_out_of_the_request(monkeypatch):
+    import requests
+    seen = {}
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(requests, "post", _fake_post(OK_REPLY, seen))
+    assert run_mod._temperature("none") is None and run_mod._temperature("0") == 0.0
+    OpenRouterClient("deepinfra").call([{"role": "user", "content": "q"}], "m", run_mod._temperature("None"))
+    assert "temperature" not in seen["body"]
+
+
+def test_k_sets_how_many_saved_chunks_the_model_sees(tmp_path):
+    first = run(args(tmp_path, n=None), index=tiny_index())
+    ids = [r.question_id for r in read_records(first)][:2]
+    rf = tmp_path / "ret.jsonl"
+    write_retrieval(rf, ids)                                 # 8 candidates per question
+    log5 = run(args(tmp_path, ids=ids, retrieval_file=str(rf)), index=tiny_index())
+    log8 = run(args(tmp_path, ids=ids, retrieval_file=str(rf), k=8), index=tiny_index())
+    assert log5 != log8                                      # k is part of the run id
+    assert len(read_records(log8)[0].retrieved) == 8 and read_records(log8)[0].system.endswith("@8")
+    with pytest.raises(SystemExit, match="fewer candidates"):
+        run(args(tmp_path, ids=ids, retrieval_file=str(rf), k=20), index=tiny_index())

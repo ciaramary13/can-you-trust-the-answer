@@ -138,6 +138,13 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
   - **C2a** (proposed 20 Nov 2026 as T5, before any reranker result; renumbered T6 on 30 Nov when merged with the T5 above): C0 chunks; the dense top 100 are candidates; each is rescored by the cross-encoder `BAAI/bge-reranker-base` on (question, `search.index_text(chunk)`: bank / document / quarter header + section + chunk text), truncated to 512 tokens; the top 5 by reranker score go to the model, ties broken by dense rank. The model's snapshot revision is recorded with every result (X3). Implemented in `src/rerank_bge_base.py` without changing `src/search.py`.
 - **T7**  Measuring C2a, on tune questions only: primary = recall@5, no filter, on the 71 answerable tune questions pinned in `src/rerank_bge_base.py` (`TUNE_IDS`), against C0 dense on the same questions, with an exact McNemar test (X2). Secondary: the company + quarter filter; 50 and 200 candidates; the 29 questions of `docs/exploratory_chunk_context.md`. Rule: C2a replaces C0 as the fixed top-5 retrieval if its primary recall@5 is higher with p < 0.05; otherwise C0 stays. All results are reported either way. The T3 gate is judged on whichever setup is used, and is not moved.
   - **Outcome (run 20-21 Nov, seen 29 Nov):** recall@5 0.25 against dense 0.31 (+8 / -12, McNemar p = 0.50), so C0 stayed under this rule. Superseded by T5 (Cohere), adopted 30 Nov. Details: `docs/reranker_c2a_results.md`.
+- **T8**  How many chunks the model sees (k) (written 30 Nov 2026, before any k = 20 model result; run by Ciara).
+  - Options: k = 5 (current) or k = 20, from the same saved Cohere order (T5; `run.py --k`). No other k is tried.
+  - Test: Claude Haiku 5.5 (`anthropic/claude-haiku-5.5-20261007`, host `anthropic`, temperature 0, prompt v2), `data/retrieval/cohere_tune.jsonl`, on (a) the 40-question labelling sample (`label.py sample --n 40`, seed 0), whose k = 5 run is `d1d796b76e22`, and (b) the 9 verified tune abstention questions (jpm014, jpm016, bac009, rf001-x, mtb001-x, ms004, gs003, ms006-x, schw007), run at both k = 5 and k = 20.
+  - Measured by code only: correct (numeric or categorical correct); harmful (wrong value, wrong answer, missed abstention); false abstentions (reported). Questions that need the judge are left out of the decision.
+  - Rule: k = 20 is adopted if it gets at least 3 more questions correct than k = 5 and does not increase the harmful count. Otherwise k = 5 stays.
+  - If adopted: k = 20 for every model; the labelling sample is re-run at k = 20; the T3 gate is still judged at top 5 and reported as failed; recall@20 (0.82 on tune) is reported as the share of questions whose evidence the model sees, not as passing T3.
+  - Limits: one model and about 37 code-scored questions; repeated calls can differ even at temperature 0. A directional check, not a significance test. Decided before the holdout retrieval is scored.
 
 ------------------------------------------------------------------------------
 ## Changelog
@@ -149,3 +156,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-29): T5 reranker condition, fixed before any reranked result. Pending team sign-off.
 - 1.1-draft (2026-11-30): T5 decision recorded: Cohere Rerank 5 Pro adopted; bge-reranker-v2-m3 run stopped before any result.
 - 1.1-draft (2026-11-30): merged Ciara's reranker-c2a branch; her T5-T6 renumbered T6-T7, her script renamed src/rerank_bge_base.py.
+- 1.1-draft (2026-11-30): T8 (k = 5 vs k = 20 test), written before any k = 20 result.

@@ -241,9 +241,14 @@ def run(args, index=None) -> Path:
     by_chunk_id = {c.chunk_id: c for c in index.chunks}
     client = (OpenRouterClient(getattr(args, "provider", None)) if args.client == "openrouter"
               else CLIENTS[args.client]())
-    system = f"{args.model}+{retriever}@{TOP_K}"
+    k = getattr(args, "k", None) or TOP_K
+    if saved is not None:
+        short = sorted(q for q, row in saved.items() if q in {c["id"] for c in chosen} and len(row["order"]) < k)
+        if short:
+            raise SystemExit(f"--k {k} but the retrieval file holds fewer candidates for {short[:5]}")
+    system = f"{args.model}+{retriever}@{k}"
     config = {"model": args.model, "provider": client.provider, "retriever": retriever,
-              "k": TOP_K, "temperature": args.temperature, "prompt_version": PROMPT_VERSION,
+              "k": k, "temperature": args.temperature, "prompt_version": PROMPT_VERSION,
               "corpus_lock": file_hash(CORPUS_LOCK), "questions": file_hash(args.questions), "side": side}
     if saved is not None:
         config["retrieval_file"] = file_hash(retrieval_file)
@@ -258,9 +263,9 @@ def run(args, index=None) -> Path:
         if saved is not None:
             row = saved[q["id"]]
             hits = [Hit(by_chunk_id[cid], float(s), r)
-                    for r, (cid, s) in enumerate(zip(row["order"][:TOP_K], row["scores"][:TOP_K]), start=1)]
+                    for r, (cid, s) in enumerate(zip(row["order"][:k], row["scores"][:k]), start=1)]
         else:
-            hits = index.search(q["question"], k=TOP_K, method=args.retriever,
+            hits = index.search(q["question"], k=k, method=args.retriever,
                                 exclude_doc_ids=excluded_docs(q) or None)
         chunks = [{"doc_id": h.chunk.doc_id, "text": h.chunk.text} for h in hits]
         messages = build_messages(q["question"], chunks)
@@ -341,6 +346,11 @@ def score(log: Path, questions_path: Path = QUESTIONS_PATH) -> list[dict]:
     return rows
 
 
+def _temperature(s: str) -> float | None:
+    """'none' -> None: the request carries no temperature, and the log records None (X3)."""
+    return None if s.strip().lower() == "none" else float(s)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -349,8 +359,10 @@ def main() -> None:
     r.add_argument("--model", required=True, help="exact, pinned model string")
     r.add_argument("--provider", help="OpenRouter only: the one host to pin, e.g. deepinfra (X3)")
     r.add_argument("--retriever", default="dense", choices=["bm25", "dense", "hybrid"])
+    r.add_argument("--k", type=int, default=TOP_K, help="chunks given to the model (spec T3: 5; T8 tests 20)")
     r.add_argument("--retrieval-file", help="saved reranked retrieval (spec T5), e.g. data/retrieval/cohere_tune.jsonl")
-    r.add_argument("--temperature", type=float, default=0.0)
+    r.add_argument("--temperature", type=_temperature, default=0.0,
+                   help="a number, or 'none' to send no temperature (some reasoning models reject it)")
     r.add_argument("--n", type=int, default=5)
     r.add_argument("--ids", nargs="+")
     r.add_argument("--holdout", action="store_true")
