@@ -151,6 +151,18 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
     - Rule: a larger k qualifies if it gets at least 3 more questions correct than k = 5 and does not increase the harmful count. If neither qualifies, k = 5 stays. If one qualifies, it is adopted. If both qualify, k = 10 is adopted unless k = 20 gets at least 3 more questions correct than k = 10 without more harmful answers than k = 10.
     - If k = 10 is adopted, the consequences above apply with 10 in place of 20; recall@10 (0.79 on tune) is the share of questions whose evidence the model sees. The T3 gate is still judged at top 5 and reported as failed.
     - Baseline (decided 30 Nov 2026 by Ciara, before any k = 10 or k = 20 result): k = 5 is run fresh on all 49 questions (40 + 9), back to back with k = 10 and k = 20, with the same code and files. It replaces `d1d796b76e22` as the comparison, because the questions file has changed since that run, so that run's setup can no longer be reproduced. `d1d796b76e22` is reported next to it as a check on run-to-run variation.
+  - **Result (30 Nov 2026, Ciara): k = 5 stays, by the rule above.** Runs `1c92f3970ab6` (k = 5), `6416065bad72` (k = 10), `dfb540e2ce50` (k = 20); 49 questions each, cost about $0.15 in total. Counting fixed before results: correct = strict correct; harmful = wrong value, scale error, wrong answer or missed abstention; `rounded` is neither.
+
+    | k | correct | harmful | false abstentions | correct abstentions (of 9) | needs judge |
+    |---|---|---|---|---|---|
+    | 5 | 19 | 0 | 8 | 9 | 13 |
+    | 10 | 20 | 0 | 3 | 9 | 17 |
+    | 20 | 20 | 0 | 3 | 9 | 17 |
+
+    - Neither k = 10 (+1 correct) nor k = 20 (+1) reaches +3, so neither qualifies.
+    - Not captured by the rule: 5 of the 8 false abstentions at k = 5 became answers at k = 10. jpm009 (gold at Cohere rank 9) is correct; ms003 (rank 10), key006 (rank 4), gs007 (rank 2) and citi005 (no gold chunk in the top 20) moved to needs judge, which T8 leaves out. schw004 (rank 11) answered only at k = 20 (needs judge); gs007 abstained again at k = 20.
+    - Two of these (gs007, key006) had the gold chunk in the top 5, so not every false abstention at k = 5 is a retrieval miss.
+    - Open, not decided: judging the 4 k = 10 answers that need the judge. Any use of those labels to revisit k is a decision made after these results were seen and must be labelled as such.
 
 ------------------------------------------------------------------------------
 ## Changelog
@@ -166,3 +178,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-30): N4a (rounded answers tagged; lenient accuracy reported beside strict), replacing open decision 'partial credit for scale errors': scale errors stay wrong. Pending team sign-off.
 - 1.1-draft (2026-11-30): S1 judge sees the quote's passage as context only (judge prompt j2); X4 headline counts partial support as not supported, with a lenient rate (partial = supported) reported beside it. Team decisions, 30 Nov.
 - 1.1-draft (2026-11-30): T8 amendment proposed: k = 10 added as a third option, written before any k = 10 result. Pending sign-off.
+- 1.1-draft (2026-11-30): T8 result recorded: k = 5 stays by the rule; judge-needed answers at k = 10 noted as open.
