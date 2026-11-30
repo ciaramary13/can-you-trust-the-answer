@@ -146,6 +146,10 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
   - Rule: k = 20 is adopted if it gets at least 3 more questions correct than k = 5 and does not increase the harmful count. Otherwise k = 5 stays.
   - If adopted: k = 20 for every model; the labelling sample is re-run at k = 20; the T3 gate is still judged at top 5 and reported as failed; recall@20 (0.82 on tune) is reported as the share of questions whose evidence the model sees, not as passing T3.
   - Limits: one model and about 37 code-scored questions; repeated calls can differ even at temperature 0. A directional check, not a significance test. Decided before the holdout retrieval is scored.
+  - **Amendment (30 Nov 2026, Ciara; proposed, pending Niharika's sign-off):** k = 10 is added as a third option. Written after the k = 5 run `d1d796b76e22` had been seen and before any k = 10 model result. Basis, retrieval only (Cohere, 71 answerable tune questions): recall@5 0.69, recall@10 0.79, recall@20 0.82, so k = 10 gets most of the gain of k = 20 with half the context (cost, and fewer same-bank, same-quarter look-alike tables).
+    - Run: k = 10 on the same questions with the same model and settings as k = 5 and k = 20 above.
+    - Rule: a larger k qualifies if it gets at least 3 more questions correct than k = 5 and does not increase the harmful count. If neither qualifies, k = 5 stays. If one qualifies, it is adopted. If both qualify, k = 10 is adopted unless k = 20 gets at least 3 more questions correct than k = 10 without more harmful answers than k = 10.
+    - If k = 10 is adopted, the consequences above apply with 10 in place of 20; recall@10 (0.79 on tune) is the share of questions whose evidence the model sees. The T3 gate is still judged at top 5 and reported as failed.
 
 ------------------------------------------------------------------------------
 ## Changelog
@@ -160,3 +164,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-30): T8 (k = 5 vs k = 20 test), written before any k = 20 result.
 - 1.1-draft (2026-11-30): N4a (rounded answers tagged; lenient accuracy reported beside strict), replacing open decision 'partial credit for scale errors': scale errors stay wrong. Pending team sign-off.
 - 1.1-draft (2026-11-30): S1 judge sees the quote's passage as context only (judge prompt j2); X4 headline counts partial support as not supported, with a lenient rate (partial = supported) reported beside it. Team decisions, 30 Nov.
+- 1.1-draft (2026-11-30): T8 amendment proposed: k = 10 added as a third option, written before any k = 10 result. Pending sign-off.
