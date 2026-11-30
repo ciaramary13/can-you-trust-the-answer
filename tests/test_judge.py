@@ -81,3 +81,13 @@ def test_premise_only_explicit_correction_passes():
 def test_choice_hedge_is_wrong():
     for label, out in (("accepted", "correct"), ("rejected", "wrong_answer"), ("hedge", "wrong_answer")):
         assert choice_label(parse_judge_output(json.dumps({"label": label}), "choice").verdict) == out
+
+
+def test_S1_shows_the_passage_as_context_only():
+    from judge import JUDGE_PROMPT_VERSION, TASK_SUPPORT
+    msgs = support_messages("Q?", ANSWER, "RF-8K-2026Q3-EX991", "Provision for credit losses 68 68",
+                            passage="Three months ended Sep 30, 2026 Jun 30, 2026\nProvision for credit losses 68 68")
+    assert "PASSAGE (context for the quote only, not evidence):" in msgs[1]["content"]
+    assert "Jun 30, 2026" in msgs[1]["content"]
+    assert "Do not use the" in TASK_SUPPORT and JUDGE_PROMPT_VERSION.startswith("j2")
+    assert "(not available" in support_messages("Q?", ANSWER, "D", "some quote text here")[1]["content"]

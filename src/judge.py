@@ -32,7 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from output_schema import strip_code_fence
 
-JUDGE_PROMPT_VERSION = "j1-draft"
+JUDGE_PROMPT_VERSION = "j2-draft"   # j2 (30 Nov): S1 shows the PASSAGE the quote comes from
 
 COMMON = """You are grading an answer to a question about US bank filings.
 Rules:
@@ -54,6 +54,10 @@ Labels:
   must be converted, or one input of a calculation).
 - "not_supported": the quote does not support the claim, is about something else,
   or contradicts it.
+The PASSAGE is the retrieved text the quote was taken from. Use it only to understand
+what the quote refers to (which table, row, column, period or unit). Do not use the
+rest of the passage as evidence: the label is about what the QUOTE supports. If the
+passage is not available, judge the quote alone.
 Do not decide whether the answer is correct. A quote can support a wrong answer.
 JSON format: {"label": "supported" | "partial" | "not_supported", "reason": "<one sentence>"}"""
 
@@ -115,8 +119,13 @@ def _messages(task: str, body: str) -> list[dict]:
             {"role": "user", "content": body}]
 
 
-def support_messages(question: str, answer: dict, doc_id: str, quote: str) -> list[dict]:
-    body = f"QUESTION: {question}\n{_answer_block(answer)}\nCITED DOCUMENT: {doc_id}\nQUOTE: {quote}"
+def support_messages(question: str, answer: dict, doc_id: str, quote: str,
+                     passage: str | None = None) -> list[dict]:
+    """passage: the retrieved chunk the quote comes from, as the model saw it (S1);
+    None when the quote is in the cited document but not in a retrieved chunk."""
+    shown = passage if passage else "(not available: the quote is not in a retrieved chunk)"
+    body = (f"QUESTION: {question}\n{_answer_block(answer)}\nCITED DOCUMENT: {doc_id}\nQUOTE: {quote}\n"
+            f"PASSAGE (context for the quote only, not evidence):\n{shown}")
     return _messages("support", body)
 
 

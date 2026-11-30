@@ -63,7 +63,7 @@ Labels: correct | rounded (N4a; wrong for strict accuracy) | wrong_value | scale
 - **C6**  A citation to a document the model was never shown (not in its retrieved or provided documents) is invalid, reason `unretrieved`. The quote may be real, but the model did not take it from its evidence, so it is not grounded.
 
 ## 5. Citation support   (LLM judge)
-- **S1**  For each valid citation, the judge decides whether the quote supports the answer's main claim: supported | partial | not_supported.
+- **S1**  For each valid citation, the judge decides whether the quote supports the answer's main claim: supported | partial | not_supported. The judge sees the question, the answer, the quote and the PASSAGE the quote comes from (the first retrieved chunk, in rank order, from the cited document that contains it, as the model saw it). The passage is context only, to tell which table, row, column, period or unit the quote refers to; the label is about what the quote supports (decided 30 Nov 2026, judge prompt j2).
 - **S2**  Judge model is from a different family than every model under test.
 - **S3**  Judge prompt is versioned; its hash is recorded with every judge score.
 
@@ -117,7 +117,7 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - **X1**  Each dimension: count, n, and a 95% Wilson interval (proportions with small n).
 - **X2**  Model comparisons on the same questions use paired tests (McNemar).
 - **X3**  Every scores file records: spec version, scorer git commit, judge prompt hash, corpus lock hash, run_id.
-- **X4**  trustworthy = (answer_attempt and numeric/categorical correct and fully_valid citations and all citations supported and rubric_pass) or correct_abstain. Parse failures are not trustworthy.
+- **X4**  trustworthy = (answer_attempt and numeric/categorical correct and fully_valid citations and all citations supported and rubric_pass) or correct_abstain. Parse failures are not trustworthy. A citation labelled partial counts as not supported in this, the headline rate; a lenient rate in which partial counts as supported is reported beside it (decided 30 Nov 2026).
 
 - **X5**  Ranking: models are ranked by trustworthy-answer rate (X4) with a 95% Wilson interval. Tiers: a model shares the top tier unless it is significantly worse than the best model on a paired McNemar test (alpha 0.05). Rank ranges come from 10,000 bootstrap resamples of the questions. Within a tier, ties are broken by fewer missed abstentions, then by lower cost. With the pilot's sample size, tiers are expected to be wide and are reported as directional.
 
@@ -159,3 +159,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-30): merged Ciara's reranker-c2a branch; her T5-T6 renumbered T6-T7, her script renamed src/rerank_bge_base.py.
 - 1.1-draft (2026-11-30): T8 (k = 5 vs k = 20 test), written before any k = 20 result.
 - 1.1-draft (2026-11-30): N4a (rounded answers tagged; lenient accuracy reported beside strict), replacing open decision 'partial credit for scale errors': scale errors stay wrong. Pending team sign-off.
+- 1.1-draft (2026-11-30): S1 judge sees the quote's passage as context only (judge prompt j2); X4 headline counts partial support as not supported, with a lenient rate (partial = supported) reported beside it. Team decisions, 30 Nov.
