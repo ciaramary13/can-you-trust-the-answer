@@ -9,21 +9,21 @@
 **Summary**
 - **Reranking works, with a hosted model.** Cohere Rerank 5 Pro over dense's top 50 raises recall@5 from 0.32 to **0.69** on the 71 answerable tune questions (29 gained, 3 lost, McNemar p = 2.6e-6). It is adopted for the project (spec T5). The 0.80 gate (T3) is still not met.
 - **A small open reranker does not.** bge-reranker-base over dense's top 100 lowered recall@5 to 0.25 (Ciara's C2a run, 20-21 Nov). Not adopted.
-- **pnc009 and pnc010 fixed** (Niharika); both are back to draft and need re-verifying. Then all 100 questions are checked.
+- **pnc009 and pnc010 fixed, one more small fix needed** (Niharika fixed, Ciara re-checked 30 Nov): quotes and arithmetic are right, but neither question says to give a decrease as a negative number. Once that line is added, all 100 questions are checked.
 - **API access is in place** through OpenRouter, with one pinned host per model; the run harness can now call real models and read a saved retrieval file.
 - **Spec needs reconciling:** both of us wrote a "T5" for the reranker on different branches (below, decision 1).
 
 ### Change since 16 November
 | | 20 Nov | 30 Nov | Why |
 |---|---|---|---|
-| Verified questions | 98 / 100 | 98 / 100 | pnc009 and pnc010 fixed, awaiting re-verification |
+| Verified questions | 98 / 100 | 98 / 100 | pnc009 and pnc010 fixed; re-check found one more wording fix (sign of a decrease) |
 | Fixed top-5 retrieval | dense (C0) | dense top 50 + Cohere Rerank 5 Pro | Spec T5, adopted 30 Nov |
 | Recall@5, no filter, 71 answerable tune questions | 0.31-0.32 | **0.69** | Reranking |
 | Recall@20, same questions | 0.54 | 0.82 | |
 | Tests | 248 | 269 | `test_rerank.py`, `test_run.py` |
 
 ### Done
-- **pnc009 and pnc010 fixed** (Niharika; commit b70efe0). pnc009 is relabelled extraction and cites the printed change ("decreased 2 basis points"); pnc010 asks for two decimals and names the non-GAAP measure. Both are status draft again; the split file now lists pnc009 as extraction (still tune).
+- **pnc009 and pnc010 fixed** (Niharika; commit b70efe0). pnc009 is relabelled extraction and cites the printed change ("decreased 2 basis points"); pnc010 asks for two decimals and names the non-GAAP measure. The split file now lists pnc009 as extraction (still tune). Re-checked by Ciara on 30 Nov: quotes found word for word and arithmetic correct (−2 bps; −6.0114% → −6.01), but both are needs_fix again for one line: the gold is negative and the question does not say to give a decrease as a negative number, so "fell 2 bps" answered as 2 would fail.
 - **Run harness on OpenRouter** (Niharika; `src/run.py`): one pinned host per model (X3); the base URL is read from `.env`; `--retrieval-file` makes every model read the same saved reranked top 5.
 - **Reranker, spec T5** (Niharika; `src/rerank.py`, `results/rerank_*_tune_2026-11-30.csv`). Written 29 Nov before any reranked result: dense top 50, no filter, saved once; the reranker reads the question and `search.index_text` of each candidate; its top 5 replace dense's. Results on the 71 answerable tune questions:
 
@@ -51,7 +51,7 @@
 ### In progress
 | Item | Owner |
 |---|---|
-| Re-verify pnc009 and pnc010 | Ciara |
+| pnc009 and pnc010: add "give a negative number for a decrease", then re-verify | Niharika, then Ciara |
 | First real model runs on tune questions with the saved Cohere retrieval | Niharika & Ciara |
 | C1 re-chunking for the questions whose gold chunk is outside dense's top 50 | Niharika |
 | Judge open points, then human labelling for kappa | Ciara & Niharika |
@@ -63,7 +63,7 @@
 4. **Recall@5 0.69 against the 0.80 gate.** The gate is not moved (T3). Proposal: report the reranked setup as it is, and add the gold-context condition (model given the gold passage) so reasoning errors can be separated from retrieval misses.
 
 ### Next week
-- pnc009 and pnc010 re-verified; question set frozen.
+- pnc009 and pnc010 sign wording fixed and re-verified; question set frozen.
 - Spec T5 reconciled and both reranker branches merged.
 - First real runs on tune questions with the saved reranked top 5.
 - C1 re-chunking measured on the 12 questions whose gold chunk is outside dense's top 50.

@@ -109,3 +109,5 @@ date,id,verifier,result,note
 2026-11-20,schw002,ciara,verified,
 2026-11-20,schw003,ciara,verified,
 2026-11-20,schw004,ciara,verified,
+2026-11-30,pnc009,ciara,needs_fix,"Fix is otherwise correct (quotes and arithmetic check out). The gold is negative, but the question doesn't say how to sign a decrease, so 'fell X' answered with a positive value would fail. Add: give a negative number for a decrease."
+2026-11-30,pnc010,ciara,needs_fix,"Fix is otherwise correct (quotes and arithmetic check out). The gold is negative, but the question doesn't say how to sign a decrease, so 'fell X' answered with a positive value would fail. Add: give a negative number for a decrease."
