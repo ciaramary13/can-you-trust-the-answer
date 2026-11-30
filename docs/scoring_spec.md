@@ -126,6 +126,13 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - **T2**  Report recall@k (any relevant chunk in the top k) and coverage@k (share of the question's quotes found) for k = 1, 5, 10, 20, for BM25, dense and hybrid, at three filter levels: none, company, company + quarter. Also report answer@k for numeric lookups (the printed gold number appears in a top-k chunk), which credits chunks that state the fact in other words.
 - **T3**  Gate for the fixed top-5 condition: recall@5 >= 0.80 with no filter on tune questions, decided before measuring. If no method passes, the result is reported as it is; the gate is not moved.
 - **T4**  Removed-evidence questions: no chunk outside the excluded documents may contain the source question's evidence (leak check), re-run whenever the corpus changes.
+- **T5**  Reranker condition (written 29 Nov 2026, before any reranked result was seen; `src/rerank.py`).
+  - Candidates: dense, no filter, top 50 for each answerable tune question, saved once to one file that every reranker reads.
+  - Input: the question as the query; each candidate's indexed text (context header, section title, chunk text: `search.index_text`), the same text dense retrieval embeds.
+  - Rerankers: Cohere Rerank 5 Pro through OpenRouter (dated model string, one pinned host), and bge-reranker-v2-m3 (pinned revision, max length 1024 tokens) if it is run. Each returns a full order of the 50 candidates; its top 5 replace dense's top 5.
+  - Report, on the same questions: recall@1, 5, 10, 20 and the first relevant rank for dense and each reranker; questions gained and lost against dense at k = 5; an exact McNemar test.
+  - Adoption: a reranker is adopted only if its tune recall@5 is higher than dense's. If both are run and both qualify, the higher one is adopted, unless the McNemar test between them gives p >= 0.05, in which case bge is adopted (open weights, runs locally, exactly reproducible). The adopted setup is scored once on the holdout.
+  - One run each: no other depth, model, input text or prompt is tried on these questions. The gate (T3) is unchanged.
 
 ------------------------------------------------------------------------------
 ## Changelog
@@ -133,3 +140,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 0.1-draft (2026-10-28): added O1a-O1e (output parsing details) with src/output_schema.py. Proposed, pending team sign-off.
 - 0.1-draft (2026-11-02): proposed J4-J7 (judge agreement thresholds) and section 9b (80/20 tune/holdout split, H1-H5). Pending team sign-off.
 - 1.0 (2026-11-02): FROZEN for the pilot. Team decisions (advisor set no requirements): O1a-O1e accepted; N2a lookups use absolute tolerance only (all 21 numeric golds already did); K1a accepted+rejected goes to the judge; C6 unretrieved citations are invalid; F3 no false-premise hint in the prompt (prompt v2); J4-J7 and section 9b adopted as proposed; X5 ranking by trustworthy rate with tiers; section 11 retrieval metrics and the recall@5 >= 0.80 gate (tune questions).
+- 1.1-draft (2026-11-29): T5 reranker condition, fixed before any reranked result. Pending team sign-off.
