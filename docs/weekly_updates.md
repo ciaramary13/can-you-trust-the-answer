@@ -70,7 +70,7 @@
 
 ---
 
-## Week of 16 November 2026 (draft)
+## Week of 16 November 2026 
 
 **Summary**
 - **100 questions, 12 banks.** Wave 1 added 58 questions (Niharika 28, Ciara 30), including the first for Citigroup, Goldman Sachs, Morgan Stanley, Huntington and Schwab. 98 are verified; pnc009 and pnc010 are needs_fix.
