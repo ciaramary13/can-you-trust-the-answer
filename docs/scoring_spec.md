@@ -150,6 +150,7 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
     - Run: k = 10 on the same questions with the same model and settings as k = 5 and k = 20 above.
     - Rule: a larger k qualifies if it gets at least 3 more questions correct than k = 5 and does not increase the harmful count. If neither qualifies, k = 5 stays. If one qualifies, it is adopted. If both qualify, k = 10 is adopted unless k = 20 gets at least 3 more questions correct than k = 10 without more harmful answers than k = 10.
     - If k = 10 is adopted, the consequences above apply with 10 in place of 20; recall@10 (0.79 on tune) is the share of questions whose evidence the model sees. The T3 gate is still judged at top 5 and reported as failed.
+    - Baseline (decided 30 Nov 2026 by Ciara, before any k = 10 or k = 20 result): k = 5 is run fresh on all 49 questions (40 + 9), back to back with k = 10 and k = 20, with the same code and files. It replaces `d1d796b76e22` as the comparison, because the questions file has changed since that run, so that run's setup can no longer be reproduced. `d1d796b76e22` is reported next to it as a check on run-to-run variation.
 
 ------------------------------------------------------------------------------
 ## Changelog
