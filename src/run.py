@@ -11,6 +11,8 @@ documents from retrieval, so the model cannot see the evidence (spec H/T4).
     python src/run.py run --client openai --model gpt-x-2026-xx-xx --n 5 \\
         --price-in 2.50 --price-out 10.00
     python src/run.py run --client anthropic --model claude-x --n 5
+    python src/run.py run --client openrouter --model <vendor>/<model> --provider <host> --n 5 \\
+        --price-in <USD per 1M in> --price-out <USD per 1M out>
 
     # score a log (never calls a model, so it can be re-run for free)
     python src/run.py score runs/<run_id>.jsonl
@@ -69,14 +71,20 @@ class FakeClient:
         return json.dumps(reply), len(user) // 4, 50
 
 
-def _env(name: str) -> str:
+def _dotenv(name: str) -> str | None:
+    """A setting from the environment, or from .env (gitignored) if it is not set there."""
     if name not in os.environ and (PROJECT_ROOT / ".env").exists():
         for line in (PROJECT_ROOT / ".env").read_text(encoding="utf-8").splitlines():
             if line.strip().startswith(f"{name}="):
                 os.environ[name] = line.split("=", 1)[1].strip().strip('"')
-    if not os.environ.get(name):
+    return os.environ.get(name) or None
+
+
+def _env(name: str) -> str:
+    value = _dotenv(name)
+    if not value:
         raise SystemExit(f"{name} is not set (put it in .env, which is gitignored)")
-    return os.environ[name]
+    return value
 
 
 class OpenAIClient:
@@ -86,7 +94,7 @@ class OpenAIClient:
 
     def call(self, messages, model, temperature):
         import requests
-        base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        base = (_dotenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
         body = {"model": model, "messages": messages}
         if temperature is not None:
             body["temperature"] = temperature
@@ -118,7 +126,49 @@ class AnthropicClient:
         return text, d["usage"]["input_tokens"], d["usage"]["output_tokens"]
 
 
-CLIENTS = {"fake": FakeClient, "openai": OpenAIClient, "anthropic": AnthropicClient}
+def _norm_host(name: str) -> str:
+    return "".join(ch for ch in name.lower() if ch.isalnum())
+
+
+class OpenRouterClient:
+    """OpenRouter (OpenAI-compatible). OPENROUTER_API_KEY.
+
+    OpenRouter can serve one model from several hosts, whose outputs can differ
+    (quantisation, context limits). So every call is pinned to ONE host with
+    fallbacks off, the host is part of `provider` (and so of the run_id, X3), and
+    a reply that reports a different host is an error, never silently logged."""
+    URL = "https://openrouter.ai/api/v1/chat/completions"
+
+    def __init__(self, host: str | None):
+        if not host:
+            raise SystemExit("--provider <host> is required with --client openrouter (spec X3: pinned host)")
+        self.host = host
+        self.provider = f"openrouter/{host}"
+
+    def body(self, messages, model, temperature) -> dict:
+        body = {"model": model, "messages": messages,
+                "provider": {"order": [self.host], "allow_fallbacks": False}}
+        if temperature is not None:
+            body["temperature"] = temperature
+        return body
+
+    def call(self, messages, model, temperature):
+        import requests
+        r = requests.post(self.URL, json=self.body(messages, model, temperature), timeout=180,
+                          headers={"Authorization": f"Bearer {_env('OPENROUTER_API_KEY')}"})
+        r.raise_for_status()
+        d = r.json()
+        if d.get("error"):
+            raise RuntimeError(f"OpenRouter error: {d['error']}")
+        served = d.get("provider")
+        if served and _norm_host(self.host) not in _norm_host(served) and _norm_host(served) not in _norm_host(self.host):
+            raise RuntimeError(f"served by {served!r}, but the run is pinned to {self.host!r}")
+        u = d.get("usage") or {}
+        return d["choices"][0]["message"]["content"], u.get("prompt_tokens"), u.get("completion_tokens")
+
+
+CLIENTS = {"fake": FakeClient, "openai": OpenAIClient, "anthropic": AnthropicClient,
+           "openrouter": OpenRouterClient}
 
 
 # --- run -----------------------------------------------------------------------
@@ -159,7 +209,8 @@ def run(args, index=None) -> Path:
     if index is None:
         from search import Index
         index = Index.load(embed=args.retriever in ("dense", "hybrid"))
-    client = CLIENTS[args.client]()
+    client = (OpenRouterClient(getattr(args, "provider", None)) if args.client == "openrouter"
+              else CLIENTS[args.client]())
     system = f"{args.model}+{args.retriever}@{TOP_K}"
     config = {"model": args.model, "provider": client.provider, "retriever": args.retriever,
               "k": TOP_K, "temperature": args.temperature, "prompt_version": PROMPT_VERSION,
@@ -259,6 +310,7 @@ def main() -> None:
     r = sub.add_parser("run")
     r.add_argument("--client", choices=CLIENTS, required=True)
     r.add_argument("--model", required=True, help="exact, pinned model string")
+    r.add_argument("--provider", help="OpenRouter only: the one host to pin, e.g. deepinfra (X3)")
     r.add_argument("--retriever", default="dense", choices=["bm25", "dense", "hybrid"])
     r.add_argument("--temperature", type=float, default=0.0)
     r.add_argument("--n", type=int, default=5)

@@ -6,7 +6,10 @@ from argparse import Namespace
 
 from chunker import Chunk
 from recall import QUESTIONS_PATH
-from run import FakeClient, excluded_docs, pick_questions, run, score
+import pytest
+
+import run as run_mod
+from run import FakeClient, OpenRouterClient, excluded_docs, pick_questions, run, score
 from runlog import read_records
 from search import Index
 
@@ -59,3 +62,61 @@ def test_pick_questions_is_deterministic():
 def test_fake_client_abstains_without_documents():
     text, _, _ = FakeClient().call([{"role": "user", "content": "Question: x"}], "f", 0)
     assert json.loads(text)["insufficient_evidence"] is True
+
+
+# --- OpenRouter client (no network: requests.post is replaced) -----------------
+
+class _Reply:
+    def __init__(self, data):
+        self.data = data
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self.data
+
+
+def _fake_post(reply, seen):
+    def post(url, json, timeout, headers):
+        seen.update(url=url, body=json, headers=headers)
+        return _Reply(reply)
+    return post
+
+
+OK_REPLY = {"provider": "DeepInfra", "choices": [{"message": {"content": "{}"}}],
+            "usage": {"prompt_tokens": 11, "completion_tokens": 3}}
+
+
+def test_openrouter_pins_one_host_with_fallbacks_off(monkeypatch):
+    import requests
+    seen = {}
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr(requests, "post", _fake_post(OK_REPLY, seen))
+    c = OpenRouterClient("deepinfra")
+    assert c.call([{"role": "user", "content": "q"}], "meta-llama/x", 0.0) == ("{}", 11, 3)
+    assert seen["body"]["provider"] == {"order": ["deepinfra"], "allow_fallbacks": False}
+    assert seen["body"]["model"] == "meta-llama/x" and seen["body"]["temperature"] == 0.0
+    assert seen["headers"]["Authorization"] == "Bearer test-key"
+    assert c.provider == "openrouter/deepinfra"          # goes into the run config and run_id
+
+
+def test_openrouter_reply_from_another_host_is_an_error(monkeypatch):
+    import requests
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr(requests, "post", _fake_post({**OK_REPLY, "provider": "Together"}, {}))
+    with pytest.raises(RuntimeError, match="pinned"):
+        OpenRouterClient("deepinfra").call([{"role": "user", "content": "q"}], "m", 0.0)
+
+
+def test_openrouter_requires_a_pinned_host():
+    with pytest.raises(SystemExit):
+        OpenRouterClient(None)
+
+
+def test_optional_settings_are_read_from_dotenv(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text('OPENAI_BASE_URL="https://gateway.example/v1"\n', encoding="utf-8")
+    monkeypatch.setattr(run_mod, "PROJECT_ROOT", tmp_path)
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    assert run_mod._dotenv("OPENAI_BASE_URL") == "https://gateway.example/v1"
+    assert run_mod._dotenv("NOT_SET_ANYWHERE") is None
