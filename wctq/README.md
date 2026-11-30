@@ -1,7 +1,7 @@
 # Tune questions for the WCTQ team
 
-Exported 2026-11-12 from `data/questions/pilot_v03.jsonl` by `scripts/export_wctq.py`.
-**34 tune questions**, list fingerprint `a799c3a7b73b` (changes whenever a question is added or edited).
+Exported 2026-11-30 from `data/questions/pilot_v03.jsonl` by `scripts/export_wctq.py`.
+**100 tune questions**, list fingerprint `8e307209cabf` (changes whenever a question is added or edited).
 
 ## Files
 - `tune_questions.jsonl`: one question per line, every field, exactly as in our question file.
@@ -12,10 +12,12 @@ Field definitions: `src/schema.py` (question schema v0.3) and `docs/scoring_spec
 
 ## Ground rules
 - These are the **tune** questions, with answers, for building and tuning your system.
-  8 held-out questions are not shared; **the WCTQ score we report comes from the holdout only.**
+  25 held-out questions are not shared; **the WCTQ score we report comes from the holdout only.**
   Any results on these tune questions are labelled as tuned-on, never compared as a test result.
-- `status`: `verified` is final; `needs_fix` means the wording, rubric or accepted answers are being
-  corrected this week (bac006, jpm004, jpm007, pnc001, pnc005, wfc001, wfc008). Gold values do not change. We will re-export.
+- `status`: `verified` is final. `needs_fix` means the wording, rubric or accepted answers are being
+  corrected (pnc009, pnc010); their gold values do not change. `draft` means the question has not been
+  verified yet (bac013, citi008, citi009, citi010, gs009, hban008, jpm019, jpm020, key010, ms009, ms010, mtb008, mtb009, pnc012, pnc013, rf008, rf009, schw008, schw009, wfc013): **anything in it, including the gold answer, may still change.** Tune on
+  verified questions only, or expect changes. We will re-export after verification.
 - `perturbation.removed_doc_ids`: for removed-evidence questions, the documents the system must not use.
   The correct answer there is "insufficient evidence".
 

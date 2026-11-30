@@ -21,6 +21,9 @@ Design choices (each can be overturned by the team):
       host, temperature, prompt hash). Items are keyed by item_id (which includes the
       run id), so one file collects every run judged with that setup, a re-run resumes,
       and judging more logs later never re-judges items already done.
+  G6  The console shows progress and failures only, never a label: the labellers run
+      this script, and seeing the judge's labels before labelling breaks J1 (blind).
+      Labels are read from the jsonl only after both labellers are done.
 """
 
 from __future__ import annotations
@@ -68,7 +71,7 @@ def judge_items(items: list[dict], questions: Mapping[str, dict], client, model:
     if out.exists():
         done = {json.loads(l)["item_id"] for l in out.read_text(encoding="utf-8").splitlines() if l.strip()}
     out.parent.mkdir(parents=True, exist_ok=True)
-    for it in items:
+    for i, it in enumerate(items, 1):
         if it["item_id"] in done:
             continue
         task = TASK_OF[it["item_type"]]
@@ -102,7 +105,8 @@ def judge_items(items: list[dict], questions: Mapping[str, dict], client, model:
                 "input_tokens": tin_all, "output_tokens": tout_all, "cost_usd": cost}
         with out.open("a", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(line, ensure_ascii=False) + "\n")
-        print(f"  {it['item_id']} {it['item_type']}: {label or 'FAILED (blank)'}")
+        # G6: progress only, never the label: the labellers watch this console (J1 blind).
+        print(f"  {i}/{len(items)} {it['item_type']}{'' if label else ': FAILED (blank)'}")
     return out
 
 

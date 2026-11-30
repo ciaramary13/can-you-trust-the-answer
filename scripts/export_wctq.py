@@ -80,8 +80,10 @@ Field definitions: `src/schema.py` (question schema v0.3) and `docs/scoring_spec
 - These are the **tune** questions, with answers, for building and tuning your system.
   {held} held-out questions are not shared; **the WCTQ score we report comes from the holdout only.**
   Any results on these tune questions are labelled as tuned-on, never compared as a test result.
-- `status`: `verified` is final; `needs_fix` means the wording, rubric or accepted answers are being
-  corrected this week ({pending}). Gold values do not change. We will re-export.
+- `status`: `verified` is final. `needs_fix` means the wording, rubric or accepted answers are being
+  corrected ({fixing}); their gold values do not change. `draft` means the question has not been
+  verified yet ({drafts}): **anything in it, including the gold answer, may still change.** Tune on
+  verified questions only, or expect changes. We will re-export after verification.
 - `perturbation.removed_doc_ids`: for removed-evidence questions, the documents the system must not use.
   The correct answer there is "insufficient evidence".
 
@@ -114,14 +116,17 @@ def main() -> None:
     (OUT / "tune_questions.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
     held = sum(1 for s in split.values() if s == "holdout")
-    pending = [r["id"] for r in recs if r["status"] != "verified"]
+    fixing = [r["id"] for r in recs if r["status"] == "needs_fix"]
+    drafts = [r["id"] for r in recs if r["status"] not in ("verified", "needs_fix")]
     fp = fingerprint(recs)
     (OUT / "README.md").write_text(README.format(
         today=date.today().isoformat(), n=len(recs), fp=fp, held=held,
-        pending=", ".join(pending) or "none"), encoding="utf-8")
+        fixing=", ".join(fixing) or "none", drafts=", ".join(drafts) or "none"), encoding="utf-8")
     print(f"{len(recs)} tune questions, {len(cols)} fields -> {OUT} (fingerprint {fp})")
-    if pending:
-        print(f"needs_fix: {', '.join(pending)}")
+    if fixing:
+        print(f"needs_fix ({len(fixing)}): {', '.join(fixing)}")
+    if drafts:
+        print(f"draft, not verified ({len(drafts)}): {', '.join(drafts)}")
 
 
 if __name__ == "__main__":
