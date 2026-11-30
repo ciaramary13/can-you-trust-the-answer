@@ -1,0 +1,3 @@
+system,n,not_measurable,recall@1,recall@5,recall@10,recall@20,gained_vs_dense@5,lost_vs_dense@5,mcnemar_p_vs_dense
+dense,71,0,0.099,0.324,0.479,0.535,0,0,
+cohere_rerank-5-pro-20261028,71,0,0.225,0.69,0.789,0.817,29,3,2.56e-06

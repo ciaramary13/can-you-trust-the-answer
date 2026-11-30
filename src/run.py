@@ -11,9 +11,15 @@ documents from retrieval, so the model cannot see the evidence (spec H/T4).
     python src/run.py run --client openai --model gpt-x-2026-xx-xx --n 5 \\
         --price-in 2.50 --price-out 10.00
     python src/run.py run --client anthropic --model claude-x --n 5
+    python src/run.py run --client openrouter --model <vendor>/<model> --provider <host> --n 5 \\
+        --price-in <USD per 1M in> --price-out <USD per 1M out>
 
     # score a log (never calls a model, so it can be re-run for free)
     python src/run.py score runs/<run_id>.jsonl
+
+    # with saved reranked retrieval (spec T5; built once by src/rerank.py retrieval)
+    python src/run.py run --client openrouter --model <vendor>/<model> --provider <host> \\
+        --retrieval-file data/retrieval/cohere_tune.jsonl --n 5
 
 Only TUNE questions are run unless --holdout is given (spec 9b). The log is
 append-only and resumable: re-running the same command skips logged calls.
@@ -37,6 +43,7 @@ from prompts import PROMPT_VERSION, build_messages, prompt_hash  # noqa: E402
 from recall import QUESTIONS_PATH, load_split, select_split, tickers_of  # noqa: E402
 from runlog import (CallRecord, RetrievedChunk, append_record, done_keys,  # noqa: E402
                     file_hash, make_run_id, read_records)
+from search import Hit  # noqa: E402
 from scoring import (abstention_outcome, html_to_text, normalize, score_categorical,  # noqa: E402
                      score_citations, score_numeric)
 
@@ -69,14 +76,20 @@ class FakeClient:
         return json.dumps(reply), len(user) // 4, 50
 
 
-def _env(name: str) -> str:
+def _dotenv(name: str) -> str | None:
+    """A setting from the environment, or from .env (gitignored) if it is not set there."""
     if name not in os.environ and (PROJECT_ROOT / ".env").exists():
         for line in (PROJECT_ROOT / ".env").read_text(encoding="utf-8").splitlines():
             if line.strip().startswith(f"{name}="):
                 os.environ[name] = line.split("=", 1)[1].strip().strip('"')
-    if not os.environ.get(name):
+    return os.environ.get(name) or None
+
+
+def _env(name: str) -> str:
+    value = _dotenv(name)
+    if not value:
         raise SystemExit(f"{name} is not set (put it in .env, which is gitignored)")
-    return os.environ[name]
+    return value
 
 
 class OpenAIClient:
@@ -86,7 +99,7 @@ class OpenAIClient:
 
     def call(self, messages, model, temperature):
         import requests
-        base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        base = (_dotenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
         body = {"model": model, "messages": messages}
         if temperature is not None:
             body["temperature"] = temperature
@@ -118,7 +131,49 @@ class AnthropicClient:
         return text, d["usage"]["input_tokens"], d["usage"]["output_tokens"]
 
 
-CLIENTS = {"fake": FakeClient, "openai": OpenAIClient, "anthropic": AnthropicClient}
+def _norm_host(name: str) -> str:
+    return "".join(ch for ch in name.lower() if ch.isalnum())
+
+
+class OpenRouterClient:
+    """OpenRouter (OpenAI-compatible). OPENROUTER_API_KEY.
+
+    OpenRouter can serve one model from several hosts, whose outputs can differ
+    (quantisation, context limits). So every call is pinned to ONE host with
+    fallbacks off, the host is part of `provider` (and so of the run_id, X3), and
+    a reply that reports a different host is an error, never silently logged."""
+    URL = "https://openrouter.ai/api/v1/chat/completions"
+
+    def __init__(self, host: str | None):
+        if not host:
+            raise SystemExit("--provider <host> is required with --client openrouter (spec X3: pinned host)")
+        self.host = host
+        self.provider = f"openrouter/{host}"
+
+    def body(self, messages, model, temperature) -> dict:
+        body = {"model": model, "messages": messages,
+                "provider": {"order": [self.host], "allow_fallbacks": False}}
+        if temperature is not None:
+            body["temperature"] = temperature
+        return body
+
+    def call(self, messages, model, temperature):
+        import requests
+        r = requests.post(self.URL, json=self.body(messages, model, temperature), timeout=180,
+                          headers={"Authorization": f"Bearer {_env('OPENROUTER_API_KEY')}"})
+        r.raise_for_status()
+        d = r.json()
+        if d.get("error"):
+            raise RuntimeError(f"OpenRouter error: {d['error']}")
+        served = d.get("provider")
+        if served and _norm_host(self.host) not in _norm_host(served) and _norm_host(served) not in _norm_host(self.host):
+            raise RuntimeError(f"served by {served!r}, but the run is pinned to {self.host!r}")
+        u = d.get("usage") or {}
+        return d["choices"][0]["message"]["content"], u.get("prompt_tokens"), u.get("completion_tokens")
+
+
+CLIENTS = {"fake": FakeClient, "openai": OpenAIClient, "anthropic": AnthropicClient,
+           "openrouter": OpenRouterClient}
 
 
 # --- run -----------------------------------------------------------------------
@@ -152,18 +207,51 @@ def call_with_retries(client, messages, model, temperature, tries=3):
     return None, None, None, None, err
 
 
+def load_retrieval(path: Path, side: str, question_ids: list[str]) -> tuple[dict[str, dict], str]:
+    """Saved retrieval (spec T5): question id -> row, and the retriever label.
+    Every question to run must be in the file, on the same side of the split:
+    a missing question is an error, never a silent fallback to dense."""
+    rows = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            rows[r["question_id"]] = r
+    wrong_side = sorted(q for q in question_ids if q in rows and rows[q]["side"] != side)
+    missing = sorted(q for q in question_ids if q not in rows)
+    if wrong_side or missing:
+        raise SystemExit(f"{Path(path).name} cannot serve these questions: missing {missing[:8]}, "
+                         f"other split {wrong_side[:8]} (build them with src/rerank.py retrieval)")
+    labels = {r["retriever"] for r in rows.values()}
+    if len(labels) != 1:
+        raise SystemExit(f"{Path(path).name} mixes retrievers: {sorted(labels)}")
+    return rows, labels.pop()
+
+
 def run(args, index=None) -> Path:
     questions = [json.loads(l) for l in Path(args.questions).read_text(encoding="utf-8").splitlines() if l.strip()]
     side = "holdout" if args.holdout else "tune"
     chosen = pick_questions(select_split(questions, load_split(), side), args.n, args.ids)
+    retrieval_file = getattr(args, "retrieval_file", None)
+    saved, retriever = None, args.retriever
+    if retrieval_file:
+        saved, retriever = load_retrieval(Path(retrieval_file), side, [q["id"] for q in chosen])
     if index is None:
         from search import Index
-        index = Index.load(embed=args.retriever in ("dense", "hybrid"))
-    client = CLIENTS[args.client]()
-    system = f"{args.model}+{args.retriever}@{TOP_K}"
-    config = {"model": args.model, "provider": client.provider, "retriever": args.retriever,
-              "k": TOP_K, "temperature": args.temperature, "prompt_version": PROMPT_VERSION,
+        index = Index.load(embed=saved is None and args.retriever in ("dense", "hybrid"))
+    by_chunk_id = {c.chunk_id: c for c in index.chunks}
+    client = (OpenRouterClient(getattr(args, "provider", None)) if args.client == "openrouter"
+              else CLIENTS[args.client]())
+    k = getattr(args, "k", None) or TOP_K
+    if saved is not None:
+        short = sorted(q for q, row in saved.items() if q in {c["id"] for c in chosen} and len(row["order"]) < k)
+        if short:
+            raise SystemExit(f"--k {k} but the retrieval file holds fewer candidates for {short[:5]}")
+    system = f"{args.model}+{retriever}@{k}"
+    config = {"model": args.model, "provider": client.provider, "retriever": retriever,
+              "k": k, "temperature": args.temperature, "prompt_version": PROMPT_VERSION,
               "corpus_lock": file_hash(CORPUS_LOCK), "questions": file_hash(args.questions), "side": side}
+    if saved is not None:
+        config["retrieval_file"] = file_hash(retrieval_file)
     run_id = make_run_id(config)
     log = Path(args.out_dir) / f"{run_id}.jsonl"
     done = done_keys(log)
@@ -172,8 +260,13 @@ def run(args, index=None) -> Path:
         if (run_id, q["id"], system) in done:
             print(f"  {q['id']}: already logged, skipped")
             continue
-        hits = index.search(q["question"], k=TOP_K, method=args.retriever,
-                            exclude_doc_ids=excluded_docs(q) or None)
+        if saved is not None:
+            row = saved[q["id"]]
+            hits = [Hit(by_chunk_id[cid], float(s), r)
+                    for r, (cid, s) in enumerate(zip(row["order"][:k], row["scores"][:k]), start=1)]
+        else:
+            hits = index.search(q["question"], k=k, method=args.retriever,
+                                exclude_doc_ids=excluded_docs(q) or None)
         chunks = [{"doc_id": h.chunk.doc_id, "text": h.chunk.text} for h in hits]
         messages = build_messages(q["question"], chunks)
         text, tin, tout, ms, err = call_with_retries(client, messages, args.model, args.temperature)
@@ -186,7 +279,7 @@ def run(args, index=None) -> Path:
             model_version=args.model, temperature=args.temperature,
             prompt_version=PROMPT_VERSION, prompt_hash=prompt_hash(messages), messages=messages,
             retrieved=[RetrievedChunk(doc_id=h.chunk.doc_id, chunk_id=h.chunk.chunk_id, rank=h.rank,
-                                      score=float(h.score), retriever=args.retriever) for h in hits],
+                                      score=float(h.score), retriever=retriever) for h in hits],
             raw_reply=text, parse_failure=bool(parsed and parsed.parse_failure) or err is not None,
             parse_error=parsed.error if parsed else None,
             parsed=parsed.answer.model_dump() if parsed and parsed.answer else None,
@@ -253,14 +346,23 @@ def score(log: Path, questions_path: Path = QUESTIONS_PATH) -> list[dict]:
     return rows
 
 
+def _temperature(s: str) -> float | None:
+    """'none' -> None: the request carries no temperature, and the log records None (X3)."""
+    return None if s.strip().lower() == "none" else float(s)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--client", choices=CLIENTS, required=True)
     r.add_argument("--model", required=True, help="exact, pinned model string")
+    r.add_argument("--provider", help="OpenRouter only: the one host to pin, e.g. deepinfra (X3)")
     r.add_argument("--retriever", default="dense", choices=["bm25", "dense", "hybrid"])
-    r.add_argument("--temperature", type=float, default=0.0)
+    r.add_argument("--k", type=int, default=TOP_K, help="chunks given to the model (spec T3: 5; T8 tests 20)")
+    r.add_argument("--retrieval-file", help="saved reranked retrieval (spec T5), e.g. data/retrieval/cohere_tune.jsonl")
+    r.add_argument("--temperature", type=_temperature, default=0.0,
+                   help="a number, or 'none' to send no temperature (some reasoning models reject it)")
     r.add_argument("--n", type=int, default=5)
     r.add_argument("--ids", nargs="+")
     r.add_argument("--holdout", action="store_true")
