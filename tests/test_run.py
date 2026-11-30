@@ -115,8 +115,44 @@ def test_openrouter_requires_a_pinned_host():
 
 
 def test_optional_settings_are_read_from_dotenv(tmp_path, monkeypatch):
-    (tmp_path / ".env").write_text('OPENAI_BASE_URL="https://gateway.example/v1"\n', encoding="utf-8")
+    (tmp_path / ".env").write_text('OPENAI_BASE_URL="https://gateway.example/v1"\r\n', encoding="utf-8")
     monkeypatch.setattr(run_mod, "PROJECT_ROOT", tmp_path)
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
     assert run_mod._dotenv("OPENAI_BASE_URL") == "https://gateway.example/v1"
     assert run_mod._dotenv("NOT_SET_ANYWHERE") is None
+
+
+
+# --- saved retrieval (spec T5) ------------------------------------------------------
+
+def write_retrieval(path, qids, side="tune", order=None):
+    order = order or [f"JPM-8K-2026Q3-EX991#{i:04d}" for i in (7, 6, 5, 4, 3, 2, 1, 0)]
+    with open(path, "w", encoding="utf-8") as fh:
+        for q in qids:
+            fh.write(json.dumps({"question_id": q, "side": side, "retriever": "dense50+fake-rerank",
+                                 "order": order, "scores": [1.0 - i / 10 for i in range(len(order))]}) + "\r\n")
+
+
+def test_run_uses_saved_retrieval_in_its_order(tmp_path):
+    first = run(args(tmp_path, n=None), index=tiny_index())
+    ids = [r.question_id for r in read_records(first)][:3]
+    rf = tmp_path / "ret.jsonl"
+    write_retrieval(rf, ids)
+    log = run(args(tmp_path, ids=ids, retrieval_file=str(rf)), index=tiny_index())
+    recs = read_records(log)
+    assert log != first                                         # different retrieval -> different run_id
+    assert all(r.system.endswith("dense50+fake-rerank@5") for r in recs)
+    assert [c.chunk_id for c in recs[0].retrieved] == [f"JPM-8K-2026Q3-EX991#{i:04d}" for i in (7, 6, 5, 4, 3)]
+    assert all(c.retriever == "dense50+fake-rerank" for c in recs[0].retrieved)
+
+
+def test_saved_retrieval_must_cover_every_question_on_the_same_side(tmp_path):
+    first = run(args(tmp_path, n=None), index=tiny_index())
+    ids = [r.question_id for r in read_records(first)][:2]
+    rf = tmp_path / "ret.jsonl"
+    write_retrieval(rf, ids[:1])
+    with pytest.raises(SystemExit, match="missing"):
+        run(args(tmp_path, ids=ids, retrieval_file=str(rf)), index=tiny_index())
+    write_retrieval(rf, ids, side="holdout")
+    with pytest.raises(SystemExit, match="other split"):
+        run(args(tmp_path, ids=ids, retrieval_file=str(rf)), index=tiny_index())

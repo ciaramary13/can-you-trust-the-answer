@@ -5,6 +5,11 @@
     python src/rerank.py bge --revision <commit hash>   # local cross-encoder (bge-reranker-v2-m3)
     python src/rerank.py evaluate                    # dense vs every reranker, same questions
 
+    # the adopted setup (T5 decision): rerank every question once, save, reuse in every model run
+    python src/rerank.py retrieval --side tune    --model cohere/rerank-5-pro-20261028 --provider cohere
+    python src/rerank.py retrieval --side holdout --model cohere/rerank-5-pro-20261028 --provider cohere
+    python src/rerank.py recall data/retrieval/cohere_holdout.jsonl
+
 Every reranker reads the same candidate file and only re-orders it, so any
 difference between rerankers comes from the reranker, not from retrieval.
 
@@ -39,6 +44,7 @@ from typing import Callable, Iterable, Sequence
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RUNS_DIR = PROJECT_ROOT / "runs"
 RESULTS_DIR = PROJECT_ROOT / "results"
+RETRIEVAL_DIR = PROJECT_ROOT / "data" / "retrieval"     # committed: the exact top 5 every model saw
 CANDIDATES_PATH = RUNS_DIR / "rerank_candidates_tune.jsonl"
 DEPTH = 50
 KS = (1, 5, 10, 20)
@@ -273,6 +279,95 @@ def format_summary(summary: list[dict]) -> str:
     return "\n".join(lines)
 
 
+# --- saved retrieval for model runs (T5 decision) ---------------------------------
+
+def retrieval_rows(questions: list[dict], side: str, dense_top: Callable[[dict], list[tuple[str, str]]],
+                   relevant: Callable[[dict], list[str]], scorer: Scorer, label: str,
+                   done: set[str] = frozenset(), info: dict | None = None):
+    """One row per question not yet done: dense candidates (chunk id, text), the
+    reranker's order of them, its scores, and the gold chunk ids (T1). Yields
+    rows as they are made so a crash loses at most one question (R2)."""
+    for q in sorted(questions, key=lambda q: q["id"]):
+        if q["id"] in done:
+            continue
+        cands = dense_top(q)
+        t0 = time.monotonic()
+        scores, call = scorer(q["question"], [text for _, text in cands])
+        if len(scores) != len(cands):
+            raise ValueError(f"{label}: {len(scores)} scores for {len(cands)} candidates ({q['id']})")
+        ranked = sorted(range(len(cands)), key=lambda i: -scores[i])
+        p = q.get("perturbation") or {}
+        yield {"question_id": q["id"], "side": side, "retriever": label, "query": q["question"],
+               "dense": [cid for cid, _ in cands], "order": [cands[i][0] for i in ranked],
+               "scores": [scores[i] for i in ranked], "relevant": relevant(q),
+               "excluded_doc_ids": sorted(p.get("removed_doc_ids", [])) if p.get("type") == "removed_evidence" else [],
+               "latency_ms": int((time.monotonic() - t0) * 1000), **(info or {}), **call}
+
+
+def append_rows(path: Path, rows) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for row in rows:
+        with path.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        n += 1
+        print(f"  {row['question_id']}: saved")
+    return n
+
+
+def recall_of_file(path: Path) -> list[dict]:
+    """Recall of a saved retrieval file, dense order vs reranked order, on its
+    answerable questions (those with a gold chunk)."""
+    rows = [r for r in read_jsonl(path) if r["relevant"]]
+    out = []
+    for name, key in (("dense", "dense"), (rows[0]["retriever"] if rows else "reranked", "order")):
+        s = {"system": name, "n": len(rows)}
+        s.update({f"recall@{k}": round(sum(recall_at(r[key], r["relevant"], k) for r in rows) / len(rows), 3)
+                  if rows else None for k in KS})
+        out.append(s)
+    return out
+
+
+def build_retrieval(side: str, model: str, host: str, depth: int = DEPTH) -> Path:
+    """Dense top `depth` (no filter; removed-evidence documents excluded, as in
+    run.py), reranked by `model`, for every question on `side`. Resumable."""
+    from recall import (ANSWERABLE, QUESTIONS_PATH, gold_quotes, load_split, relevant_chunks,
+                        select_split, tickers_of)
+    from run import _env, excluded_docs
+    from runlog import file_hash
+    from scoring import normalize
+    from search import Index, index_text
+    questions = [json.loads(l) for l in QUESTIONS_PATH.read_text(encoding="utf-8").splitlines() if l.strip()]
+    chosen = select_split(questions, load_split(), side)
+    label = f"dense{depth}+{model.split('/')[-1]}"
+    out = RETRIEVAL_DIR / f"cohere_{side}.jsonl"
+    existing = read_jsonl(out) if out.exists() else []
+    if existing and {r["retriever"] for r in existing} != {label}:
+        raise SystemExit(f"{out} was built with {sorted({r['retriever'] for r in existing})}, not {label}")
+    index = Index.load()
+    norm = [normalize(c.text) for c in index.chunks]
+
+    def dense_top(q):
+        ranked = index.ranking(q["question"], "dense", depth=depth, exclude_doc_ids=excluded_docs(q) or None)
+        return [(index.chunks[i].chunk_id, index_text(index.chunks[i])) for i, _ in ranked]
+
+    def relevant(q):
+        if q["expected_behavior"] not in ANSWERABLE:      # T1: only answerable questions are scored
+            return []
+        rel = relevant_chunks(gold_quotes(q), index.chunks, norm, tickers_of(q))
+        return sorted({index.chunks[i].chunk_id for s in rel.values() for i in s})
+
+    info = {"requested_model": model, "pinned_provider": host, "depth": depth,
+            "questions_hash": file_hash(QUESTIONS_PATH),
+            "corpus_lock_hash": file_hash(PROJECT_ROOT / "data" / "corpus_lock.csv"),
+            "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    scorer = openrouter_scorer(model, host, _env("OPENROUTER_API_KEY"))
+    n = append_rows(out, retrieval_rows(chosen, side, dense_top, relevant, scorer, label,
+                                        {r["question_id"] for r in existing}, info))
+    print(f"{n} new questions -> {out}")
+    return out
+
+
 # --- CLI ----------------------------------------------------------------------
 
 def main(argv=None) -> None:
@@ -285,6 +380,12 @@ def main(argv=None) -> None:
     b = sub.add_parser("bge")
     b.add_argument("--revision", required=True, help="Hugging Face commit hash of BAAI/bge-reranker-v2-m3")
     sub.add_parser("evaluate")
+    rt = sub.add_parser("retrieval", help="rerank every question on one side once; saved for model runs")
+    rt.add_argument("--side", required=True, choices=["tune", "holdout"])
+    rt.add_argument("--model", required=True)
+    rt.add_argument("--provider", required=True)
+    rc = sub.add_parser("recall", help="recall of a saved retrieval file")
+    rc.add_argument("file", type=Path)
     args = ap.parse_args(argv)
 
     if args.cmd == "candidates":
@@ -303,6 +404,10 @@ def main(argv=None) -> None:
         out = rerank_file(bge_scorer(args.revision), name,
                           info={"requested_model": BGE_MODEL, "revision": args.revision, "max_length": BGE_MAX_LENGTH})
         print(f"-> {out}")
+    elif args.cmd in ("retrieval", "recall"):
+        path = build_retrieval(args.side, args.model, args.provider) if args.cmd == "retrieval" else args.file
+        for s in recall_of_file(path):
+            print(f"  {s['system']:40s} n={s['n']:3d}  " + "  ".join(f"R@{k} {s[f'recall@{k}']:.2f}" for k in KS))
     else:
         reranked = sorted(p for p in RUNS_DIR.glob("rerank_*.jsonl") if p != CANDIDATES_PATH)
         per_q, summary = evaluate(CANDIDATES_PATH, reranked)

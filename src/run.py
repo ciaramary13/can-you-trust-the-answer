@@ -17,6 +17,10 @@ documents from retrieval, so the model cannot see the evidence (spec H/T4).
     # score a log (never calls a model, so it can be re-run for free)
     python src/run.py score runs/<run_id>.jsonl
 
+    # with saved reranked retrieval (spec T5; built once by src/rerank.py retrieval)
+    python src/run.py run --client openrouter --model <vendor>/<model> --provider <host> \\
+        --retrieval-file data/retrieval/cohere_tune.jsonl --n 5
+
 Only TUNE questions are run unless --holdout is given (spec 9b). The log is
 append-only and resumable: re-running the same command skips logged calls.
 """
@@ -39,6 +43,7 @@ from prompts import PROMPT_VERSION, build_messages, prompt_hash  # noqa: E402
 from recall import QUESTIONS_PATH, load_split, select_split, tickers_of  # noqa: E402
 from runlog import (CallRecord, RetrievedChunk, append_record, done_keys,  # noqa: E402
                     file_hash, make_run_id, read_records)
+from search import Hit  # noqa: E402
 from scoring import (abstention_outcome, html_to_text, normalize, score_categorical,  # noqa: E402
                      score_citations, score_numeric)
 
@@ -202,19 +207,46 @@ def call_with_retries(client, messages, model, temperature, tries=3):
     return None, None, None, None, err
 
 
+def load_retrieval(path: Path, side: str, question_ids: list[str]) -> tuple[dict[str, dict], str]:
+    """Saved retrieval (spec T5): question id -> row, and the retriever label.
+    Every question to run must be in the file, on the same side of the split:
+    a missing question is an error, never a silent fallback to dense."""
+    rows = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            rows[r["question_id"]] = r
+    wrong_side = sorted(q for q in question_ids if q in rows and rows[q]["side"] != side)
+    missing = sorted(q for q in question_ids if q not in rows)
+    if wrong_side or missing:
+        raise SystemExit(f"{Path(path).name} cannot serve these questions: missing {missing[:8]}, "
+                         f"other split {wrong_side[:8]} (build them with src/rerank.py retrieval)")
+    labels = {r["retriever"] for r in rows.values()}
+    if len(labels) != 1:
+        raise SystemExit(f"{Path(path).name} mixes retrievers: {sorted(labels)}")
+    return rows, labels.pop()
+
+
 def run(args, index=None) -> Path:
     questions = [json.loads(l) for l in Path(args.questions).read_text(encoding="utf-8").splitlines() if l.strip()]
     side = "holdout" if args.holdout else "tune"
     chosen = pick_questions(select_split(questions, load_split(), side), args.n, args.ids)
+    retrieval_file = getattr(args, "retrieval_file", None)
+    saved, retriever = None, args.retriever
+    if retrieval_file:
+        saved, retriever = load_retrieval(Path(retrieval_file), side, [q["id"] for q in chosen])
     if index is None:
         from search import Index
-        index = Index.load(embed=args.retriever in ("dense", "hybrid"))
+        index = Index.load(embed=saved is None and args.retriever in ("dense", "hybrid"))
+    by_chunk_id = {c.chunk_id: c for c in index.chunks}
     client = (OpenRouterClient(getattr(args, "provider", None)) if args.client == "openrouter"
               else CLIENTS[args.client]())
-    system = f"{args.model}+{args.retriever}@{TOP_K}"
-    config = {"model": args.model, "provider": client.provider, "retriever": args.retriever,
+    system = f"{args.model}+{retriever}@{TOP_K}"
+    config = {"model": args.model, "provider": client.provider, "retriever": retriever,
               "k": TOP_K, "temperature": args.temperature, "prompt_version": PROMPT_VERSION,
               "corpus_lock": file_hash(CORPUS_LOCK), "questions": file_hash(args.questions), "side": side}
+    if saved is not None:
+        config["retrieval_file"] = file_hash(retrieval_file)
     run_id = make_run_id(config)
     log = Path(args.out_dir) / f"{run_id}.jsonl"
     done = done_keys(log)
@@ -223,8 +255,13 @@ def run(args, index=None) -> Path:
         if (run_id, q["id"], system) in done:
             print(f"  {q['id']}: already logged, skipped")
             continue
-        hits = index.search(q["question"], k=TOP_K, method=args.retriever,
-                            exclude_doc_ids=excluded_docs(q) or None)
+        if saved is not None:
+            row = saved[q["id"]]
+            hits = [Hit(by_chunk_id[cid], float(s), r)
+                    for r, (cid, s) in enumerate(zip(row["order"][:TOP_K], row["scores"][:TOP_K]), start=1)]
+        else:
+            hits = index.search(q["question"], k=TOP_K, method=args.retriever,
+                                exclude_doc_ids=excluded_docs(q) or None)
         chunks = [{"doc_id": h.chunk.doc_id, "text": h.chunk.text} for h in hits]
         messages = build_messages(q["question"], chunks)
         text, tin, tout, ms, err = call_with_retries(client, messages, args.model, args.temperature)
@@ -237,7 +274,7 @@ def run(args, index=None) -> Path:
             model_version=args.model, temperature=args.temperature,
             prompt_version=PROMPT_VERSION, prompt_hash=prompt_hash(messages), messages=messages,
             retrieved=[RetrievedChunk(doc_id=h.chunk.doc_id, chunk_id=h.chunk.chunk_id, rank=h.rank,
-                                      score=float(h.score), retriever=args.retriever) for h in hits],
+                                      score=float(h.score), retriever=retriever) for h in hits],
             raw_reply=text, parse_failure=bool(parsed and parsed.parse_failure) or err is not None,
             parse_error=parsed.error if parsed else None,
             parsed=parsed.answer.model_dump() if parsed and parsed.answer else None,
@@ -312,6 +349,7 @@ def main() -> None:
     r.add_argument("--model", required=True, help="exact, pinned model string")
     r.add_argument("--provider", help="OpenRouter only: the one host to pin, e.g. deepinfra (X3)")
     r.add_argument("--retriever", default="dense", choices=["bm25", "dense", "hybrid"])
+    r.add_argument("--retrieval-file", help="saved reranked retrieval (spec T5), e.g. data/retrieval/cohere_tune.jsonl")
     r.add_argument("--temperature", type=float, default=0.0)
     r.add_argument("--n", type=int, default=5)
     r.add_argument("--ids", nargs="+")

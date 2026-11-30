@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from rerank import (evaluate, first_hit, head_to_head, mcnemar_exact, openrouter_scorer, recall_at, rerank_file,
+from rerank import (append_rows, evaluate, first_hit, head_to_head, recall_of_file, retrieval_rows, mcnemar_exact, openrouter_scorer, recall_at, rerank_file,
                     write_candidates, write_results)
 
 
@@ -140,3 +140,42 @@ def test_head_to_head_compares_rerankers_only(cands, tmp_path):
     assert (h["first"], h["second"]) == ("bad", "good")
     assert (h["only_first@5"], h["only_second@5"]) == (0, 2)
     assert h["mcnemar_p"] == pytest.approx(0.5)
+
+
+# --- saved retrieval for model runs ----------------------------------------------
+
+QS = [{"id": "q2", "question": "two?", "expected_behavior": "answer"},
+      {"id": "q1", "question": "one?", "expected_behavior": "answer",
+       "perturbation": {"type": "removed_evidence", "removed_doc_ids": ["DOC-X"]}}]
+
+
+def dense_top(q):
+    return [(f"{q['id']}-c{i}", f"text {i}{' gold' if i == 4 else ''}") for i in range(6)]
+
+
+def gold_last(q):
+    return [f"{q['id']}-c4"]
+
+
+def prefer_gold(query, docs):
+    return [1.0 if "gold" in d else 0.0 for d in docs], {"served_model": "fake"}
+
+
+def test_retrieval_rows_rerank_once_and_skip_done(tmp_path):
+    out = tmp_path / "cohere_tune.jsonl"
+    assert append_rows(out, retrieval_rows(QS, "tune", dense_top, gold_last, prefer_gold, "dense6+fake")) == 2
+    rows = [json.loads(l) for l in out.read_text().splitlines()]
+    assert [r["question_id"] for r in rows] == ["q1", "q2"]
+    assert rows[0]["order"][0] == "q1-c4" and rows[0]["dense"][0] == "q1-c0"
+    assert rows[0]["excluded_doc_ids"] == ["DOC-X"] and rows[1]["excluded_doc_ids"] == []
+    assert rows[0]["side"] == "tune" and rows[0]["retriever"] == "dense6+fake"
+    again = retrieval_rows(QS, "tune", dense_top, gold_last, prefer_gold, "dense6+fake", done={"q1", "q2"})
+    assert list(again) == []
+
+
+def test_recall_of_saved_file_compares_dense_and_reranked(tmp_path):
+    out = tmp_path / "f.jsonl"
+    append_rows(out, retrieval_rows(QS, "tune", dense_top, gold_last, prefer_gold, "dense6+fake"))
+    dense, reranked = recall_of_file(out)
+    assert dense["recall@1"] == 0.0 and dense["recall@5"] == 1.0
+    assert reranked["system"] == "dense6+fake" and reranked["recall@1"] == 1.0
