@@ -89,5 +89,5 @@ def test_S1_shows_the_passage_as_context_only():
                             passage="Three months ended Sep 30, 2026 Jun 30, 2026\nProvision for credit losses 68 68")
     assert "PASSAGE (context for the quote only, not evidence):" in msgs[1]["content"]
     assert "Jun 30, 2026" in msgs[1]["content"]
-    assert "Do not use the" in TASK_SUPPORT and JUDGE_PROMPT_VERSION.startswith("j2")
+    assert "Do not use the" in TASK_SUPPORT and JUDGE_PROMPT_VERSION.startswith("j3")
     assert "(not available" in support_messages("Q?", ANSWER, "D", "some quote text here")[1]["content"]

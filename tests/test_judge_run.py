@@ -57,7 +57,7 @@ def test_G1_G2_every_item_gets_a_valid_label_under_the_same_id(items, tmp_path):
     assert [g["item_id"] for g in got] == [i["item_id"] for i in items]
     for g in got:
         assert g["label"] in LABEL_SETS[g["item_type"]]
-        assert g["judge_prompt_version"].startswith("j2") and len(g["judge_prompt_hash"]) == 64
+        assert g["judge_prompt_version"].startswith("j3") and len(g["judge_prompt_hash"]) == 64
     must_not = [g for g in got if g["item_type"] == "rubric_must_not"]
     assert must_not and all(g["label"] == "not_violated" for g in must_not)
     assert {g["item_type"] for g in got} == {"support", "rubric_mention", "rubric_must_not", "premise", "choice"}

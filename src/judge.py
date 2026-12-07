@@ -32,7 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from output_schema import strip_code_fence
 
-JUDGE_PROMPT_VERSION = "j2-draft"   # j2 (30 Nov): S1 shows the PASSAGE the quote comes from
+JUDGE_PROMPT_VERSION = "j3"   # j3 (7 Dec): support judged per part of the main claim; j2 (30 Nov): S1 shows the PASSAGE
 
 COMMON = """You are grading an answer to a question about US bank filings.
 Rules:
@@ -46,14 +46,20 @@ Rules:
 TASK_SUPPORT = """Task: decide whether the QUOTE supports the answer's MAIN CLAIM.
 The main claim is the answer's direct response to the question (the number, name,
 direction of change or explanation it gives), not its side remarks.
+An answer often cites several quotes, each backing one part of the main claim (for
+example one quarter's figure, or one segment's figure). Judge this quote only against
+the part it is offered for: the part of the answer that states what the quote states
+(the same figure, period, name or fact). Do not mark a quote down because other parts
+of the answer rest on other quotes.
 Labels:
-- "supported": the quote, on its own, states or directly implies the main claim
-  (or the part of it this citation is offered for).
-- "partial": the quote supports part of the main claim, or supports it only with
-  an extra step the quote does not provide (e.g. a different period or unit that
-  must be converted, or one input of a calculation).
-- "not_supported": the quote does not support the claim, is about something else,
-  or contradicts it.
+- "supported": the quote, on its own, states or directly implies the part it is
+  offered for (or the whole main claim). A figure the answer calculates is supported
+  if the quote states every input of the calculation.
+- "partial": the quote matches that part only with an extra step the quote does not
+  provide (e.g. a different period or unit that must be converted), or it gives only
+  some of the inputs of a figure the answer calculates.
+- "not_supported": the quote matches no part of the main claim, is about something
+  else, or contradicts the answer.
 The PASSAGE is the retrieved text the quote was taken from. Use it only to understand
 what the quote refers to (which table, row, column, period or unit). Do not use the
 rest of the passage as evidence: the label is about what the QUOTE supports. If the
