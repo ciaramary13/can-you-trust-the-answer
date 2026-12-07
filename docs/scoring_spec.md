@@ -163,6 +163,9 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
     - Not captured by the rule: 5 of the 8 false abstentions at k = 5 became answers at k = 10. jpm009 (gold at Cohere rank 9) is correct; ms003 (rank 10), key006 (rank 4), gs007 (rank 2) and citi005 (no gold chunk in the top 20) moved to needs judge, which T8 leaves out. schw004 (rank 11) answered only at k = 20 (needs judge); gs007 abstained again at k = 20.
     - Two of these (gs007, key006) had the gold chunk in the top 5, so not every false abstention at k = 5 is a retrieval miss.
     - Open, not decided: judging the 4 k = 10 answers that need the judge. Any use of those labels to revisit k is a decision made after these results were seen and must be labelled as such.
+    - 7 Dec 2026: k = 5 is confirmed for the main runs. The k = 10 amendment was never signed off, but the result is the same under either rule (k = 20 also gains only +1 correct).
+    - Judge-validation sample (J4-J7): the human label sheets (`labels/r1/`) and the judge pass use k = 10 runs executed on 6 Dec on Niharika's machine: `6416065bad72` (Haiku), `b999d14885c1` (Sol), `918def223c6b` (Llama). They are used only to measure whether the judge labels answers as humans do. k is not revisited from them, and the judge labels of the 4 open k = 10 answers are not used for T8.
+    - A run_id is a hash of the run settings, not of one execution, so `6416065bad72` is also the id of Ciara's 30 Nov k = 10 run. The two are separate executions and their answers can differ; the label sheets come from the 6 Dec file.
 
 ------------------------------------------------------------------------------
 ## Changelog
@@ -179,3 +182,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-30): S1 judge sees the quote's passage as context only (judge prompt j2); X4 headline counts partial support as not supported, with a lenient rate (partial = supported) reported beside it. Team decisions, 30 Nov.
 - 1.1-draft (2026-11-30): T8 amendment proposed: k = 10 added as a third option, written before any k = 10 result. Pending sign-off.
 - 1.1-draft (2026-11-30): T8 result recorded: k = 5 stays by the rule; judge-needed answers at k = 10 noted as open.
+- 1.1-draft (2026-12-07): T8: k = 5 confirmed for the main runs; judge-validation sample recorded (k = 10 runs of 6 Dec); run_id is a settings hash, not an execution id.
