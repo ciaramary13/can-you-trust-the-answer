@@ -2,6 +2,75 @@
 
 ---
 
+## Week of 30 November 2026 (draft)
+
+**Summary**
+- **T8 decided: k = 5 stays.** Ciara ran Haiku at k = 5, 10 and 20 on 49 tune questions (30 Nov). Neither larger k reached the +3 correct the rule needs (+1 each, 0 harmful). Confirmed for the main runs on 7 Dec.
+- **Wave 2 verified** (Ciara, PR #24 on `wave2-verify-ciara`, not yet merged): 124 of 125 questions verified; hban009 needs a rubric fix.
+- **Human labelling round 1 done.** Both labelled 458 judge items blind. Agreement passes J4 for rubric items but **fails for citation support (kappa 0.34)**.
+- **Judge pass done** on the same 458 items (j2, Gemini 4 Argon): 0 blank, $1.30. Not yet compared with the human labels.
+
+### Change since 23 November
+| | 30 Nov | 7 Dec | Why |
+|---|---|---|---|
+| Questions / verified | 125 / 98 | 125 / 124 (on Ciara's branch) | Wave-2 verification, PR #24 |
+| Chunks given to the model (k) | 5 (T8 open) | 5 | T8 rule result |
+| Human-labelled judge items | 0 | 458 x 2 | Round 1 |
+| API spend (total) | about $0.75 | about $3.50 | Judge test $0.30, T8 runs $0.15, k = 10 labelling runs $0.98, judge pass $1.30 |
+
+### Done
+- **T8 result** (Ciara, 30 Nov; spec T8). Fresh k = 5 baseline run back to back with k = 10 and k = 20, same code and files:
+
+  | k | correct | harmful | false abstentions | needs judge |
+  |---|---|---|---|---|
+  | 5 | 19 | 0 | 8 | 13 |
+  | 10 | 20 | 0 | 3 | 17 |
+  | 20 | 20 | 0 | 3 | 17 |
+
+  - Neither k = 10 nor k = 20 qualifies, so k = 5 stays. The k = 10 amendment was never signed off; the outcome is the same under either rule.
+  - Not counted by the rule: false abstentions fall from 8 to 3 at k = 10. Reported as a secondary finding, not used to change k.
+- **Labelling sample at k = 10** (Niharika, 6 Dec): Haiku `6416065bad72`, Sol `b999d14885c1`, Llama `918def223c6b`; 40 questions each, 0 parse failures, $0.98. Used only to test the judge (J4-J7), not to choose k. A run_id is a hash of the settings, so `6416065bad72` is also the id of Ciara's 30 Nov k = 10 run; the sheets come from the 6 Dec execution.
+- **Label sheets** (`labels/r1/`): 458 items from 113 answers on 39 questions: support 200, rubric_mention 112, rubric_must_not 123, premise 15, choice 8. Each labelled blind from the row text only (the judge's input). Excel turned two numeric-looking item ids into scientific notation in one sheet; repaired, row text checked unchanged.
+- **Judge pass** (`runs/judge_ad6d226c6734.jsonl`): all 458 items labelled, 0 blank after retries, $1.30.
+- **Human-human agreement, J4** (needs kappa >= 0.61; bootstrap 95% CI by question):
+
+  | Item type | n | kappa [95% CI] | AC1 | raw agreement | J4 |
+  |---|---|---|---|---|---|
+  | support | 200 | **0.34** [0.21, 0.46] | 0.49 | 63% | **fail** |
+  | rubric_mention | 112 | 0.69 [0.48, 0.87] | 0.77 | 87% | pass |
+  | rubric_must_not | 123 | 0.65 [0.00, 1.00] | 0.96 | 97% | pass; only 8 "violated", so the CI is uninformative |
+  | premise | 15 | 0.60 [0.00, 0.76] | 0.84 | 87% | fail; 15 items on 5 questions, too few to test |
+  | choice | 8 | undefined | 1.00 | 100% | not testable: every item "accepted" |
+
+  - Support: 74 disagreements, 54 of them "supported" against "partial" (39 one way, 15 the other). The headline trustworthy rate (X4) counts partial as not supported, so this boundary moves the main metric.
+  - Rubric_mention: 13 of the 15 disagreements are "met" against "not_met" in the same direction.
+- **Ambiguities found while labelling** (kept as j2, not changed): (a) must_not items worded "Names X": is mentioning X as a contrast a violation? (b) support where the quote gives every input of a calculation (e.g. both quarters) and the answer gives the result; (c) rubric items with figures in brackets: are the figures required? Round-1 disagreements are expected to cluster here.
+
+### In progress
+| Item | Owner |
+|---|---|
+| Reconcile the 74 support disagreements; write down why each split | Ciara & Niharika |
+| Reconcile rubric and premise disagreements; then judge vs reconciled labels (J5-J7) for rubric items | Ciara & Niharika |
+| Clarified support rule (judge prompt j3) and a fresh support sample to relabel (J4: "fix the rubric and relabel") | Ciara & Niharika |
+| Merge PR #24 (wave-2 verification); fix hban009 before the holdout is scored | Ciara |
+| Retrieval for the wave-2 questions; holdout retrieval scored once | Niharika |
+
+### Decisions needed
+1. **Support fails J4.** Proposal: reconcile round 1, add one or two clarifying sentences for support (j3), relabel support on new items (not the same 200, whose agreement would be inflated by the discussion), and report round 1 as a pilot that failed J4 and why.
+2. **Question count.** Ciara's branch records the set as frozen at 125; Niharika's target was 150-175. To agree before the main runs.
+3. **Holdout exposure.** The WCTQ team was given access to the repo, which holds the 25 holdout questions with answers. Remove their access and correct the guide; WCTQ results will not be published. Our own model scores are unaffected.
+4. **Premise and choice items** are too few (15 and 8) for J4-J7. Proposal: report them as not tested, or label more premise items in the fresh sample.
+5. **Judge price.** Gemini 4 Argon's promotional pricing ended 30 Nov; the judge cost above uses $2 / $10 per 1M tokens. Confirm the current price before the main judge pass.
+6. Carried over: hybrid fusion depth (3), stitched quotes (4), gold-context condition (5), C1 re-chunking (6), BM25 baseline (8), spec 1.1 sign-off (10).
+
+### Next week
+- Reconcile round 1; judge vs reconciled labels for rubric items.
+- j3 support rule and the fresh support sample; relabel; J4 again.
+- Merge PR #24, wave-2 retrieval, holdout retrieval once.
+- Final model list (dated ids, hosts, prices) and budget for the main runs at k = 5.
+
+---
+
 ## Week of 23 November 2026 (draft)
 
 **Summary**
