@@ -248,8 +248,8 @@ def main(argv=None) -> None:
         print(" ".join(ids))
         return
     from run import load_doc_texts
-    from runlog import read_records
-    records = [r.model_dump() for p in args.logs for r in read_records(p)]
+    from runlog import final_records, read_records
+    records = [r.model_dump() for p in args.logs for r in final_records(read_records(p))]
     doc_ids = ({r["doc_id"] for rec in records for r in rec["retrieved"]}
                | {c["doc_id"] for rec in records if rec["parsed"] for c in rec["parsed"]["citations"]})
     from chunker import read_chunks

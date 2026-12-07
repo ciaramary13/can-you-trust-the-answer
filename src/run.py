@@ -42,7 +42,7 @@ from output_schema import parse_model_output  # noqa: E402
 from prompts import PROMPT_VERSION, build_messages, prompt_hash  # noqa: E402
 from recall import QUESTIONS_PATH, load_split, select_split, tickers_of  # noqa: E402
 from runlog import (CallRecord, RetrievedChunk, append_record, done_keys,  # noqa: E402
-                    file_hash, make_run_id, read_records)
+                    file_hash, final_records, make_run_id, read_records)
 from search import Hit  # noqa: E402
 from scoring import (abstention_outcome, html_to_text, normalize, score_categorical,  # noqa: E402
                      score_citations, score_numeric)
@@ -250,6 +250,8 @@ def run(args, index=None) -> Path:
     config = {"model": args.model, "provider": client.provider, "retriever": retriever,
               "k": k, "temperature": args.temperature, "prompt_version": PROMPT_VERSION,
               "corpus_lock": file_hash(CORPUS_LOCK), "questions": file_hash(args.questions), "side": side}
+    if getattr(args, "repeat", 1) != 1:     # repeat 1 keeps the run_ids logged before repeats existed
+        config["repeat"] = args.repeat
     if saved is not None:
         config["retrieval_file"] = file_hash(retrieval_file)
     run_id = make_run_id(config)
@@ -335,10 +337,12 @@ def score(log: Path, questions_path: Path = QUESTIONS_PATH) -> list[dict]:
     qs = {json.loads(l)["id"]: json.loads(l) for l in questions_path.read_text(encoding="utf-8").splitlines() if l.strip()}
     doc_texts = load_doc_texts({c.doc_id for r in recs for c in r.retrieved}
                                | {c["doc_id"] for r in recs if r.parsed for c in r.parsed["citations"]})
+    calls = recs                     # every call, for cost
+    recs = final_records(recs)       # one per question and system (a resumed run logs retries)
     rows = [score_record(r, qs[r.question_id], doc_texts) for r in recs]
     out = log.with_name(log.stem + "_scores.jsonl")
     out.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
-    cost = sum(r.cost_usd or 0 for r in recs)
+    cost = sum(r.cost_usd or 0 for r in calls)
     print(f"{len(rows)} calls | parse failures {sum(r['parse_failure'] for r in rows)} | cost ${cost:.4f}")
     for key in ("abstention", "answer", "citations_fully_valid"):
         print(f"  {key}: {dict(Counter(r.get(key) for r in rows if key in r))}")
@@ -370,6 +374,8 @@ def main() -> None:
     r.add_argument("--n", type=int, default=5)
     r.add_argument("--ids", nargs="+")
     r.add_argument("--holdout", action="store_true")
+    r.add_argument("--repeat", type=int, default=1,
+                   help="repeat number for main runs (2, 3, ...): a new run_id, so the call is not skipped as already logged")
     r.add_argument("--price-in", type=float, help="USD per 1M input tokens")
     r.add_argument("--price-out", type=float, help="USD per 1M output tokens")
     r.add_argument("--questions", default=str(QUESTIONS_PATH))

@@ -106,7 +106,7 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - **J5**  Judge vs. reconciled human kappa >= 0.61, per item type (S1, F1, R1 separately).
 - **J6**  Judge kappa no more than 0.10 below human-human kappa.
 - **J7**  Raw agreement >= 80%. Gwet's AC1 is reported with every kappa (prevalence paradox).
-- **J4a**  Round 2 after round 1 failed J4 for support (7 Dec 2026, Niharika; proposed, pending Ciara's sign-off). Written after the round-1 agreement was seen and before any round-2 item exists.
+- **J4a**  Round 2 after round 1 failed J4 for support (7 Dec 2026, Niharika; signed off by Ciara on 7 Dec, together with the round-1 reconciliation and j3, before round 2 was labelled). Written after the round-1 agreement was seen and before any round-2 item exists.
   - Round 1 (`labels/r1/`, judge prompt j2): support kappa 0.34 (fails J4); rubric_mention 0.69 and rubric_must_not 0.65 pass; premise (15 items) and choice (8) are too few to test and are reported as not tested.
   - Round 1 is reconciled under the j2 rules (`labels/r1/reconcile.xlsx`); each disagreement gets a reason code (MISREAD, CALC, PART, RULE, disputed). The reconciled labels are the reference for J5-J7 on rubric items.
   - Support fix: one or two clarifying sentences for the support task, taken from the reconciliation reasons, become judge prompt j3 (support only; rubric, premise and choice stay j2). j3 is written here before round 2 starts.
@@ -129,6 +129,11 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - **X4**  trustworthy = (answer_attempt and numeric/categorical correct and fully_valid citations and all citations supported and rubric_pass) or correct_abstain. Parse failures are not trustworthy. A citation labelled partial counts as not supported in this, the headline rate; a lenient rate in which partial counts as supported is reported beside it (decided 30 Nov 2026).
 
 - **X5**  Ranking: models are ranked by trustworthy-answer rate (X4) with a 95% Wilson interval. Tiers: a model shares the top tier unless it is significantly worse than the best model on a paired McNemar test (alpha 0.05). Rank ranges come from 10,000 bootstrap resamples of the questions. Within a tier, ties are broken by fewer missed abstentions, then by lower cost. With the pilot's sample size, tiers are expected to be wide and are reported as directional.
+- **X6**  Main-run details (proposed 7 Dec 2026, before any main run; `src/results.py`):
+  - Repeats: each model runs twice (`run.py --repeat 2` gives the second run its own run_id). Headline rates, Wilson intervals, McNemar tests and the ranking use repeat 1 only; repeat 2 is reported as stability (its rate and the share of questions with the same X4 outcome as repeat 1).
+  - One record per question and model: the last successful call (a resumed run logs its retries).
+  - "Correct" in X4: code label `correct` for numeric and categorical golds; for K1a answers, the judge's `accepted`; questions with neither rely on rubric_pass. For correct_premise questions the judge must also say `corrects` (F1), which the X4 formula does not name.
+  - A judge unit with no label counts against the answer (not supported, not met, violated) and is counted in the tables.
 
 ------------------------------------------------------------------------------
 ## 11. Retrieval
@@ -192,4 +197,5 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-30): T8 amendment proposed: k = 10 added as a third option, written before any k = 10 result. Pending sign-off.
 - 1.1-draft (2026-11-30): T8 result recorded: k = 5 stays by the rule; judge-needed answers at k = 10 noted as open.
 - 1.1-draft (2026-12-07): T8: k = 5 confirmed for the main runs; judge-validation sample recorded (k = 10 runs of 6 Dec); run_id is a settings hash, not an execution id.
-- 1.1-draft (2026-12-07): J4a proposed: reconcile round 1, j3 for support only, round 2 of 100 support items over 30 new questions at k = 5, and the fallback if J4 fails again. Pending sign-off.
+- 1.1-draft (2026-12-07): J4a: reconcile round 1, j3 for support only, round 2 of 100 support items (28 questions with support items, of the 29 fixed) at k = 5, and the fallback if J4 fails again. Signed off by Ciara, 7 Dec.
+- 1.1-draft (2026-12-07): X6 proposed: repeats, last successful call per question, X4 correctness incl. F1. Before any main run.

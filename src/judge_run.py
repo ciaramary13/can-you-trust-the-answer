@@ -137,7 +137,7 @@ def write_csv(judge_files: list[Path], out: Path, key: Path | None = None) -> Pa
 
 def main(argv=None) -> None:
     from run import OpenRouterClient, _temperature
-    from runlog import make_run_id, read_records
+    from runlog import final_records, make_run_id, read_records
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
@@ -161,7 +161,7 @@ def main(argv=None) -> None:
     from recall import QUESTIONS_PATH
     from run import load_doc_texts
     questions = {q["id"]: q for q in (json.loads(l) for l in QUESTIONS_PATH.read_text(encoding="utf-8").splitlines() if l.strip())}
-    records = [x.model_dump() for p in args.logs for x in read_records(p)]
+    records = [x.model_dump() for p in args.logs for x in final_records(read_records(p))]
     check_family(args.model, records)
     doc_ids = ({d["doc_id"] for x in records for d in x["retrieved"]}
                | {c["doc_id"] for x in records if x["parsed"] for c in x["parsed"]["citations"]})
