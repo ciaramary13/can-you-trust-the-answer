@@ -106,6 +106,12 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - **J5**  Judge vs. reconciled human kappa >= 0.61, per item type (S1, F1, R1 separately).
 - **J6**  Judge kappa no more than 0.10 below human-human kappa.
 - **J7**  Raw agreement >= 80%. Gwet's AC1 is reported with every kappa (prevalence paradox).
+- **J4a**  Round 2 after round 1 failed J4 for support (7 Dec 2026, Niharika; proposed, pending Ciara's sign-off). Written after the round-1 agreement was seen and before any round-2 item exists.
+  - Round 1 (`labels/r1/`, judge prompt j2): support kappa 0.34 (fails J4); rubric_mention 0.69 and rubric_must_not 0.65 pass; premise (15 items) and choice (8) are too few to test and are reported as not tested.
+  - Round 1 is reconciled under the j2 rules (`labels/r1/reconcile.xlsx`); each disagreement gets a reason code (MISREAD, CALC, PART, RULE, disputed). The reconciled labels are the reference for J5-J7 on rubric items.
+  - Support fix: one or two clarifying sentences for the support task, taken from the reconciliation reasons, become judge prompt j3 (support only; rubric, premise and choice stay j2). j3 is written here before round 2 starts.
+  - Round 2, support only: the three labelling models run at k = 5 (the main setting) on 30 verified, answerable tune questions not in round 1, chosen by seeded draw; 100 support items are sampled at random with at most 4 per question (fixed seed, written here before sampling). Both label blind under j3; J4 is checked again; if it passes, the judge (j3) labels the same items for J5-J7.
+  - If support fails J4 again: the judge's support labels are reported as not validated. Citation results then rest on the code checks (C1-C6: quote found verbatim in a retrieved chunk of the cited document), and judge-based support is reported as exploratory only. Merging partial into supported does not avoid this: on round 1 it gives 90% raw agreement but kappa about 0.05.
 
 ------------------------------------------------------------------------------
 ## 9b. Tune / holdout split   (Stuart, 29 Oct: hold out ~20%)
@@ -183,3 +189,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-30): T8 amendment proposed: k = 10 added as a third option, written before any k = 10 result. Pending sign-off.
 - 1.1-draft (2026-11-30): T8 result recorded: k = 5 stays by the rule; judge-needed answers at k = 10 noted as open.
 - 1.1-draft (2026-12-07): T8: k = 5 confirmed for the main runs; judge-validation sample recorded (k = 10 runs of 6 Dec); run_id is a settings hash, not an execution id.
+- 1.1-draft (2026-12-07): J4a proposed: reconcile round 1, j3 for support only, round 2 of 100 support items over 30 new questions at k = 5, and the fallback if J4 fails again. Pending sign-off.
