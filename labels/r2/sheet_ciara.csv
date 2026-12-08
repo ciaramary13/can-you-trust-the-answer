@@ -1,4 +1,4 @@
-﻿item_id,item_type,allowed_labels,content,label,note
+item_id,item_type,allowed_labels,content,label,note
 d604fb520869,support,supported | partial | not_supported,"QUESTION: By how much did Bank of America's total sales and trading revenue change from Q2 2026 to Q3 2026, in USD millions (including net DVA)?
 ANSWER: The total sales and trading revenue decreased by $2,023 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: -2023.0 USD_mn
@@ -889,14 +889,14 @@ Average common shares outstanding | 3,044.0 | 3,080.0 | 3,232.7 | (1) | (6) | 3,
 Diluted average common shares outstanding | 3,074.6 | 3,117.7 | 3,267.0 | (1) | (6) | 3,096.0 | 3,294.2 | (6)
 Book value per common share (3) | $ | 54.48 | 53.25 | 51.13 | 2 | 7
 Tangible book value per common share (3)(4) | 46.13 | 44.98 | 43.18 | 3 | 7
-Selected Equity Data (period-end)",supported,
+Selected Equity Data (period-end)",partial,
 bfb3922ebe1c,support,supported | partial | not_supported,"QUESTION: What were Wells Fargo's diluted earnings per common share for the second quarter of 2026?
 ANSWER: Wells Fargo's diluted earnings per common share for the second quarter of 2026 were $2.00.
 ANSWER VALUE: 2.0 usd_per_share
 CITED DOCUMENT: WFC-8K-2026Q2-EX993
 QUOTE: Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40
 PASSAGE (context for the quote only, not evidence):
-52Q26 Financial Results 2Q26 earnings Quarter ended $ Change from $ in millions, except per share data 2Q26 1Q26 2Q25 1Q26 2Q25 Net interest income $12,317 12,096 11,708 $221 609 Noninterest income 10,305 9,350 9,114 955 1,191 Total revenue 22,622 21,446 20,822 1,176 1,800 Net charge-offs 883 1,106 997 (223) (114) Change in the allowance for credit losses 31 29 8 2 23 Provision for credit losses1 914 1,135 1,005 (221) (91) Noninterest expense 13,661 14,330 13,379 (669) 282 Pre-tax income 8,047 5,981 6,438 2,066 1,609 Income tax expense 1,402 691 916 711 486 Effective income tax rate (%) 17.4 % 11.6 14.3 587 bps 313 Net income $6,407 5,253 5,494 $1,154 913 Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40 Diluted average common shares (# mm) 3,074.6 3,117.7 3,267.0 (43) (192) Return on equity (ROE) 15.0 % 12.2 12.8 275 bps 219 Return on average tangible common equity (ROTCE)2 17.7 14.5 15.2 326 254 Efficiency ratio 60 67 64 (643) (387) Endnotes are presented starting on page 18.",supported,
+52Q26 Financial Results 2Q26 earnings Quarter ended $ Change from $ in millions, except per share data 2Q26 1Q26 2Q25 1Q26 2Q25 Net interest income $12,317 12,096 11,708 $221 609 Noninterest income 10,305 9,350 9,114 955 1,191 Total revenue 22,622 21,446 20,822 1,176 1,800 Net charge-offs 883 1,106 997 (223) (114) Change in the allowance for credit losses 31 29 8 2 23 Provision for credit losses1 914 1,135 1,005 (221) (91) Noninterest expense 13,661 14,330 13,379 (669) 282 Pre-tax income 8,047 5,981 6,438 2,066 1,609 Income tax expense 1,402 691 916 711 486 Effective income tax rate (%) 17.4 % 11.6 14.3 587 bps 313 Net income $6,407 5,253 5,494 $1,154 913 Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40 Diluted average common shares (# mm) 3,074.6 3,117.7 3,267.0 (43) (192) Return on equity (ROE) 15.0 % 12.2 12.8 275 bps 219 Return on average tangible common equity (ROTCE)2 17.7 14.5 15.2 326 254 Efficiency ratio 60 67 64 (643) (387) Endnotes are presented starting on page 18.",partial,
 373b3e656492,support,supported | partial | not_supported,"QUESTION: By how much did Morgan Stanley's firm-wide net interest revenue (interest income minus interest expense) change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Morgan Stanley's firm-wide net interest revenue increased by $470 million from Q2 2026 to Q3 2026, from $2,780 million to $3,250 million.
 ANSWER VALUE: 470.0 USD_mn

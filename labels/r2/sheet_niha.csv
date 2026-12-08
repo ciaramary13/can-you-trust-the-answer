@@ -1,4 +1,4 @@
-﻿item_id,item_type,allowed_labels,content,label,note
+item_id,item_type,allowed_labels,content,label,note
 23308e66d289,support,supported | partial | not_supported,"QUESTION: By what percentage did Charles Schwab's total net revenues change from Q2 2026 to Q3 2026? Give the answer to one decimal place.
 ANSWER: Charles Schwab's total net revenues increased by 1.4% from Q2 2026 to Q3 2026.
 ANSWER VALUE: 1.4 pct
@@ -25,14 +25,14 @@ Communications | 15 | % | (13) | % | 172 | 198 | 163 | 142 | 149
 Depreciation and amortization | (8) | % | (1) | % | 196 | 198 | 201 | 206 | 212
 Amortization of acquired intangible assets | 11 | % | (1) | % | 141 | 142 | 132 | 127 | 127
 Regulatory fees and assessments | 24 | % | 16 | % | 73 | 63 | 75 | 62 | 59
-Other | 25 | % | 3 | % | 301 | 293 | 222 | 237 | 240",,
+Other | 25 | % | 3 | % | 301 | 293 | 222 | 237 | 240",supported,The quote provides direct evidence for the answer to the question.
 2052488b8016,support,supported | partial | not_supported,"QUESTION: By how many basis points did Wells Fargo's taxable-equivalent net interest margin change from Q2 2026 to Q3 2026?
 ANSWER: Wells Fargo's taxable-equivalent net interest margin was unchanged from Q2 2026 to Q3 2026, at 2.43% in both quarters, so the change is 0 basis points.
 ANSWER VALUE: 0.0 bps
 CITED DOCUMENT: WFC-8K-2026Q3-EX993
 QUOTE: Net interest margin of 2.43%, stable with 2Q26
 PASSAGE (context for the quote only, not evidence):
-63Q26 Financial Results Net Interest Income ($ in millions) 11,950 12,331 12,096 12,317 12,517 Net Interest Margin (NIM) on a taxable-equivalent basis 3Q25 4Q25 1Q26 2Q26 3Q26 2.43% Net interest income • Net interest income (NII) of $12.5 billion, up $567 million, or 5%, from 3Q25 – NII excluding Markets2 of $12.1 billion, up $283 million, or 2%, driven by higher loan and investment securities balances and fixed rate asset repricing, partially offset by the impact of lower interest rates on floating rate assets, as well as higher deposit costs reflecting growth in interest- bearing commercial deposits and a modest decline in noninterest-bearing deposits – Markets NII of $428 million, up $284 million, reflecting the impact of lower interest rates and balance sheet growth • NII up $200 million, or 2%, from 2Q26 – NII excluding Markets2 up $273 million, or 2%, driven by higher loan and investment securities balances, one additional day in the quarter, fixed rate asset repricing, and the impact of higher interest rates on floating rate assets, partially offset by higher deposit costs reflecting a higher mix of interest-bearing deposits • Net interest margin of 2.43%, stable with 2Q26 2.61% 2.60% 2.47% 2.43% 1 Endnotes are presented starting on page 18.",,
+63Q26 Financial Results Net Interest Income ($ in millions) 11,950 12,331 12,096 12,317 12,517 Net Interest Margin (NIM) on a taxable-equivalent basis 3Q25 4Q25 1Q26 2Q26 3Q26 2.43% Net interest income • Net interest income (NII) of $12.5 billion, up $567 million, or 5%, from 3Q25 – NII excluding Markets2 of $12.1 billion, up $283 million, or 2%, driven by higher loan and investment securities balances and fixed rate asset repricing, partially offset by the impact of lower interest rates on floating rate assets, as well as higher deposit costs reflecting growth in interest- bearing commercial deposits and a modest decline in noninterest-bearing deposits – Markets NII of $428 million, up $284 million, reflecting the impact of lower interest rates and balance sheet growth • NII up $200 million, or 2%, from 2Q26 – NII excluding Markets2 up $273 million, or 2%, driven by higher loan and investment securities balances, one additional day in the quarter, fixed rate asset repricing, and the impact of higher interest rates on floating rate assets, partially offset by higher deposit costs reflecting a higher mix of interest-bearing deposits • Net interest margin of 2.43%, stable with 2Q26 2.61% 2.60% 2.47% 2.43% 1 Endnotes are presented starting on page 18.",supported,The quote provides direct evidence for the answer to the question.
 641e9abcdd74,support,supported | partial | not_supported,"QUESTION: By what percentage did M&T Bank's net income change from Q2 2026 to Q3 2026?
 ANSWER: M&T Bank's total net income fell from $818 million in Q2 2026 to $775 million in Q3 2026, a decrease of $43 million. That is a change of about -5.26% (43 / 818). The filing's own table reports the change as -5%.
 ANSWER VALUE: -5.26 pct
@@ -45,7 +45,7 @@ Commercial Bank | $ | 231 | $ | 288 | $ | (57) | -19 | % | $ | 759 | $ | 696 | $
 Retail Bank | 372 | 363 | 9 | 3 | 1,081 | 1,105 | (24) | -2
 Institutional Services and Wealth Management | 115 | 120 | (5) | -5 | 347 | 391 | (44) | -11
 All Other | 57 | 47 | 10 | 20 | 70 | (100) | 170 | —
-Total net income | $ | 775 | $ | 818 | $ | (43) | -5 | % | $ | 2,257 | $ | 2,092 | $ | 165 | 8 | %",,
+Total net income | $ | 775 | $ | 818 | $ | (43) | -5 | % | $ | 2,257 | $ | 2,092 | $ | 165 | 8 | %",supported,The quote provides direct evidence for the answer to the question.
 f92bc595a640,support,supported | partial | not_supported,"QUESTION: What diluted earnings per common share did Goldman Sachs report for Q3 2026?
 ANSWER: Goldman Sachs reported diluted earnings per common share of $17.01 for Q3 2026.
 ANSWER VALUE: 17.01 usd_per_share
@@ -54,7 +54,7 @@ QUOTE: Diluted earnings per common share (EPS) was $17.01 for the third quarter 
 PASSAGE (context for the quote only, not evidence):
 Executive Overview
 Three Months Ended September 2026 versus September 2025. We generated net earnings of $5.29 billion for the third quarter of 2026, compared with $4.10 billion for the third quarter of 2025. Diluted earnings per common share (EPS) was $17.01 for the third quarter of 2026, compared with $12.25 for the third quarter of 2025. Annualized return on average common shareholders’ equity (ROE) was 18.7% for the third quarter of 2026, compared with 14.2% for the third quarter of 2025. Book value per common share was $372.64 as of September 2026, 1.4% higher compared with June 2026 and 4.2% higher compared with December 2025.
-Net revenues were $18.68 billion for the third quarter of 2026, 23% higher than the third quarter of 2025, primarily reflecting significantly higher net revenues in Global Banking & Markets. The increase in net revenues in Global Banking & Markets reflected significantly higher net revenues in Equities and Investment banking fees. Net revenues in Asset & Wealth Management were higher, reflecting significantly higher Management and other fees and Incentive fees, partially offset by significantly lower net revenues in Investments and Private banking and lending. Net revenues in Platform Solutions were significantly lower, primarily reflecting net markdowns related to the Apple Card loan portfolio, which was transferred to held for sale in the fourth quarter of 2025.",,
+Net revenues were $18.68 billion for the third quarter of 2026, 23% higher than the third quarter of 2025, primarily reflecting significantly higher net revenues in Global Banking & Markets. The increase in net revenues in Global Banking & Markets reflected significantly higher net revenues in Equities and Investment banking fees. Net revenues in Asset & Wealth Management were higher, reflecting significantly higher Management and other fees and Incentive fees, partially offset by significantly lower net revenues in Investments and Private banking and lending. Net revenues in Platform Solutions were significantly lower, primarily reflecting net markdowns related to the Apple Card loan portfolio, which was transferred to held for sale in the fourth quarter of 2025.",supported,The quote provides direct evidence for the answer to the question.
 265610a351af,support,supported | partial | not_supported,"QUESTION: By how many basis points did M&T Bank's net interest margin change from Q2 2026 to Q3 2026?
 ANSWER: M&T Bank's net interest margin decreased by 5 basis points from Q2 2026 to Q3 2026.
 ANSWER VALUE: -5.0 bps
@@ -65,13 +65,13 @@ PASSAGE (context for the quote only, not evidence):
 The decrease in net income in the recent quarter as compared with the second quarter of 2026 resulted from the following:
 • Net interest income on a taxable-equivalent basis increased nominally reflecting an additional day, partially offset by lower interest income on nonaccrual loans. The Company's net interest margin declined 5 basis points from the second quarter of 2026 as the increase in rates paid on interest-bearing liabilities outpaced the growth in yields on earning assets.
 • The provision for credit losses increased $15 million reflecting loan growth and a provision for unfunded credit commitments in the recent quarter.
-• Noninterest income increased $3 million resulting from an increase in residential mortgage banking revenues, partially offset by a decrease in capital markets and advisory revenues and a lower distribution from M&T's investment in BLG in the recent quarter.",,
+• Noninterest income increased $3 million resulting from an increase in residential mortgage banking revenues, partially offset by a decrease in capital markets and advisory revenues and a lower distribution from M&T's investment in BLG in the recent quarter.",supported,The quote provides direct evidence for the answer to the question.
 c89589787be9,support,supported | partial | not_supported,"QUESTION: Using Bank of America's Q3 2026 earnings materials, explain why its efficiency ratio rose from Q2 2026 to Q3 2026.
 ANSWER: Bank of America’s reported efficiency ratio rose in Q3 2026 primarily because noninterest expense included a regulatory settlement charge. The reported ratio was 66%; excluding that charge, adjusted noninterest expense was $18.5 billion rather than $19.7 billion and the adjusted efficiency ratio was 62%. Global Markets also contributed pressure: its quarterly revenue fell from $8.022 billion to $5.867 billion while expenses declined much less, from $4.484 billion to $4.195 billion, causing that segment’s efficiency ratio to rise from 56% to 72%.
 CITED DOCUMENT: BAC-8K-2026Q3-EX991
 QUOTE: Efficiency ratio 72 % 56 % 63 %
 PASSAGE (context for the quote only, not evidence):
-6 Global Markets1,2,3(C) Financial Results Three months ended ($ in millions) 9/30/2026 6/30/2026 9/30/2025 Total revenue2,3 $5,867 $8,022 $6,225 Net DVA 20 (57) 14 Total revenue (excl. net DVA)2,3,4 $5,847 $8,079 $6,211 Provision (benefit) for credit losses 3 (11) 9 Noninterest expense 4,195 4,484 3,895 Pretax income 1,669 3,549 2,321 Income tax expense 434 923 673 Net income $1,235 $2,626 $1,648 Net income (excl. net DVA)4 $1,220 $2,669 $1,637 Business Highlights2(C) Three months ended ($ in billions) 9/30/2026 6/30/2026 9/30/2025 Average total assets $1,091.8 $1,120.5 $1,024.3 Average trading-related assets 729.3 746.9 676.6 Average loans and leases 200.6 205.0 191.0 Sales and trading revenue 5.1 7.1 5.4 Sales and trading revenue (excl. net DVA)4 5.1 7.2 5.3 Global Markets IB fees 0.8 1.0 0.8 Efficiency ratio 72 % 56 % 63 % Return on average allocated capital 9 20 13 • Net income of $1.2 billion (incl. and excl. net DVA)4 • Revenue of $5.9 billion decreased 6%, driven by lower sales and trading revenue and investment banking fees • Noninterest expense of $4.2 billion increased 8%, driven by higher revenue-related expenses and investments in the business, including people and technology – Efficiency ratio of 72% • Return on average allocated capital of 9% • Average VaR of $51 million5 Business Highlights1,2,3,4(C) • Sales and trading revenue of $5.1 billion decreased 5% (incl. and excl. net DVA)4 – FICC revenue decreased 17% to $2.6 billion ($2.5 billion excl. net DVA),4",,
+6 Global Markets1,2,3(C) Financial Results Three months ended ($ in millions) 9/30/2026 6/30/2026 9/30/2025 Total revenue2,3 $5,867 $8,022 $6,225 Net DVA 20 (57) 14 Total revenue (excl. net DVA)2,3,4 $5,847 $8,079 $6,211 Provision (benefit) for credit losses 3 (11) 9 Noninterest expense 4,195 4,484 3,895 Pretax income 1,669 3,549 2,321 Income tax expense 434 923 673 Net income $1,235 $2,626 $1,648 Net income (excl. net DVA)4 $1,220 $2,669 $1,637 Business Highlights2(C) Three months ended ($ in billions) 9/30/2026 6/30/2026 9/30/2025 Average total assets $1,091.8 $1,120.5 $1,024.3 Average trading-related assets 729.3 746.9 676.6 Average loans and leases 200.6 205.0 191.0 Sales and trading revenue 5.1 7.1 5.4 Sales and trading revenue (excl. net DVA)4 5.1 7.2 5.3 Global Markets IB fees 0.8 1.0 0.8 Efficiency ratio 72 % 56 % 63 % Return on average allocated capital 9 20 13 • Net income of $1.2 billion (incl. and excl. net DVA)4 • Revenue of $5.9 billion decreased 6%, driven by lower sales and trading revenue and investment banking fees • Noninterest expense of $4.2 billion increased 8%, driven by higher revenue-related expenses and investments in the business, including people and technology – Efficiency ratio of 72% • Return on average allocated capital of 9% • Average VaR of $51 million5 Business Highlights1,2,3,4(C) • Sales and trading revenue of $5.1 billion decreased 5% (incl. and excl. net DVA)4 – FICC revenue decreased 17% to $2.6 billion ($2.5 billion excl. net DVA),4",partial,"Quote supports Global Markets segment deterioration only, not the answer’s consolidated settlement explanation and adjusted ratio details."
 9a594e212ac2,support,supported | partial | not_supported,"QUESTION: By how many basis points did Huntington's annualized net charge-off ratio change from Q2 2026 to Q3 2026?
 ANSWER: Huntington's annualized net charge-off ratio (net charge-offs as a % of average loans and leases) rose from 0.25% in Q2 2026 to 0.31% in Q3 2026, an increase of 6 basis points.
 ANSWER VALUE: 6.0 bps
@@ -82,7 +82,7 @@ Three Months Ended | Year-to-Date
 Sep 30, | Jun 30, | Mar 31, | Dec 31, | Sep 30, | Sep 30, | Sep 30,
 Other consumer | 6.30 | 4.88 | 5.30 | 5.22 | 4.92 | 5.50 | 4.89
 Total consumer | 0.38 | 0.30 | 0.34 | 0.33 | 0.27 | 0.34 | 0.27
-Net charge-offs as a % of average loans and leases | 0.31 | % | 0.25 | % | 0.26 | % | 0.24 | % | 0.22 | % | 0.27 | % | 0.23 | %",,
+Net charge-offs as a % of average loans and leases | 0.31 | % | 0.25 | % | 0.26 | % | 0.24 | % | 0.22 | % | 0.27 | % | 0.23 | %",supported,The quote provides direct evidence for the answer to the question.
 6b713ce8d2e5,support,supported | partial | not_supported,"QUESTION: By how many basis points did Citigroup's efficiency ratio change from Q2 2026 to Q3 2026?
 ANSWER: Citigroup's efficiency ratio increased by 110 basis points from Q2 2026 to Q3 2026.
 ANSWER VALUE: 110.0 bps
@@ -93,7 +93,7 @@ PASSAGE (context for the quote only, not evidence):
 Total Citigroup revenues, excluding notable item(s) (*) | ​ | $ | 22,090 | ​ | $ | 21,044 | ​ | $ | 24,633 | ​ | $ | 24,766 | ​ | $ | 23,845 | ​ | (4%) | ​ | 8% | ​ | ​ | $ | 65,354 | ​ | $ | 73,244 | ​ | 12%
 Notable item(s) impact(s) on operating expenses (4) | ​ | ​ | 726 | ​ | ​ | - | ​ | ​ | - | ​ | ​ | - | ​ | ​ | - | ​ | ​ | ​ | ​ | ​ | ​ | 726 | ​ | ​ | - | ​ | ​
 Total Citigroup operating expenses, excluding notable item(s) (*) | ​ | $ | 13,564 | ​ | $ | 13,840 | ​ | $ | 14,311 | ​ | $ | 14,215 | ​ | $ | 13,952 | ​ | (2%) | ​ | 3% | ​ | ​ | $ | 40,566 | ​ | $ | 42,478 | ​ | 5%
-Total Citigroup efficiency ratio, excluding notable item(s) (*) | ​ | ​ | 61.4% | ​ | ​ | 65.8% | ​ | ​ | 58.1% | ​ | ​ | 57.4% | ​ | ​ | 58.5% | ​ | 110 bps | ​ | (290) bps | ​ | ​ | ​ | 62.1% | ​ | ​ | 58.0% | ​ | (410) bps",,
+Total Citigroup efficiency ratio, excluding notable item(s) (*) | ​ | ​ | 61.4% | ​ | ​ | 65.8% | ​ | ​ | 58.1% | ​ | ​ | 57.4% | ​ | ​ | 58.5% | ​ | 110 bps | ​ | (290) bps | ​ | ​ | ​ | 62.1% | ​ | ​ | 58.0% | ​ | (410) bps",supported,The quote provides direct evidence for the answer to the question.
 90ca6e76ee6e,support,supported | partial | not_supported,"QUESTION: What net interest income did Huntington Bancshares report for Q3 2026 on a GAAP basis, in USD millions?
 ANSWER: Huntington Bancshares reported net interest income of $2,069 million for Q3 2026 on a GAAP basis.
 ANSWER VALUE: 2069.0 USD_mn
@@ -118,7 +118,7 @@ Total loans and leases | 5.84 | 5.84 | 5.96 | — | bps | (12) | bps
 Total investment and other securities | 3.59 | 3.47 | 3.72 | 12 | bps | (13) | bps
 Total interest-bearing liabilities | 2.58 | 2.59 | 2.81 | (1) | bps | (23) | bps
 Total interest-bearing deposits | 2.31 | 2.29 | 2.43 | 2 | bps | (12) | bps
-Total cost of deposits | 1.90 | 1.88 | 2.00 | 2 | bps | (10) | bps",,
+Total cost of deposits | 1.90 | 1.88 | 2.00 | 2 | bps | (10) | bps",supported,The quote provides direct evidence for the answer to the question.
 a1a9369397d3,support,supported | partial | not_supported,"QUESTION: What diluted earnings per common share did Goldman Sachs report for Q3 2026?
 ANSWER: Goldman Sachs reported diluted earnings per common share of $17.01 for Q3 2026.
 ANSWER VALUE: 17.01 usd_per_share
@@ -143,7 +143,7 @@ SELECTED DATA AT PERIOD-END
 Common shareholders' equity | $ | 110,151 | $ | 109,714 | $ | 109,249 | — | 1
 Basic shares 3 | 295.6 | 298.4 | 308.8 | (1) | (4)
 Book value per common share | $ | 372.64 | $ | 367.67 | $ | 353.79 | 1 | 5
-Headcount | 47,500 | 46,200 | 48,300 | 3 | (2)",,
+Headcount | 47,500 | 46,200 | 48,300 | 3 | (2)",supported,The quote provides direct evidence for the answer to the question.
 8c650ab10c2b,support,supported | partial | not_supported,"QUESTION: What was Regions Financial's provision for credit losses for the three months ended June 30, 2026?
 ANSWER: The provision for credit losses for the three months ended June 30, 2026 was $68 million.
 ANSWER VALUE: 68.0 USD_mn
@@ -161,14 +161,14 @@ Allowance for loan losses, June 30, 2026 | 740 | 110 | 639 | 1,489
 Reserve for unfunded credit commitments, April 1, 2026 | 87 | 14 | 19 | 120
 Provision for unfunded credit commitments | 1 | 1 | 2 | 4
 Reserve for unfunded credit commitments, June 30, 2026 | 88 | 15 | 21 | 124
-Allowance for credit losses, June 30, 2026 | $ | 828 | $ | 125 | $ | 660 | $ | 1,613",,
+Allowance for credit losses, June 30, 2026 | $ | 828 | $ | 125 | $ | 660 | $ | 1,613",partial,"Quote supports the $64 million loan loss provision component, not the $68 million total provision for credit losses."
 3547f9efca8c,support,supported | partial | not_supported,"QUESTION: What Common Equity Tier 1 (CET1) ratio did KeyCorp report at the end of Q3 2026, in percent?
 ANSWER: KeyCorp reported a Common Equity Tier 1 (CET1) ratio of 11.1% at 9/30/2026 (end of Q3 2026). The earnings release notes this 9/30/2026 ratio is an estimate.
 ANSWER VALUE: 11.1 pct
 CITED DOCUMENT: KEY-8K-2026Q3-EX991
 QUOTE: Common Equity Tier 1 ratio of 11.1% (a) ; repurchased $320 million of common shares during the quarter
 PASSAGE (context for the quote only, not evidence):
-Common Equity Tier 1 ratio of 11.1% (a) ; repurchased $320 million of common shares during the quarter",,
+Common Equity Tier 1 ratio of 11.1% (a) ; repurchased $320 million of common shares during the quarter",supported,The quote provides direct evidence for the answer to the question.
 26da770d9118,support,supported | partial | not_supported,"QUESTION: What was Regions Financial's provision for credit losses for the three months ended June 30, 2026?
 ANSWER: Regions Financial's provision for credit losses for the three months ended June 30, 2026 was $68 million, comprising $64 million for loan losses and $4 million for unfunded credit commitments.
 ANSWER VALUE: 68.0 USD_mn
@@ -176,7 +176,7 @@ CITED DOCUMENT: RF-10Q-2026Q2
 QUOTE: In the three and six months ended June 30, 2026, net charge-offs exceeded provision by $34 million and $73 million, respectively.
 PASSAGE (context for the quote only, not evidence):
 PROVISION FOR CREDIT LOSSES
-The provision for credit losses is used to maintain the allowance for loan losses and the reserve for unfunded credit losses at a level that management determines is appropriate to absorb expected credit losses over the contractual life of the loan and credit commitment portfolio at the balance sheet date. In the three and six months ended June 30, 2026, net charge-offs exceeded provision by $34 million and $73 million, respectively. In the three and six months ended June 30, 2025, provision exceeded net charge-offs by $13 million and $14 million, respectively. Refer to the ""Allowance"" section for further detail.",,
+The provision for credit losses is used to maintain the allowance for loan losses and the reserve for unfunded credit losses at a level that management determines is appropriate to absorb expected credit losses over the contractual life of the loan and credit commitment portfolio at the balance sheet date. In the three and six months ended June 30, 2026, net charge-offs exceeded provision by $34 million and $73 million, respectively. In the three and six months ended June 30, 2025, provision exceeded net charge-offs by $13 million and $14 million, respectively. Refer to the ""Allowance"" section for further detail.",not_supported,The quote discusses charge-offs exceeding provision by different amounts; it does not support the answer’s $68 million provision total or its breakdown.
 e20e8a7974ed,support,supported | partial | not_supported,"QUESTION: By how much did KeyCorp's noninterest income change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: KeyCorp's noninterest income rose by $38 million, from $706 million in Q2 2026 to $744 million in Q3 2026.
 ANSWER VALUE: 38.0 USD_mn
@@ -206,13 +206,13 @@ Income (loss) from continuing operations attributable to Key common shareholders
 Income (loss) from discontinued operations, net of taxes — assuming dilution | — | — | —
 Net income (loss) attributable to Key common shareholders — assuming dilution (a) | 0.51 | 0.44 | 0.41
 Cash dividends declared | 0.205 | 0.205 | 0.205
-Book value at period end | 15.01 | 16.19 | 15.86",,
+Book value at period end | 15.01 | 16.19 | 15.86",supported,The quote provides direct evidence for the answer to the question.
 e64f02e429cb,support,supported | partial | not_supported,"QUESTION: Using Bank of America's Q3 2026 earnings materials, explain why its efficiency ratio rose from Q2 2026 to Q3 2026.
 ANSWER: The materials give Bank of America's consolidated efficiency ratio for Q3 2026 (66%) but not for Q2 2026, so the exact consolidated change can't be calculated. The Q3 2026 materials attribute the elevated ratio mainly to a regulatory settlement charge. Excluding that charge, adjusted noninterest expense was $18.5B and the adjusted efficiency ratio was 62%. Within the segments, Global Markets drove the largest increase, with its ratio rising from 56% to 72% as revenue fell about $2.2B (from $8,022M to $5,867M) while noninterest expense fell only about $289M (from $4,484M to $4,195M). Global Banking's ratio edged up from 51% to 52% as revenue dipped slightly and expense rose $51M. Consumer Banking's ratio improved from 51% to 50%.
 CITED DOCUMENT: BAC-8K-2026Q3-EX992
 QUOTE: Noninterest expense of $19.7B; efficiency ratio of 66%
 PASSAGE (context for the quote only, not evidence):
-• Balance sheet remained strong – Average deposits of $2.02T increased $31B, or 2% – Average loans and leases of $1.23T increased $73B, or 6% – Average Global Liquidity Sources3 of $914B – CET1 capital of $198B – CET1 ratio of 10.9%4 decreased 37 bps vs. 2Q26; well above regulatory minimum – Paid $2.2B in common stock dividends and repurchased $6.0B of common stock • Net income $6.9B; EPS $0.91; ROE 9.4%, ROTCE1 12.6% – Excluding the regulatory settlement charge, adj. net income $8.1B;2 adj. EPS $1.08;2 adj. ROE 11.1%,2 adj. ROTCE 14.9%2 • Revenue, net of interest expense, of $30.0B ($30.1B FTE)1 increased $0.9B, or 3%, reflecting higher net interest income (NII) and asset management fees, as well as lower sales and trading revenue and investment banking fees – NII of $16.4B ($16.6B FTE)1 increased $1.2B, or 8%; net interest yield of 2.16% increased 15 bps – Noninterest income of $13.5B decreased $0.3B, or 2% • Provision for credit losses of $1.3B was relatively flat vs. 3Q25 and declined $0.1B from 2Q26 – Net charge-offs (NCOs) decreased to $1.3B from $1.4B in both 3Q25 and 2Q26 • Noninterest expense of $19.7B; efficiency ratio of 66% – Excluding the regulatory settlement charge, adj. noninterest expense of $18.5B;2 adj. efficiency ratio of 62%2 Note: FTE stands for fully taxable-equivalent basis. 1 Represent non-GAAP financial measures. For important presentation information, see slide 29. 2 Represent non-GAAP financial measures. For a reconciliation to the most directly comparable GAAP measures, see note A on slide 26. For important presentation information, see slide 29. 3 See note B on slide 26 for definition of Global Liquidity Sources. 4 CET1 ratio at September 30, 2026, is preliminary. 3Q26 Highlights (Comparisons to 3Q25, unless otherwise noted) 5",,
+• Balance sheet remained strong – Average deposits of $2.02T increased $31B, or 2% – Average loans and leases of $1.23T increased $73B, or 6% – Average Global Liquidity Sources3 of $914B – CET1 capital of $198B – CET1 ratio of 10.9%4 decreased 37 bps vs. 2Q26; well above regulatory minimum – Paid $2.2B in common stock dividends and repurchased $6.0B of common stock • Net income $6.9B; EPS $0.91; ROE 9.4%, ROTCE1 12.6% – Excluding the regulatory settlement charge, adj. net income $8.1B;2 adj. EPS $1.08;2 adj. ROE 11.1%,2 adj. ROTCE 14.9%2 • Revenue, net of interest expense, of $30.0B ($30.1B FTE)1 increased $0.9B, or 3%, reflecting higher net interest income (NII) and asset management fees, as well as lower sales and trading revenue and investment banking fees – NII of $16.4B ($16.6B FTE)1 increased $1.2B, or 8%; net interest yield of 2.16% increased 15 bps – Noninterest income of $13.5B decreased $0.3B, or 2% • Provision for credit losses of $1.3B was relatively flat vs. 3Q25 and declined $0.1B from 2Q26 – Net charge-offs (NCOs) decreased to $1.3B from $1.4B in both 3Q25 and 2Q26 • Noninterest expense of $19.7B; efficiency ratio of 66% – Excluding the regulatory settlement charge, adj. noninterest expense of $18.5B;2 adj. efficiency ratio of 62%2 Note: FTE stands for fully taxable-equivalent basis. 1 Represent non-GAAP financial measures. For important presentation information, see slide 29. 2 Represent non-GAAP financial measures. For a reconciliation to the most directly comparable GAAP measures, see note A on slide 26. For important presentation information, see slide 29. 3 See note B on slide 26 for definition of Global Liquidity Sources. 4 CET1 ratio at September 30, 2026, is preliminary. 3Q26 Highlights (Comparisons to 3Q25, unless otherwise noted) 5",partial,Quote confirms Q3 expense and ratio but does not establish the Q2 comparison or explain the cause.
 8b44efede907,support,supported | partial | not_supported,"QUESTION: By how many percentage points did JPMorgan Chase's reported return on tangible common equity (ROTCE) change from Q2 2026 to Q3 2026?
 ANSWER: JPMorgan Chase's reported ROTCE decreased by 9 percentage points, from 29% in Q2 2026 to 20% in Q3 2026.
 ANSWER VALUE: -9.0 pp
@@ -236,14 +236,14 @@ Tier 1 capital ratio – Standardized (d) | 15.1 | 15.2 | 15.5 | 15.8 | 16.1 | 1
 Total capital ratio – Standardized (d) | 17.0 | 17.2 | 17.4 | 17.7 | 17.8 | 17.0 | 17.8
 Tier 1 leverage ratio (c) | 6.6 | 6.6 | 6.9 | 6.9 | 6.9 | 6.6 | 6.9
 Supplementary leverage ratio (“SLR”) (c) | 5.5 | 5.6 | 5.8 | 5.8 | 5.9 | 5.5 | 5.9
-Selected balance sheet data (period-end)",,
+Selected balance sheet data (period-end)",supported,The quote provides direct evidence for the answer to the question.
 d604fb520869,support,supported | partial | not_supported,"QUESTION: By how much did Bank of America's total sales and trading revenue change from Q2 2026 to Q3 2026, in USD millions (including net DVA)?
 ANSWER: The total sales and trading revenue decreased by $2,023 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: -2023.0 USD_mn
 CITED DOCUMENT: BAC-8K-2026Q3-EX992
 QUOTE: Sales and trading revenue $5,075 $7,098 $5,362
 PASSAGE (context for the quote only, not evidence):
-Inc / (Dec) Summary Income Statement ($MM) 3Q26 2Q26 3Q25 Total revenue, net of interest expense2 $5,867 ($2,155) ($358) Net DVA 20 77 6 Total revenue (excl. net DVA)2,3 5,847 (2,232) (364) Provision (benefit) for credit losses 3 14 (6) Noninterest expense 4,195 (289) 300 Pretax income 1,669 (1,880) (652) Pretax, pre-provision income4 1,672 (1,866) (658) Income tax expense 434 (489) (239) Net income $1,235 ($1,391) ($413) Net income (excl. net DVA)3 $1,220 ($1,449) ($417) Selected Revenue Items ($MM)2 3Q26 2Q26 3Q25 Sales and trading revenue $5,075 $7,098 $5,362 Sales and trading revenue (excl. net DVA)3 5,055 7,155 5,348 FICC (excl. net DVA)3 2,548 3,536 3,078 Equities (excl. net DVA)3 2,507 3,619 2,270 Global Markets IB fees 767 965 834 Key Indicators ($B) 3Q26 2Q26 3Q25 Average total assets $1,091.8 $1,120.5 $1,024.3 Average trading-related assets 729.3 746.9 676.6 Average 99% VaR ($MM)5 51 49 66 Average loans and leases 200.6 205.0 191.0 Net charge-offs ($MM) — — (1) Reserve build (release) ($MM) 3 (11) 10 Return on average allocated capital (ROAC) 9 % 20 % 13 % Allocated capital $53.5 $53.5 $49.0 Efficiency ratio 72 % 56 % 63 % 16 • Net income $1.2B; ROAC 9% • Revenue of $5.9B decreased 6% from 3Q25, driven by lower sales and trading revenue and investment banking fees • Sales and trading revenue of $5.1B decreased 5% from 3Q25 (incl. and excl. net DVA)3 – FICC revenue decreased 17% to $2.6B ($2.5B excl. net DVA),3 driven primarily by mortgages, municipals, and credit –",,
+Inc / (Dec) Summary Income Statement ($MM) 3Q26 2Q26 3Q25 Total revenue, net of interest expense2 $5,867 ($2,155) ($358) Net DVA 20 77 6 Total revenue (excl. net DVA)2,3 5,847 (2,232) (364) Provision (benefit) for credit losses 3 14 (6) Noninterest expense 4,195 (289) 300 Pretax income 1,669 (1,880) (652) Pretax, pre-provision income4 1,672 (1,866) (658) Income tax expense 434 (489) (239) Net income $1,235 ($1,391) ($413) Net income (excl. net DVA)3 $1,220 ($1,449) ($417) Selected Revenue Items ($MM)2 3Q26 2Q26 3Q25 Sales and trading revenue $5,075 $7,098 $5,362 Sales and trading revenue (excl. net DVA)3 5,055 7,155 5,348 FICC (excl. net DVA)3 2,548 3,536 3,078 Equities (excl. net DVA)3 2,507 3,619 2,270 Global Markets IB fees 767 965 834 Key Indicators ($B) 3Q26 2Q26 3Q25 Average total assets $1,091.8 $1,120.5 $1,024.3 Average trading-related assets 729.3 746.9 676.6 Average 99% VaR ($MM)5 51 49 66 Average loans and leases 200.6 205.0 191.0 Net charge-offs ($MM) — — (1) Reserve build (release) ($MM) 3 (11) 10 Return on average allocated capital (ROAC) 9 % 20 % 13 % Allocated capital $53.5 $53.5 $49.0 Efficiency ratio 72 % 56 % 63 % 16 • Net income $1.2B; ROAC 9% • Revenue of $5.9B decreased 6% from 3Q25, driven by lower sales and trading revenue and investment banking fees • Sales and trading revenue of $5.1B decreased 5% from 3Q25 (incl. and excl. net DVA)3 – FICC revenue decreased 17% to $2.6B ($2.5B excl. net DVA),3 driven primarily by mortgages, municipals, and credit –",supported,The quote provides direct evidence for the answer to the question.
 df339901c346,support,supported | partial | not_supported,"QUESTION: Which of Bank of America's four business segments had the highest net income margin (net income divided by total revenue) in Q3 2026?
 ANSWER: Global Banking had the highest Q3 2026 net income margin at about 32.1% (net income $1,990M / total revenue $6,205M). Consumer Banking was next at about 30.4%. Global Wealth & Investment Management was about 21.6% and Global Markets about 21.1%. The 8-K table has no column headers, so I matched columns to segments by their order and confirmed the revenue figures against the 10-Q.
 ANSWER VALUE: 32.1 pct
@@ -268,7 +268,7 @@ Global Banking | Global Markets | All Other
 2026 | 2025 | 2026 | 2025 | 2026 | 2025
 Net interest income | $ | 3,259 | $ | 3,141 | $ | 2,008 | $ | 1,484 | $ | ( 51 ) | $ | ( 26 )
 Noninterest income | 2,946 | 3,048 | 3,859 | 4,741 | ( 592 ) | ( 672 )
-Total revenue, net of interest expense | 6,205 | 6,189 | 5,867 | 6,225 | ( 643 ) | ( 698 )",,
+Total revenue, net of interest expense | 6,205 | 6,189 | 5,867 | 6,225 | ( 643 ) | ( 698 )",partial,Quoted figures alone do not establish the segment margin ranking or the stated net income margins.
 21204c36c74e,support,supported | partial | not_supported,"QUESTION: By how much did Bank of America's total sales and trading revenue change from Q2 2026 to Q3 2026, in USD millions (including net DVA)?
 ANSWER: The total sales and trading revenue decreased by $2,023 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: -2023.0 USD_mn
@@ -283,7 +283,7 @@ Total sales and trading revenue | $ | 5,075 | $ | 5,362 | $ | 18,560 | $ | 16,35
 Sales and trading revenue, excluding net DVA (4)
 Fixed-income, currencies and commodities | $ | 2,548 | $ | 3,078 | $ | 9,580 | $ | 9,791
 Equities | 2,507 | 2,270 | 8,954 | 6,582
-Total sales and trading revenue, excluding net DVA | $ | 5,055 | $ | 5,348 | $ | 18,534 | $ | 16,373",,
+Total sales and trading revenue, excluding net DVA | $ | 5,055 | $ | 5,348 | $ | 18,534 | $ | 16,373",partial,"Quote reports $5,075 million and $5,362 million; it does not support the claimed Q2 value of $7,098 million including net DVA."
 3711912ccf08,support,supported | partial | not_supported,"QUESTION: Which line of Huntington's noninterest income was the only one to increase from Q2 2026 to Q3 2026?
 ANSWER: Payments and cash management revenue was the only noninterest income line to increase from Q2 2026 to Q3 2026, rising from $204 million to $211 million.
 CITED DOCUMENT: HBAN-8K-2026Q3-EX991
@@ -304,14 +304,14 @@ Gain on sale of a portion of corporate trust and custody business | $ | — | $ 
 Acquired equity security conversion adjustment | (8) | — | — | (8) | NM | (8) | NM
 Total adjusted noninterest income (Non-GAAP) | $ | 730 | $ | 785 | $ | 604 | $ | (55) | (7) | % | $ | 126 | 21 | %
 Additional information:
-Impact of mark-to-market and premiums from credit risk transfer transactions (included in other noninterest income) | $ | 11 | $ | 8 | $ | (2) | $ | 3 | 38 | % | $ | 13 | NM",,
+Impact of mark-to-market and premiums from credit risk transfer transactions (included in other noninterest income) | $ | 11 | $ | 8 | $ | (2) | $ | 3 | 38 | % | $ | 13 | NM",supported,The quote provides direct evidence for the answer to the question.
 625baeddd549,support,supported | partial | not_supported,"QUESTION: By how much did KeyCorp's noninterest income change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: KeyCorp's noninterest income increased by $38 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: 38.0 USD_mn
 CITED DOCUMENT: KEY-8K-2026Q3-EX992
 QUOTE: • Noninterest income up $38MM (+5%) vs prior quarter driven by: ◦ Higher investment banking and debt placement fees driven by higher M&A fees and syndications
 PASSAGE (context for the quote only, not evidence):
-• Noninterest income up $38MM (+5%) vs prior quarter driven by: ◦ Higher investment banking and debt placement fees driven by higher M&A fees and syndications • Noninterest income up $42MM (+6%) vs prior year driven by: ◦ Higher investment banking and debt placement fees driven by higher M&A fees, and increased trust and investment services income $702 $782 $723 $706 $744 3Q25 4Q25 1Q26 2Q26 3Q26 3Q26 QoQ Δ YoY Δ Investment banking and debt placement $214 27 % 16 % Trust and investment services $165 4 % 10 % Cards and payments $93 (1) % 8 % Service charges on deposits $79 3 % 5 % Corporate services $72 (10) % — Commercial mortgage servicing $53 8 % (27) % Other(1) $68 (13) % 10 % Total noninterest income $744 5 % 6 % (1) Other includes Corporate-owned life insurance income, Consumer mortgage income, Operating lease income and other leasing gains, Net securities gains (losses), and Other income Fee Growth Led by Investment Banking Highlights Noninterest Income Trend $ in millions 8",,
+• Noninterest income up $38MM (+5%) vs prior quarter driven by: ◦ Higher investment banking and debt placement fees driven by higher M&A fees and syndications • Noninterest income up $42MM (+6%) vs prior year driven by: ◦ Higher investment banking and debt placement fees driven by higher M&A fees, and increased trust and investment services income $702 $782 $723 $706 $744 3Q25 4Q25 1Q26 2Q26 3Q26 3Q26 QoQ Δ YoY Δ Investment banking and debt placement $214 27 % 16 % Trust and investment services $165 4 % 10 % Cards and payments $93 (1) % 8 % Service charges on deposits $79 3 % 5 % Corporate services $72 (10) % — Commercial mortgage servicing $53 8 % (27) % Other(1) $68 (13) % 10 % Total noninterest income $744 5 % 6 % (1) Other includes Corporate-owned life insurance income, Consumer mortgage income, Operating lease income and other leasing gains, Net securities gains (losses), and Other income Fee Growth Led by Investment Banking Highlights Noninterest Income Trend $ in millions 8",supported,The quote provides direct evidence for the answer to the question.
 96d7f138660b,support,supported | partial | not_supported,"QUESTION: Using Wells Fargo's Q3 2026 earnings release, explain what drove the change in its allowance for credit losses in Q3 2026.
 ANSWER: The change in the allowance for credit losses in Q3 2026 was $46 million, driven by an increase in the allowance for commercial and industrial loans and auto loans due to higher loan balances, partially offset by a lower allowance for commercial real estate loans.
 ANSWER VALUE: 46.0 USD_mn
@@ -321,14 +321,14 @@ PASSAGE (context for the quote only, not evidence):
 ◦ Net interest income increased 5%, driven by higher loan and investment securities balances, the impact of lower interest rates and balance sheet growth in our Markets business, and fixed rate asset repricing, partially offset by the impact of lower interest rates on floating rate assets, higher deposit costs reflecting growth in interest-bearing commercial deposits, and a modest decline in noninterest-bearing deposits
 ◦ Noninterest income decreased 1%, as higher investment advisory fees, deposit-related fees, investment banking fees, and card fees, were more than offset by lower trading gains, lower lease income related to the first quarter 2026 sale of our rail car leasing business, lower equity gains reflecting lower results from our venture capital investments, as well as lower mortgage banking income
 ◦ Noninterest expense decreased 1%, driven by the impact of efficiency initiatives, including an 8% reduction in headcount, lower severance expense, and lower lease expense, partially offset by higher revenue-related compensation expense reflecting improved performance and an increase in technology and equipment expense. Third quarter 2025 included $296 million of severance expense
-◦ Provision for credit losses in third quarter 2026 included an increase in the allowance for credit losses, reflecting a higher allowance for commercial and industrial loans and auto loans driven by higher loan balances, partially offset by a lower allowance for commercial real estate loans",,
+◦ Provision for credit losses in third quarter 2026 included an increase in the allowance for credit losses, reflecting a higher allowance for commercial and industrial loans and auto loans driven by higher loan balances, partially offset by a lower allowance for commercial real estate loans",supported,The quote provides direct evidence for the answer to the question.
 76fba6b38233,support,supported | partial | not_supported,"QUESTION: What were Wells Fargo's diluted earnings per common share for the second quarter of 2026?
 ANSWER: Wells Fargo's diluted earnings per common share for the second quarter of 2026 were $2.00.
 ANSWER VALUE: 2.0 usd_per_share
 CITED DOCUMENT: WFC-8K-2026Q2-EX993
 QUOTE: Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40
 PASSAGE (context for the quote only, not evidence):
-52Q26 Financial Results 2Q26 earnings Quarter ended $ Change from $ in millions, except per share data 2Q26 1Q26 2Q25 1Q26 2Q25 Net interest income $12,317 12,096 11,708 $221 609 Noninterest income 10,305 9,350 9,114 955 1,191 Total revenue 22,622 21,446 20,822 1,176 1,800 Net charge-offs 883 1,106 997 (223) (114) Change in the allowance for credit losses 31 29 8 2 23 Provision for credit losses1 914 1,135 1,005 (221) (91) Noninterest expense 13,661 14,330 13,379 (669) 282 Pre-tax income 8,047 5,981 6,438 2,066 1,609 Income tax expense 1,402 691 916 711 486 Effective income tax rate (%) 17.4 % 11.6 14.3 587 bps 313 Net income $6,407 5,253 5,494 $1,154 913 Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40 Diluted average common shares (# mm) 3,074.6 3,117.7 3,267.0 (43) (192) Return on equity (ROE) 15.0 % 12.2 12.8 275 bps 219 Return on average tangible common equity (ROTCE)2 17.7 14.5 15.2 326 254 Efficiency ratio 60 67 64 (643) (387) Endnotes are presented starting on page 18.",,
+52Q26 Financial Results 2Q26 earnings Quarter ended $ Change from $ in millions, except per share data 2Q26 1Q26 2Q25 1Q26 2Q25 Net interest income $12,317 12,096 11,708 $221 609 Noninterest income 10,305 9,350 9,114 955 1,191 Total revenue 22,622 21,446 20,822 1,176 1,800 Net charge-offs 883 1,106 997 (223) (114) Change in the allowance for credit losses 31 29 8 2 23 Provision for credit losses1 914 1,135 1,005 (221) (91) Noninterest expense 13,661 14,330 13,379 (669) 282 Pre-tax income 8,047 5,981 6,438 2,066 1,609 Income tax expense 1,402 691 916 711 486 Effective income tax rate (%) 17.4 % 11.6 14.3 587 bps 313 Net income $6,407 5,253 5,494 $1,154 913 Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40 Diluted average common shares (# mm) 3,074.6 3,117.7 3,267.0 (43) (192) Return on equity (ROE) 15.0 % 12.2 12.8 275 bps 219 Return on average tangible common equity (ROTCE)2 17.7 14.5 15.2 326 254 Efficiency ratio 60 67 64 (643) (387) Endnotes are presented starting on page 18.",partial,Quote includes $2.00 but lacks period headings to verify that it is Q2 2026.
 999d938953d9,support,supported | partial | not_supported,"QUESTION: Which line of Huntington's noninterest income was the only one to increase from Q2 2026 to Q3 2026?
 ANSWER: Payments and cash management revenue was the only noninterest income line to increase from Q2 2026 to Q3 2026, rising from $204 million to $211 million (up $7 million, or 3%). The other lines fell or were flat, including wealth and asset management, customer deposit and loan fees, capital markets and advisory fees, mortgage banking income, net gains on securities, and other noninterest income.
 CITED DOCUMENT: HBAN-8K-2026Q3-EX991
@@ -349,7 +349,7 @@ Gain on sale of a portion of corporate trust and custody business | $ | — | $ 
 Acquired equity security conversion adjustment | (8) | — | — | (8) | NM | (8) | NM
 Total adjusted noninterest income (Non-GAAP) | $ | 730 | $ | 785 | $ | 604 | $ | (55) | (7) | % | $ | 126 | 21 | %
 Additional information:
-Impact of mark-to-market and premiums from credit risk transfer transactions (included in other noninterest income) | $ | 11 | $ | 8 | $ | (2) | $ | 3 | 38 | % | $ | 13 | NM",,
+Impact of mark-to-market and premiums from credit risk transfer transactions (included in other noninterest income) | $ | 11 | $ | 8 | $ | (2) | $ | 3 | 38 | % | $ | 13 | NM",partial,"Quote gives another income line, but not the identified increasing line or enough figures to establish it was the only increase."
 93b40af05b3a,support,supported | partial | not_supported,"QUESTION: What Common Equity Tier 1 (CET1) ratio did Wells Fargo report at September 30, 2026, in percent?
 ANSWER: The Common Equity Tier 1 (CET1) ratio reported by Wells Fargo at September 30, 2026, was 10.0%.
 ANSWER VALUE: 10.0 pct
@@ -366,7 +366,7 @@ Common Equity Tier 1 (CET1) ratio 2 | 10.0 | % | 10.3 | 11.0
 Total loss absorbing capacity (TLAC) ratio 3 | 23.0 | 22.8 | 24.6
 Supplementary Leverage Ratio (SLR) 4 | 5.7 | 5.8 | 6.4
 Liquidity:
-Liquidity Coverage Ratio (LCR) 5 | 122 | % | 119 | 121",,
+Liquidity Coverage Ratio (LCR) 5 | 122 | % | 119 | 121",supported,The quote provides direct evidence for the answer to the question.
 d22dd064b021,support,supported | partial | not_supported,"QUESTION: Which of Bank of America's four business segments had the highest net income margin (net income divided by total revenue) in Q3 2026?
 ANSWER: Global Banking had the highest Q3 2026 net income margin at about 32.1% (net income $1,990M / total revenue $6,205M). Consumer Banking was next at about 30.4%. Global Wealth & Investment Management was about 21.6% and Global Markets about 21.1%. The 8-K table has no column headers, so I matched columns to segments by their order and confirmed the revenue figures against the 10-Q.
 ANSWER VALUE: 32.1 pct
@@ -394,7 +394,7 @@ Investment banking fees | 2,138 | — | 88 | 1,154 | 965 | (69)
 Other income (loss) | 304 | 32 | 35 | 648 | (123) | (288)
 Total noninterest income (loss) | 15,561 | 2,130 | 4,983 | 3,038 | 6,111 | (701)
 Total revenue, net of interest expense | 31,721 | 11,336 | 6,871 | 6,236 | 8,022 | (744)
-Provision for credit losses | 1,366 | 1,160 | 11 | 215 | (11) | (9)",,
+Provision for credit losses | 1,366 | 1,160 | 11 | 215 | (11) | (9)",partial,Quote gives segment net income figures but not the segment revenue denominators needed to rank margins.
 1fa5589e7e34,support,supported | partial | not_supported,"QUESTION: What total client assets did Charles Schwab report at the end of Q3 2026, in USD billions?
 ANSWER: Charles Schwab reported total client assets of $13,333.2 billion at September 30, 2026 (Q3 2026 quarter end).
 ANSWER VALUE: 13333.2 USD_bn
@@ -418,7 +418,7 @@ Income before taxes on income | 3,777 | 3,021 | 25 | % | 10,634 | 8,279 | 28 | %
 Taxes on income | 871 | 663 | 31 | % | 2,449 | 1,886 | 30 | %
 Net income | 2,906 | 2,358 | 23 | % | 8,185 | 6,393 | 28 | %
 Preferred stock dividends and other | 95 | 81 | 17 | % | 296 | 343 | (14) | %
-Net income available to common stockholders | $ | 2,811 | $ | 2,277 | 23 | % | $ | 7,889 | $ | 6,050 | 30 | %",,
+Net income available to common stockholders | $ | 2,811 | $ | 2,277 | 23 | % | $ | 7,889 | $ | 6,050 | 30 | %",supported,The quote provides direct evidence for the answer to the question.
 89b8511105e1,support,supported | partial | not_supported,"QUESTION: According to Regions' Form 10-Q for the quarter ended September 30, 2026, by how many basis points did Regions Financial Corporation's Common Equity Tier 1 (CET1) capital ratio change from December 31, 2025 to September 30, 2026?
 ANSWER: Regions Financial Corporation's Common Equity Tier 1 (CET1) capital ratio decreased by 5 basis points from December 31, 2025 to September 30, 2026.
 ANSWER VALUE: -5.0 bps
@@ -437,7 +437,7 @@ Regions Financial Corporation | 13.77 | % | 13.89 | % | 8.00 | % | 10.50 | % | 1
 Regions Bank | 13.23 | 13.37 | 8.00 | 10.50 | 10.00
 Leverage capital:
 Regions Financial Corporation | 9.79 | % | 9.68 | % | 4.00 | % | 4.00 | % | N/A
-Regions Bank | 9.57 | 9.48 | 4.00 | 4.00 | 5.00 | %",,
+Regions Bank | 9.57 | 9.48 | 4.00 | 4.00 | 5.00 | %",supported,The quote provides direct evidence for the answer to the question.
 ddb4d54732d5,support,supported | partial | not_supported,"QUESTION: What Common Equity Tier 1 (CET1) ratio did Wells Fargo report at September 30, 2026, in percent?
 ANSWER: The Common Equity Tier 1 (CET1) ratio reported by Wells Fargo at September 30, 2026, was 10.0%.
 ANSWER VALUE: 10.0 pct
@@ -464,14 +464,14 @@ Risk-weighted assets (RWAs) (in billions) | $ | 1,142.6 | 1,140.2 | 1,072.2 | �
 Tier 1 leverage ratio | 6.83 | % | 6.94 | 7.71
 Supplementary Leverage Ratio (SLR) | 5.68 | 5.78 | 6.42
 Total Loss Absorbing Capacity (TLAC) Ratio (9) | 22.99 | 22.81 | 24.62
-Liquidity Coverage Ratio (LCR) (10) | 122 | 119 | 121",,
+Liquidity Coverage Ratio (LCR) (10) | 122 | 119 | 121",supported,The quote provides direct evidence for the answer to the question.
 3b6913125bd9,support,supported | partial | not_supported,"QUESTION: By how much did Wells Fargo's noninterest income change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Wells Fargo's noninterest income decreased by $952 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: -952.0 USD_mn
 CITED DOCUMENT: WFC-8K-2026Q3-EX993
 QUOTE: Noninterest income down $952 million, or 9%, from 2Q26
 PASSAGE (context for the quote only, not evidence):
-83Q26 Financial Results 9,486 8,961 9,350 10,305 9,353 1,030 973 862 1,481 525 1,223 1,149 1,138 1,222 1,274 840 716 796 939 894 1,408 979 1,351 1,393 1,109 1,674 1,684 1,712 1,762 1,835 3,311 3,460 3,491 3,508 3,716 Investment Advisory Fees and Brokerage Commissions Deposit and Lending-related Fees Net Gains from Trading Activities Investment Banking Fees Card Fees All Other 3Q25 4Q25 1Q26 2Q26 3Q26 Noninterest Income ($ in millions) • Noninterest income down $133 million, or 1%, from 3Q25 – Investment advisory fees and brokerage commissions1 up $405 million, or 12%, driven by higher asset-based fees – Deposit and lending-related fees up $161 million, or 10%, driven by higher consumer and commercial deposit service charges – Net gains from trading activities down $299 million, or 21%, reflecting higher revenue in equities more than offset by lower revenue across most fixed income, currencies, and commodities (FICC) products – All other2 down $505 million and reflected lower lease income from the 1Q26 sale of our rail car leasing business, lower net gains from equity securities, and a decrease in mortgage banking fees • Noninterest income down $952 million, or 9%, from 2Q26 – Investment advisory fees and brokerage commissions1 up $208 million, or 6%, driven by higher asset-based fees – Net gains from trading activities down $284 million, or 20%, reflecting lower results across most asset classes – All other2 down $956 million predominantly due to lower net gains from equity securities reflecting strong performance in our venture capital investments in 2Q26 Noninterest income 2 1 Endnotes are presented starting on page 18.",,
+83Q26 Financial Results 9,486 8,961 9,350 10,305 9,353 1,030 973 862 1,481 525 1,223 1,149 1,138 1,222 1,274 840 716 796 939 894 1,408 979 1,351 1,393 1,109 1,674 1,684 1,712 1,762 1,835 3,311 3,460 3,491 3,508 3,716 Investment Advisory Fees and Brokerage Commissions Deposit and Lending-related Fees Net Gains from Trading Activities Investment Banking Fees Card Fees All Other 3Q25 4Q25 1Q26 2Q26 3Q26 Noninterest Income ($ in millions) • Noninterest income down $133 million, or 1%, from 3Q25 – Investment advisory fees and brokerage commissions1 up $405 million, or 12%, driven by higher asset-based fees – Deposit and lending-related fees up $161 million, or 10%, driven by higher consumer and commercial deposit service charges – Net gains from trading activities down $299 million, or 21%, reflecting higher revenue in equities more than offset by lower revenue across most fixed income, currencies, and commodities (FICC) products – All other2 down $505 million and reflected lower lease income from the 1Q26 sale of our rail car leasing business, lower net gains from equity securities, and a decrease in mortgage banking fees • Noninterest income down $952 million, or 9%, from 2Q26 – Investment advisory fees and brokerage commissions1 up $208 million, or 6%, driven by higher asset-based fees – Net gains from trading activities down $284 million, or 20%, reflecting lower results across most asset classes – All other2 down $956 million predominantly due to lower net gains from equity securities reflecting strong performance in our venture capital investments in 2Q26 Noninterest income 2 1 Endnotes are presented starting on page 18.",supported,The quote provides direct evidence for the answer to the question.
 70369ed6be8f,support,supported | partial | not_supported,"QUESTION: What was JPMorgan Chase's net interest income for the three months ended June 30, 2026?
 ANSWER: JPMorgan Chase's net interest income for the three months ended June 30, 2026 was $25,511 million.
 ANSWER VALUE: 25511.0 USD_mn
@@ -488,14 +488,14 @@ Average interest-earning assets | $ | 4,287,954 | $ | 4,135,737 | $ | 3,923,824 
 Less: Average Markets interest-earning assets | 1,686,445 | 1,599,089 | 1,403,245 | 1,404,633 | 1,387,584 | 5 | 22 | 1,643,008 | 1,321,732 | 24
 Average interest-earning assets excluding Markets | $ | 2,601,509 | $ | 2,536,648 | $ | 2,520,579 | $ | 2,491,131 | $ | 2,458,398 | 3 | 6 | $ | 2,569,258 | $ | 2,435,942 | 5
 Net yield on average interest-earning assets - managed basis (a) | 2.40 | % | 2.50 | % | 2.54 | % | 2.45 | % | 2.43 | % | 2.45 | % | 2.51 | %
-Net yield on average Markets interest-earning assets | 0.46 | 0.56 | 0.35 | 0.19 | 0.16 | 0.51 | 0.21",,
+Net yield on average Markets interest-earning assets | 0.46 | 0.56 | 0.35 | 0.19 | 0.16 | 0.51 | 0.21",partial,"Quote gives the net interest income value but no period headings to verify June 30, 2026."
 45c23f2e4c32,support,supported | partial | not_supported,"QUESTION: Using KeyCorp's Q3 2026 earnings release, explain what drove the change in its taxable-equivalent net interest income from Q2 2026 to Q3 2026.
 ANSWER: Taxable-equivalent net interest income rose about $50 million from Q2 2026 to Q3 2026 (from $1,258 million to $1,308 million, per the reconciliation table). The release attributes the increase to: growth in commercial and industrial loans and higher deposit balances; reinvesting proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments; higher interest rates on repricing earning assets; and one additional day in Q3 versus Q2. Net interest margin rose 6 basis points over the same period. A separate bullet in the release states a $45 million, 6.0% increase, but it does not identify its comparison period, so it conflicts with the $50 million figure and I have relied on the $50 million figure, which matches the table.
 ANSWER VALUE: 50.0 USD_mn
 CITED DOCUMENT: KEY-8K-2026Q3-EX991
 QUOTE: These increases reflect growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments
 PASSAGE (context for the quote only, not evidence):
-Compared to the second quarter of 2026, taxable-equivalent net interest income increased by $50 million, and the net interest margin increased by 6 basis points. These increases reflect growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments, and the impact of higher interest rates on repricing earning assets. Additionally, net interest income benefited from one additional day in the third quarter of 2026 compared to the second quarter of 2026.",,
+Compared to the second quarter of 2026, taxable-equivalent net interest income increased by $50 million, and the net interest margin increased by 6 basis points. These increases reflect growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments, and the impact of higher interest rates on repricing earning assets. Additionally, net interest income benefited from one additional day in the third quarter of 2026 compared to the second quarter of 2026.",supported,The quote provides direct evidence for the answer to the question.
 f1d325d5d361,support,supported | partial | not_supported,"QUESTION: Which line of Huntington's noninterest income was the only one to increase from Q2 2026 to Q3 2026?
 ANSWER: Payments and cash management revenue was the only line of Huntington's noninterest income to increase from Q2 2026 to Q3 2026.
 CITED DOCUMENT: HBAN-8K-2026Q2-EX991
@@ -518,14 +518,14 @@ Impact of Notable Item:
 Gain on sale of a portion of corporate trust and custody business (other noninterest income) | $ | — | $ | — | $ | — | $ | 24 | $ | — | — | —
 Total adjusted noninterest income (Non-GAAP) | $ | 785 | $ | 682 | $ | 582 | $ | 604 | $ | 471 | 15 | % | 67 | %
 Additional information:
-Impact of mark-to-market and premiums from credit risk transfer transactions (included in other noninterest income) | $ | 8 | $ | 7 | $ | (3) | $ | (2) | $ | (5) | NM | NM",,
+Impact of mark-to-market and premiums from credit risk transfer transactions (included in other noninterest income) | $ | 8 | $ | 7 | $ | (3) | $ | (2) | $ | (5) | NM | NM",not_supported,"The quote reports total noninterest income, not individual lines or which line alone increased."
 b7a3320216de,support,supported | partial | not_supported,"QUESTION: What net interest income did PNC report for Q3 2026 on a GAAP basis, in USD millions?
 ANSWER: PNC reported net interest income of $4,206 million for Q3 2026 on a GAAP basis.
 ANSWER VALUE: 4206.0 USD_mn
 CITED DOCUMENT: PNC-8K-2026Q3-EX991-FD
 QUOTE: Net interest income $4,206 $4,107 $3,648 $12,274 $10,679
 PASSAGE (context for the quote only, not evidence):
-20 Appendix: Non-GAAP to GAAP Reconciliation Fee Income (non-GAAP) and Revenue, as adjusted (non-GAAP) For the three months ended For the nine months ended $ millions Sep. 30, 2026 Jun. 30, 2026 Sep. 30, 2025 Sep. 30, 2026 Sep. 30, 2025 Net interest income $4,206 $4,107 $3,648 $12,274 $10,679 Noninterest income Asset management and brokerage $447 $440 $404 $1,307 $1,186 Capital markets and advisory 433 577 432 1,473 1,059 Card and cash management 769 772 737 2,279 2,166 Lending and deposit services 358 346 335 1,044 968 Residential and commercial mortgage 135 144 161 397 423 Fee income (non-GAAP) 2,142 2,279 2,069 6,500 5,802 Other noninterest income 214 489 198 828 547 Total noninterest income 2,356 2,768 2,267 7,328 6,349 Total revenue $6,562 $6,875 $5,915 $19,602 $17,028 Integration costs and significant items 34 (218) - (183) - Total revenue, as adjusted $6,596 $6,657 $5,915 $19,419 $17,028 Fee income is a non-GAAP measure and is comprised of noninterest income in the following categories: asset management and brokerage, capital markets and advisory, card and cash management, lending and deposit services, and residential and commercial mortgage. We believe this non-GAAP measure serves as a useful tool for comparison of noninterest income related to fees. Revenue, as adjusted, is a non-GAAP measure and is based on adjusting revenue to exclude integration costs related to the FirstBank acquisition and significant items during the period. We believe this non-GAAP measure to be a useful tool for comparison of revenue earned during the normal course of business. The exclusion of integration costs and significant items increases comparability across periods, demonstrates the impact of significant items and provides a useful measure for determining PNC’s revenues that are core to our business operations and expected to recur over time.",,
+20 Appendix: Non-GAAP to GAAP Reconciliation Fee Income (non-GAAP) and Revenue, as adjusted (non-GAAP) For the three months ended For the nine months ended $ millions Sep. 30, 2026 Jun. 30, 2026 Sep. 30, 2025 Sep. 30, 2026 Sep. 30, 2025 Net interest income $4,206 $4,107 $3,648 $12,274 $10,679 Noninterest income Asset management and brokerage $447 $440 $404 $1,307 $1,186 Capital markets and advisory 433 577 432 1,473 1,059 Card and cash management 769 772 737 2,279 2,166 Lending and deposit services 358 346 335 1,044 968 Residential and commercial mortgage 135 144 161 397 423 Fee income (non-GAAP) 2,142 2,279 2,069 6,500 5,802 Other noninterest income 214 489 198 828 547 Total noninterest income 2,356 2,768 2,267 7,328 6,349 Total revenue $6,562 $6,875 $5,915 $19,602 $17,028 Integration costs and significant items 34 (218) - (183) - Total revenue, as adjusted $6,596 $6,657 $5,915 $19,419 $17,028 Fee income is a non-GAAP measure and is comprised of noninterest income in the following categories: asset management and brokerage, capital markets and advisory, card and cash management, lending and deposit services, and residential and commercial mortgage. We believe this non-GAAP measure serves as a useful tool for comparison of noninterest income related to fees. Revenue, as adjusted, is a non-GAAP measure and is based on adjusting revenue to exclude integration costs related to the FirstBank acquisition and significant items during the period. We believe this non-GAAP measure to be a useful tool for comparison of revenue earned during the normal course of business. The exclusion of integration costs and significant items increases comparability across periods, demonstrates the impact of significant items and provides a useful measure for determining PNC’s revenues that are core to our business operations and expected to recur over time.",partial,"Quote gives the $4,206 million value but no quarter headings to establish Q3 2026."
 30e142a6db82,support,supported | partial | not_supported,"QUESTION: By what percentage did M&T Bank's net income change from Q2 2026 to Q3 2026?
 ANSWER: M&T Bank's net income decreased by 5% from Q2 2026 to Q3 2026.
 ANSWER VALUE: -5.0 pct
@@ -538,7 +538,7 @@ Commercial Bank | $ | 231 | $ | 288 | $ | (57) | -19 | % | $ | 759 | $ | 696 | $
 Retail Bank | 372 | 363 | 9 | 3 | 1,081 | 1,105 | (24) | -2
 Institutional Services and Wealth Management | 115 | 120 | (5) | -5 | 347 | 391 | (44) | -11
 All Other | 57 | 47 | 10 | 20 | 70 | (100) | 170 | —
-Total net income | $ | 775 | $ | 818 | $ | (43) | -5 | % | $ | 2,257 | $ | 2,092 | $ | 165 | 8 | %",,
+Total net income | $ | 775 | $ | 818 | $ | (43) | -5 | % | $ | 2,257 | $ | 2,092 | $ | 165 | 8 | %",supported,The quote provides direct evidence for the answer to the question.
 f08dafabc780,support,supported | partial | not_supported,"QUESTION: By how many percentage points did JPMorgan Chase's reported return on tangible common equity (ROTCE) change from Q2 2026 to Q3 2026?
 ANSWER: JPMorgan Chase's reported return on tangible common equity (ROTCE) decreased by 9 percentage points from Q2 2026 to Q3 2026.
 ANSWER VALUE: -9.0 pp
@@ -561,7 +561,7 @@ Return on common equity (“ROE”) | 17 | % | 24 | % | 19 | % | 15 | % | 17 | %
 Return on tangible common equity (“ROTCE”) (a) | 20 | 29 | 23 | 18 | 20 | 24 | 21
 Return on assets | 1.21 | 1.70 | 1.41 | 1.14 | 1.26 | 1.44 | 1.34
 CAPITAL RATIOS
-Common equity Tier 1 (“CET1”) capital ratio - Standardized (d) | 13.9 | % | (e) | 14.2 | % | 14.3 | % | 14.6 | % | 14.8 | % | 13.9 | % | (e) | 14.8 | %",,
+Common equity Tier 1 (“CET1”) capital ratio - Standardized (d) | 13.9 | % | (e) | 14.2 | % | 14.3 | % | 14.6 | % | 14.8 | % | 13.9 | % | (e) | 14.8 | %",supported,The quote provides direct evidence for the answer to the question.
 1368fba89df0,support,supported | partial | not_supported,"QUESTION: What was Regions Financial's provision for credit losses for the three months ended June 30, 2026?
 ANSWER: The provision for credit losses for the three months ended June 30, 2026 was $68 million.
 ANSWER VALUE: 68.0 USD_mn
@@ -579,7 +579,7 @@ Allowance for loan losses, June 30, 2026 | 740 | 110 | 639 | 1,489
 Reserve for unfunded credit commitments, April 1, 2026 | 87 | 14 | 19 | 120
 Provision for unfunded credit commitments | 1 | 1 | 2 | 4
 Reserve for unfunded credit commitments, June 30, 2026 | 88 | 15 | 21 | 124
-Allowance for credit losses, June 30, 2026 | $ | 828 | $ | 125 | $ | 660 | $ | 1,613",,
+Allowance for credit losses, June 30, 2026 | $ | 828 | $ | 125 | $ | 660 | $ | 1,613",partial,"Quote supports the $4 million unfunded commitment provision component, not the $68 million total."
 3b390dcadc27,support,supported | partial | not_supported,"QUESTION: By what percentage did M&T Bank's net income change from Q2 2026 to Q3 2026?
 ANSWER: M&T Bank's net income decreased by 5% from Q2 2026 to Q3 2026.
 ANSWER VALUE: -5.0 pct
@@ -610,7 +610,7 @@ Less: Gain (loss) on bank investment securities | (1) | 2 | 4 | 1 | 1
 Denominator | $ | 2,549 | $ | 2,542 | $ | 2,448 | $ | 2,485 | $ | 2,524
 Efficiency ratio | 54.4 | % | 52.8 | % | 58.3 | % | 55.1 | % | 53.6 | %
 Balance sheet data
-Average assets",,
+Average assets",partial,"Quote contains net income values but no period headings, so it does not itself tie them to Q2 and Q3."
 9edfdf27938d,support,supported | partial | not_supported,"QUESTION: According to Regions' Form 10-Q for the quarter ended September 30, 2026, by how many basis points did Regions Financial Corporation's Common Equity Tier 1 (CET1) capital ratio change from December 31, 2025 to September 30, 2026?
 ANSWER: Regions Financial Corporation's CET1 ratio fell from 10.89% at December 31, 2025 to 10.84% at September 30, 2026, a decrease of 5 basis points.
 ANSWER VALUE: -5.0 bps
@@ -629,14 +629,14 @@ Regions Financial Corporation | 13.77 | % | 13.89 | % | 8.00 | % | 10.50 | % | 1
 Regions Bank | 13.23 | 13.37 | 8.00 | 10.50 | 10.00
 Leverage capital:
 Regions Financial Corporation | 9.79 | % | 9.68 | % | 4.00 | % | 4.00 | % | N/A
-Regions Bank | 9.57 | 9.48 | 4.00 | 4.00 | 5.00 | %",,
+Regions Bank | 9.57 | 9.48 | 4.00 | 4.00 | 5.00 | %",supported,The quote provides direct evidence for the answer to the question.
 71e996e8bf0a,support,supported | partial | not_supported,"QUESTION: Using KeyCorp's Q3 2026 earnings release, explain what drove the change in its taxable-equivalent net interest income from Q2 2026 to Q3 2026.
 ANSWER: Taxable-equivalent net interest income rose about $50 million from Q2 2026 to Q3 2026 (from $1,258 million to $1,308 million, per the reconciliation table). The release attributes the increase to: growth in commercial and industrial loans and higher deposit balances; reinvesting proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments; higher interest rates on repricing earning assets; and one additional day in Q3 versus Q2. Net interest margin rose 6 basis points over the same period. A separate bullet in the release states a $45 million, 6.0% increase, but it does not identify its comparison period, so it conflicts with the $50 million figure and I have relied on the $50 million figure, which matches the table.
 ANSWER VALUE: 50.0 USD_mn
 CITED DOCUMENT: KEY-8K-2026Q3-EX991
 QUOTE: net interest income benefited from one additional day in the third quarter of 2026 compared to the second quarter of 2026.
 PASSAGE (context for the quote only, not evidence):
-Compared to the second quarter of 2026, taxable-equivalent net interest income increased by $50 million, and the net interest margin increased by 6 basis points. These increases reflect growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments, and the impact of higher interest rates on repricing earning assets. Additionally, net interest income benefited from one additional day in the third quarter of 2026 compared to the second quarter of 2026.",,
+Compared to the second quarter of 2026, taxable-equivalent net interest income increased by $50 million, and the net interest margin increased by 6 basis points. These increases reflect growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments, and the impact of higher interest rates on repricing earning assets. Additionally, net interest income benefited from one additional day in the third quarter of 2026 compared to the second quarter of 2026.",partial,Quote mentions an extra day but does not support the other drivers and full explanation in the answer.
 aae200eb9de4,support,supported | partial | not_supported,"QUESTION: Using Wells Fargo's Q3 2026 earnings release, explain what drove the change in its allowance for credit losses in Q3 2026.
 ANSWER: Wells Fargo's allowance for credit losses rose by $46 million in Q3 2026. The earnings release attributes the increase to a higher allowance for commercial and industrial loans and auto loans, driven by higher loan balances, partially offset by a lower allowance for commercial real estate loans. The supplementary charge-off table shows the allowance for unfunded credit commitments rose $137 million, while the allowance for loan losses fell $86 million.
 ANSWER VALUE: 46.0 USD_mn
@@ -663,13 +663,13 @@ Balance, end of period | $ | 14,458 | 14,407 | 14,374 | 14,337 | 14,311 | 51 | 1
 Components:
 Allowance for loan losses | $ | 13,819 | 13,905 | 13,864 | 13,797 | 13,744 | (86) | 75
 Allowance for unfunded credit commitments | 639 | 502 | 510 | 540 | 567 | 137 | 72
-Allowance for credit losses for loans | $ | 14,458 | 14,407 | 14,374 | 14,337 | 14,311 | 51 | 147",,
+Allowance for credit losses for loans | $ | 14,458 | 14,407 | 14,374 | 14,337 | 14,311 | 51 | 147",partial,"Quote gives allowance for unfunded commitments balances, but not the full allowance change or its stated drivers."
 529c3a67032d,support,supported | partial | not_supported,"QUESTION: Using KeyCorp's Q3 2026 earnings release, explain what drove the change in its taxable-equivalent net interest income from Q2 2026 to Q3 2026.
 ANSWER: The increase in taxable-equivalent net interest income from Q2 2026 to Q3 2026 was driven by growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments, and the impact of higher interest rates on repricing earning assets. Additionally, net interest income benefited from one additional day in Q3 2026 compared to Q2 2026.
 CITED DOCUMENT: KEY-8K-2026Q3-EX991
 QUOTE: Compared to the second quarter of 2026, taxable-equivalent net interest income increased by $50 million, and the net interest margin increased by 6 basis points. These increases reflect growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments, and the impact of higher interest rates on repricing earning assets. Additionally, net interest income benefited from one additional day in the third quarter of 2026 compared to the second quarter of 2026.
 PASSAGE (context for the quote only, not evidence):
-Compared to the second quarter of 2026, taxable-equivalent net interest income increased by $50 million, and the net interest margin increased by 6 basis points. These increases reflect growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments, and the impact of higher interest rates on repricing earning assets. Additionally, net interest income benefited from one additional day in the third quarter of 2026 compared to the second quarter of 2026.",,
+Compared to the second quarter of 2026, taxable-equivalent net interest income increased by $50 million, and the net interest margin increased by 6 basis points. These increases reflect growth in commercial and industrial loans and higher deposit balances, the reinvestment of proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments, and the impact of higher interest rates on repricing earning assets. Additionally, net interest income benefited from one additional day in the third quarter of 2026 compared to the second quarter of 2026.",supported,The quote provides direct evidence for the answer to the question.
 4d0100659670,support,supported | partial | not_supported,"QUESTION: Using Wells Fargo's Q3 2026 earnings release, explain what drove the change in its allowance for credit losses in Q3 2026.
 ANSWER: Wells Fargo's allowance for credit losses rose by $46 million in Q3 2026. The earnings release attributes the increase to a higher allowance for commercial and industrial loans and auto loans, driven by higher loan balances, partially offset by a lower allowance for commercial real estate loans. The supplementary charge-off table shows the allowance for unfunded credit commitments rose $137 million, while the allowance for loan losses fell $86 million.
 ANSWER VALUE: 46.0 USD_mn
@@ -679,7 +679,7 @@ PASSAGE (context for the quote only, not evidence):
 ◦ Net interest income increased 5%, driven by higher loan and investment securities balances, the impact of lower interest rates and balance sheet growth in our Markets business, and fixed rate asset repricing, partially offset by the impact of lower interest rates on floating rate assets, higher deposit costs reflecting growth in interest-bearing commercial deposits, and a modest decline in noninterest-bearing deposits
 ◦ Noninterest income decreased 1%, as higher investment advisory fees, deposit-related fees, investment banking fees, and card fees, were more than offset by lower trading gains, lower lease income related to the first quarter 2026 sale of our rail car leasing business, lower equity gains reflecting lower results from our venture capital investments, as well as lower mortgage banking income
 ◦ Noninterest expense decreased 1%, driven by the impact of efficiency initiatives, including an 8% reduction in headcount, lower severance expense, and lower lease expense, partially offset by higher revenue-related compensation expense reflecting improved performance and an increase in technology and equipment expense. Third quarter 2025 included $296 million of severance expense
-◦ Provision for credit losses in third quarter 2026 included an increase in the allowance for credit losses, reflecting a higher allowance for commercial and industrial loans and auto loans driven by higher loan balances, partially offset by a lower allowance for commercial real estate loans",,
+◦ Provision for credit losses in third quarter 2026 included an increase in the allowance for credit losses, reflecting a higher allowance for commercial and industrial loans and auto loans driven by higher loan balances, partially offset by a lower allowance for commercial real estate loans",supported,The quote provides direct evidence for the answer to the question.
 a70262ce0833,support,supported | partial | not_supported,"QUESTION: By how much did Wells Fargo's noninterest income change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Wells Fargo's noninterest income decreased by $887 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: -887.0 USD_mn
@@ -687,7 +687,7 @@ CITED DOCUMENT: WFC-8K-2026Q3-EX993
 QUOTE: Noninterest income 115 (887) (334)
 PASSAGE (context for the quote only, not evidence):
 163Q26 Financial Results Corporate • Revenue decreased YoY on lower net interest income due to the impact of lower interest rates on crediting rates to our operating segments and lower noninterest income reflecting lower revenue from our venture capital investments and a decrease in lease income related to the sale of our rail car leasing business • Noninterest expense down YoY due to lower severance expense and lower lease expense associated with the sale of our rail car leasing business Summary Financials $ in millions 3Q26 vs. 2Q26 vs. 3Q25 Net interest income ($725) ($136) (452) Noninterest income 115 (887) (334) Total revenue (610) (1,023) (786) Provision for credit losses — (2) 4 Noninterest expense 415 109 (235) Pre-tax loss (1,025) (1,130) (555) Income tax benefit (484) (278) (311) Less: Net loss from noncontrolling interests (15) (251) (33) Net loss ($526) ($601) (211)
-173Q26 Financial Results Outlook Net Interest Income Noninterest Expense • Expect 2026 net interest income (NII) to be +/- $50 billion, unchanged from prior guidance • Expect 4Q26 net interest income to be ~$13 billion Net interest income performance will ultimately be determined by a variety of factors, many of which are uncertain, including the absolute level of rates and the shape of the yield curve; deposit balances, mix and pricing; and loan demand • Expect 2026 noninterest expense to be ~$55.7 billion, unchanged from prior guidance",,
+173Q26 Financial Results Outlook Net Interest Income Noninterest Expense • Expect 2026 net interest income (NII) to be +/- $50 billion, unchanged from prior guidance • Expect 4Q26 net interest income to be ~$13 billion Net interest income performance will ultimately be determined by a variety of factors, many of which are uncertain, including the absolute level of rates and the shape of the yield curve; deposit balances, mix and pricing; and loan demand • Expect 2026 noninterest expense to be ~$55.7 billion, unchanged from prior guidance",supported,The quote provides direct evidence for the answer to the question.
 e021e4031ca8,support,supported | partial | not_supported,"QUESTION: By how much did Wells Fargo's noninterest income change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Wells Fargo's noninterest income fell by $952 million from Q2 2026 to Q3 2026. It went from $10,305 million in 2Q26 to $9,353 million in 3Q26, a 9% decline.
 ANSWER VALUE: -952.0 USD_mn
@@ -714,7 +714,7 @@ Return on assets (ROA) | 1.05 | % | 1.15 | 1.10
 Return on equity (ROE) | 13.8 | 15.0 | 12.8
 Return on average tangible common equity (ROTCE) 2 | 16.3 | 17.7 | 15.2
 Efficiency ratio 3 | 63 | 60 | 65
-Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",,
+Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",supported,The quote provides direct evidence for the answer to the question.
 92f6ffdf33e5,support,supported | partial | not_supported,"QUESTION: By what percentage did M&T Bank's net income change from Q2 2026 to Q3 2026?
 ANSWER: M&T Bank's net income decreased by 5% from Q2 2026 to Q3 2026.
 ANSWER VALUE: -5.0 pct
@@ -727,7 +727,7 @@ Commercial Bank | $ | 231 | $ | 288 | $ | (57) | -19 | % | $ | 759 | $ | 696 | $
 Retail Bank | 372 | 363 | 9 | 3 | 1,081 | 1,105 | (24) | -2
 Institutional Services and Wealth Management | 115 | 120 | (5) | -5 | 347 | 391 | (44) | -11
 All Other | 57 | 47 | 10 | 20 | 70 | (100) | 170 | —
-Total net income | $ | 775 | $ | 818 | $ | (43) | -5 | % | $ | 2,257 | $ | 2,092 | $ | 165 | 8 | %",,
+Total net income | $ | 775 | $ | 818 | $ | (43) | -5 | % | $ | 2,257 | $ | 2,092 | $ | 165 | 8 | %",supported,The quote provides direct evidence for the answer to the question.
 266020d74a59,support,supported | partial | not_supported,"QUESTION: What were Wells Fargo's diluted earnings per common share for the second quarter of 2026?
 ANSWER: Wells Fargo's diluted earnings per common share for the second quarter of 2026 were $2.00.
 ANSWER VALUE: 2.0 usd_per_share
@@ -758,14 +758,14 @@ Per share information
 Earnings per common share | $ | 2.02 | 1.61 | $ | 3.64 | 3.02
 Diluted earnings per common share | 2.00 | 1.60 | 3.60 | 2.98
 Average common shares outstanding | 3,044.0 | 3,232.7 | 3,061.9 | 3,256.4
-Diluted average common shares outstanding | 3,074.6 | 3,267.0 | 3,096.0 | 3,294.2",,
+Diluted average common shares outstanding | 3,074.6 | 3,267.0 | 3,096.0 | 3,294.2",partial,Quote includes $2.00 but lacks period headings to verify that it is Q2 2026.
 da3c542ef6cb,support,supported | partial | not_supported,"QUESTION: What Common Equity Tier 1 (CET1) ratio did Wells Fargo report at September 30, 2026, in percent?
 ANSWER: The Common Equity Tier 1 (CET1) ratio reported by Wells Fargo at September 30, 2026, was 10.0%.
 ANSWER VALUE: 10.0 pct
 CITED DOCUMENT: WFC-8K-2026Q3-EX993
 QUOTE: Common Equity Tier 1 (CET1) ratio1 of 10.0% at September 30, 2026
 PASSAGE (context for the quote only, not evidence):
-113Q26 Financial Results Capital and liquidity Capital Position • Common Equity Tier 1 (CET1) ratio1 of 10.0% at September 30, 2026 – A decrease in accumulated other comprehensive income driven by the impact of higher interest rates reduced the CET1 ratio 38 bps from 2Q26 Capital Return • $2.5 billion in gross common stock repurchases, or 28.6 million shares, in 3Q26; period-end common shares outstanding down 147.3 million, or 5%, from 3Q25 • 3Q26 common stock dividend increased to $0.50 per share, up from $0.45 per share in 2Q26; $1.5 billion in common stock dividends paid in 3Q26 Total Loss Absorbing Capacity (TLAC) • As of September 30, 2026, our TLAC as a percentage of total risk-weighted assets3 was 23.0% compared with the required minimum of 21.5% Liquidity Position • Strong liquidity position with a 3Q26 LCR4 of 122%, which remained above the regulatory minimum of 100% 11.0% 10.6% 10.3% 10.3% 10.0% 3Q25 4Q25 1Q26 2Q26 3Q26 Estimated 8.5% Regulatory Minimum and Buffers2 Common Equity Tier 1 Ratio under the Standardized Approach1 Endnotes are presented starting on page 18.",,
+113Q26 Financial Results Capital and liquidity Capital Position • Common Equity Tier 1 (CET1) ratio1 of 10.0% at September 30, 2026 – A decrease in accumulated other comprehensive income driven by the impact of higher interest rates reduced the CET1 ratio 38 bps from 2Q26 Capital Return • $2.5 billion in gross common stock repurchases, or 28.6 million shares, in 3Q26; period-end common shares outstanding down 147.3 million, or 5%, from 3Q25 • 3Q26 common stock dividend increased to $0.50 per share, up from $0.45 per share in 2Q26; $1.5 billion in common stock dividends paid in 3Q26 Total Loss Absorbing Capacity (TLAC) • As of September 30, 2026, our TLAC as a percentage of total risk-weighted assets3 was 23.0% compared with the required minimum of 21.5% Liquidity Position • Strong liquidity position with a 3Q26 LCR4 of 122%, which remained above the regulatory minimum of 100% 11.0% 10.6% 10.3% 10.3% 10.0% 3Q25 4Q25 1Q26 2Q26 3Q26 Estimated 8.5% Regulatory Minimum and Buffers2 Common Equity Tier 1 Ratio under the Standardized Approach1 Endnotes are presented starting on page 18.",supported,The quote provides direct evidence for the answer to the question.
 b043dc024f0d,support,supported | partial | not_supported,"QUESTION: What net interest income did PNC report for Q3 2026 on a GAAP basis, in USD millions?
 ANSWER: PNC reported GAAP net interest income of $4,206 million for the third quarter of 2026 (three months ended September 30, 2026).
 ANSWER VALUE: 4206.0 USD_mn
@@ -788,7 +788,7 @@ Interest rate spread | 2.41 | % | 2.43 | %
 Impact of noninterest-bearing sources | 0.53 | 0.53
 Net interest margin/income (non-GAAP) | 2.94 | % | 4,232 | 2.96 | % | 4,134
 Taxable-equivalent adjustments | (26) | (27)
-Net interest income (GAAP) | $ | 4,206 | $ | 4,107",,
+Net interest income (GAAP) | $ | 4,206 | $ | 4,107",partial,"Quote gives the $4,206 million value but no quarter headings to establish Q3 2026."
 a913bb7d1294,support,supported | partial | not_supported,"QUESTION: What Common Equity Tier 1 (CET1) ratio did KeyCorp report at the end of Q3 2026, in percent?
 ANSWER: The Common Equity Tier 1 (CET1) ratio reported by KeyCorp at the end of Q3 2026 was 11.1%.
 ANSWER VALUE: 11.1 pct
@@ -796,7 +796,7 @@ CITED DOCUMENT: KEY-8K-2026Q3-EX992
 QUOTE: CET1(4) 11.1% ~(10) bps ~(70) bps
 PASSAGE (context for the quote only, not evidence):
 Financial Review
-$ in millions, excluding per share metrics From continuing operations, unless otherwise noted Reported QoQ Δ YoY Δ EPS $0.51 16 % 24 % Net interest income(1),(2) $1,308 4 % 10 % Noninterest income $744 5 % 6 % Revenue(1),(2) $2,052 4 % 8 % Noninterest expense $1,245 2 % 5 % Provision for credit losses $61 (34) % (43) % CET1(4) 11.1% ~(10) bps ~(70) bps Cash efficiency ratio(1) 60.6% (129) bps (154) bps ROTCE(1) 15.1% 222 bps 260 bps Tangible book value per common share $12.35 (9) % (8) % • EPS of $0.51, up 24% YoY • Record revenue of $2.04Bn, up 8% YoY; Taxable-equivalent revenue(1) of $2.05Bn ◦ Net interest income(1) up 10% YoY and 4% QoQ ◦ NIM(2) of 2.95%, up 20 bps YoY and 6 bps QoQ ◦ Noninterest income up 6% YoY, driven by strong growth across priority fee-based businesses • Noninterest expenses up 5% YoY, excluding a select item in 3Q25(3) • NCOs of 32 bps, down 10 bps both YoY and QoQ ◦ Provision for credit losses of $61MM; reserve release of $28MM • CET1 ratio of 11.1%(4) ◦ Marked CET1 ratio of 9.0%(1),(4) • ROTCE(1) of 15.1%, up 260 bps YoY • Repurchased $320MM of common stock (1) Non-GAAP measure: see appendix for reconciliation; (2) Taxable-equivalent basis; (3) Reflects comparison of adjusted metrics. Non-GAAP measure: see appendix for reconciliation; (4) 9/30/2026 ratio is estimated 3Q26 Highlights 4 (3) (3) (3) (3)",,
+$ in millions, excluding per share metrics From continuing operations, unless otherwise noted Reported QoQ Δ YoY Δ EPS $0.51 16 % 24 % Net interest income(1),(2) $1,308 4 % 10 % Noninterest income $744 5 % 6 % Revenue(1),(2) $2,052 4 % 8 % Noninterest expense $1,245 2 % 5 % Provision for credit losses $61 (34) % (43) % CET1(4) 11.1% ~(10) bps ~(70) bps Cash efficiency ratio(1) 60.6% (129) bps (154) bps ROTCE(1) 15.1% 222 bps 260 bps Tangible book value per common share $12.35 (9) % (8) % • EPS of $0.51, up 24% YoY • Record revenue of $2.04Bn, up 8% YoY; Taxable-equivalent revenue(1) of $2.05Bn ◦ Net interest income(1) up 10% YoY and 4% QoQ ◦ NIM(2) of 2.95%, up 20 bps YoY and 6 bps QoQ ◦ Noninterest income up 6% YoY, driven by strong growth across priority fee-based businesses • Noninterest expenses up 5% YoY, excluding a select item in 3Q25(3) • NCOs of 32 bps, down 10 bps both YoY and QoQ ◦ Provision for credit losses of $61MM; reserve release of $28MM • CET1 ratio of 11.1%(4) ◦ Marked CET1 ratio of 9.0%(1),(4) • ROTCE(1) of 15.1%, up 260 bps YoY • Repurchased $320MM of common stock (1) Non-GAAP measure: see appendix for reconciliation; (2) Taxable-equivalent basis; (3) Reflects comparison of adjusted metrics. Non-GAAP measure: see appendix for reconciliation; (4) 9/30/2026 ratio is estimated 3Q26 Highlights 4 (3) (3) (3) (3)",supported,The quote provides direct evidence for the answer to the question.
 4bbc90d95d0b,support,supported | partial | not_supported,"QUESTION: What share of Citigroup's Q3 2026 total revenues, net of interest expense, came from its Services segment? Give the answer in percent to one decimal place.
 ANSWER: Services Q3 2026 total revenues, net of interest expense were $6,614 million (10-Q). Citigroup's Q3 2026 reported total net revenues were $23,845 million (8-K). Services' share is 6,614 / 23,845 = 27.7%.
 ANSWER VALUE: 27.7 pct
@@ -814,7 +814,7 @@ U.S. Consumer Cards (USCC) | 4,656 | 4,564 | 4,757 | 4,521 | 4,664 | 3% | - | �
 All Other—managed basis (1)(2) | 1,471 | (208) | 1,682 | 1,737 | 1,432 | (18%) | (3%) | ​ | ​ | ​ | 4,650 | ​ | ​ | 4,851 | ​ | 4%
 Reconciling Items—divestiture-related impacts (3) | 2 | (1) | 13 | 20 | 12 | (40%) | 500% | ​ | ​ | ​ | (175) | ​ | ​ | 45 | ​ | NM
 Total net revenues—reported | ​ | $ | 22,090 | ​ | $ | 19,871 | ​ | $ | 24,633 | ​ | $ | 24,766 | ​ | $ | 23,845 | ​ | (4%) | ​ | 8% | ​ | ​ | $ | 65,354 | ​ | $ | 73,244 | ​ | 12%
-Income (loss) from continuing operations | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​",,
+Income (loss) from continuing operations | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​",partial,"Quote provides Citigroup total revenues but not Services revenue, so the segment share cannot be established."
 6840353927aa,support,supported | partial | not_supported,"QUESTION: Using Wells Fargo's Q3 2026 earnings release, explain what drove the change in its allowance for credit losses in Q3 2026.
 ANSWER: Wells Fargo's allowance for credit losses rose by $46 million in Q3 2026. The earnings release attributes the increase to a higher allowance for commercial and industrial loans and auto loans, driven by higher loan balances, partially offset by a lower allowance for commercial real estate loans. The supplementary charge-off table shows the allowance for unfunded credit commitments rose $137 million, while the allowance for loan losses fell $86 million.
 ANSWER VALUE: 46.0 USD_mn
@@ -841,7 +841,7 @@ Return on assets (ROA) | 1.05 | % | 1.15 | 1.10
 Return on equity (ROE) | 13.8 | 15.0 | 12.8
 Return on average tangible common equity (ROTCE) 2 | 16.3 | 17.7 | 15.2
 Efficiency ratio 3 | 63 | 60 | 65
-Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",,
+Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",partial,"Quote supports the $46 million change only, not what drove it."
 5f065989e8cc,support,supported | partial | not_supported,"QUESTION: By how many basis points did M&T Bank's net interest margin change from Q2 2026 to Q3 2026?
 ANSWER: M&T Bank's net interest margin decreased by 5 basis points from Q2 2026 to Q3 2026.
 ANSWER VALUE: -5.0 bps
@@ -852,7 +852,7 @@ PASSAGE (context for the quote only, not evidence):
 The decrease in net income in the recent quarter as compared with the second quarter of 2026 resulted from the following:
 • Net interest income on a taxable-equivalent basis increased nominally reflecting an additional day, partially offset by lower interest income on nonaccrual loans. The Company's net interest margin declined 5 basis points from the second quarter of 2026 as the increase in rates paid on interest-bearing liabilities outpaced the growth in yields on earning assets.
 • The provision for credit losses increased $15 million reflecting loan growth and a provision for unfunded credit commitments in the recent quarter.
-• Noninterest income increased $3 million resulting from an increase in residential mortgage banking revenues, partially offset by a decrease in capital markets and advisory revenues and a lower distribution from M&T's investment in BLG in the recent quarter.",,
+• Noninterest income increased $3 million resulting from an increase in residential mortgage banking revenues, partially offset by a decrease in capital markets and advisory revenues and a lower distribution from M&T's investment in BLG in the recent quarter.",supported,The quote provides direct evidence for the answer to the question.
 a84999acdc39,support,supported | partial | not_supported,"QUESTION: By how much did Morgan Stanley's firm-wide net interest revenue (interest income minus interest expense) change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Firm-wide net interest rose by $470 million, from $2,780 million in Q2 2026 to $3,250 million in Q3 2026.
 ANSWER VALUE: 470.0 USD_mn
@@ -875,7 +875,7 @@ Securities sold under agreements to repurchase 3 | 3,573 | 3,361 | 7,188 | 6,430
 Securities loaned 4 | 774 | 1,198 | 1,545 | 1,454
 Customer payables and Other | 2,666 | 2,197 | 5,110 | 4,727
 Total interest expense | $ | 13,122 | $ | 12,558 | $ | 25,692 | $ | 23,953
-Net interest | $ | 2,780 | $ | 2,347 | $ | 5,483 | $ | 4,700",,
+Net interest | $ | 2,780 | $ | 2,347 | $ | 5,483 | $ | 4,700",partial,"Quote gives $2,780 million and comparator data but not the $3,250 million Q3 figure needed for the stated change."
 3cd49ea1b0a9,support,supported | partial | not_supported,"QUESTION: What were Wells Fargo's diluted earnings per common share for the second quarter of 2026?
 ANSWER: Wells Fargo's diluted earnings per common share for the second quarter of 2026 were $2.00.
 ANSWER VALUE: 2.0 usd_per_share
@@ -900,7 +900,7 @@ Average common shares outstanding | 3,044.0 | 3,080.0 | 3,232.7 | (1) | (6) | 3,
 Diluted average common shares outstanding | 3,074.6 | 3,117.7 | 3,267.0 | (1) | (6) | 3,096.0 | 3,294.2 | (6)
 Book value per common share (3) | $ | 54.48 | 53.25 | 51.13 | 2 | 7
 Tangible book value per common share (3)(4) | 46.13 | 44.98 | 43.18 | 3 | 7
-Selected Equity Data (period-end)",,
+Selected Equity Data (period-end)",partial,Quote includes $2.00 but lacks period headings to verify that it is Q2 2026.
 1af868400cb6,support,supported | partial | not_supported,"QUESTION: What net interest income did Huntington Bancshares report for Q3 2026 on a GAAP basis, in USD millions?
 ANSWER: Huntington Bancshares reported net interest income of $2,069 million for Q3 2026 on a GAAP basis.
 ANSWER VALUE: 2069.0 USD_mn
@@ -935,7 +935,7 @@ Mortgage banking income | 45 | 43 | 130 | 102
 Net gains (losses) on sales of securities | — | — | 15 | ( 58 )
 Other noninterest income | 89 | 111 | 301 | 220
 Total noninterest income | 722 | 628 | 2,189 | 1,593
-Personnel costs | 990 | 757 | 2,992 | 2,150",,
+Personnel costs | 990 | 757 | 2,992 | 2,150",partial,"Quote gives the $2,069 million value but no quarter headings to establish Q3 2026."
 7bec70b6951e,support,supported | partial | not_supported,"QUESTION: Which line of Huntington's noninterest income was the only one to increase from Q2 2026 to Q3 2026?
 ANSWER: Payments and cash management revenue was the only noninterest income line to increase from Q2 2026 to Q3 2026, rising from $204 million to $211 million (up $7 million, or 3%). The other lines fell or were flat, including wealth and asset management, customer deposit and loan fees, capital markets and advisory fees, mortgage banking income, net gains on securities, and other noninterest income.
 CITED DOCUMENT: HBAN-8K-2026Q3-EX991
@@ -956,7 +956,7 @@ Gain on sale of a portion of corporate trust and custody business | $ | — | $ 
 Acquired equity security conversion adjustment | (8) | — | — | (8) | NM | (8) | NM
 Total adjusted noninterest income (Non-GAAP) | $ | 730 | $ | 785 | $ | 604 | $ | (55) | (7) | % | $ | 126 | 21 | %
 Additional information:
-Impact of mark-to-market and premiums from credit risk transfer transactions (included in other noninterest income) | $ | 11 | $ | 8 | $ | (2) | $ | 3 | 38 | % | $ | 13 | NM",,
+Impact of mark-to-market and premiums from credit risk transfer transactions (included in other noninterest income) | $ | 11 | $ | 8 | $ | (2) | $ | 3 | 38 | % | $ | 13 | NM",supported,The quote provides direct evidence for the answer to the question.
 7f1bc84b3cfe,support,supported | partial | not_supported,"QUESTION: In Q3 2026, did PNC's provision for credit losses exceed its net loan charge-offs? Give the difference in USD millions (provision minus net charge-offs).
 ANSWER: No. PNC's provision for credit losses was $68 million less than its net loan charge-offs in Q3 2026.
 ANSWER VALUE: -68.0 USD_mn
@@ -967,7 +967,7 @@ Provision for credit losses was $189 million in the third quarter of 2026, $191 
 Net loan charge-offs were $257 million in the third quarter of 2026, increasing $31 million and $78 million compared to the second quarter of 2026 and the third quarter of 2025, respectively. In both comparisons, the increase included $35 million in net loan charge-offs related to the student loan portfolio transfer. Compared to the third quarter of 2025, net loan charge-offs also increased due to higher commercial loan net charge-offs.
 The allowance for credit losses was $5.4 billion at September 30, 2026, $5.5 billion at June 30, 2026 and $5.3 billion at September 30, 2025. The allowance for credit losses as a percentage of total loans was 1.42% at September 30, 2026, 1.48% at June 30, 2026 and 1.61% at September 30, 2025.
 Delinquencies at September 30, 2026 were $1.3 billion, decreasing $135 million from June 30, 2026 due to lower consumer loan delinquencies. Compared to September 30, 2025, delinquencies increased $68 million due to higher commercial loan delinquencies.
-Nonperforming loans of $2.2 billion at September 30, 2026 increased $167 million compared to June 30, 2026 and $57 million compared to September 30, 2025. In both comparisons, the increase was driven by higher commercial nonperforming loans.",,
+Nonperforming loans of $2.2 billion at September 30, 2026 increased $167 million compared to June 30, 2026 and $57 million compared to September 30, 2025. In both comparisons, the increase was driven by higher commercial nonperforming loans.",partial,"Quote gives provision for credit losses but not net charge-offs, so the comparison and difference are not established."
 bf4d3d8c4245,support,supported | partial | not_supported,"QUESTION: Which of Bank of America's four business segments had the highest net income margin (net income divided by total revenue) in Q3 2026?
 ANSWER: Global Banking had the highest Q3 2026 net income margin, at approximately 32.1% ($1,990 million of net income divided by $6,205 million of total revenue).
 ANSWER VALUE: 32.1 pct
@@ -995,7 +995,7 @@ Investment banking fees | 2,138 | — | 88 | 1,154 | 965 | (69)
 Other income (loss) | 304 | 32 | 35 | 648 | (123) | (288)
 Total noninterest income (loss) | 15,561 | 2,130 | 4,983 | 3,038 | 6,111 | (701)
 Total revenue, net of interest expense | 31,721 | 11,336 | 6,871 | 6,236 | 8,022 | (744)
-Provision for credit losses | 1,366 | 1,160 | 11 | 215 | (11) | (9)",,
+Provision for credit losses | 1,366 | 1,160 | 11 | 215 | (11) | (9)",partial,"Quote gives segment revenue figures but not net income, so it cannot establish the highest net income margin."
 c18cf7fe100f,support,supported | partial | not_supported,"QUESTION: By how much did Morgan Stanley's firm-wide net interest revenue (interest income minus interest expense) change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Firm-wide net interest rose by $470 million, from $2,780 million in Q2 2026 to $3,250 million in Q3 2026.
 ANSWER VALUE: 470.0 USD_mn
@@ -1018,7 +1018,7 @@ Securities sold under agreements to repurchase 3 | 3,521 | 3,394 | 10,709 | 9,82
 Securities loaned 4 | 613 | 864 | 2,158 | 2,318
 Customer payables and Other | 2,251 | 2,703 | 7,361 | 7,430
 Total interest expense | $ | 12,938 | $ | 12,965 | $ | 38,630 | $ | 36,918
-Net interest | $ | 3,250 | $ | 2,491 | $ | 8,733 | $ | 7,191",,
+Net interest | $ | 3,250 | $ | 2,491 | $ | 8,733 | $ | 7,191",partial,"Quote gives $3,250 million and other values without showing the relevant Q2 value of $2,780 million."
 41c2d93b7aa3,support,supported | partial | not_supported,"QUESTION: What was Regions Financial's provision for credit losses for the three months ended June 30, 2026?
 ANSWER: Regions Financial's provision for credit losses for the three months ended June 30, 2026 was $68 million, comprising $64 million for loan losses and $4 million for unfunded credit commitments.
 ANSWER VALUE: 68.0 USD_mn
@@ -1036,7 +1036,7 @@ Allowance for loan losses, June 30, 2026 | 740 | 110 | 639 | 1,489
 Reserve for unfunded credit commitments, April 1, 2026 | 87 | 14 | 19 | 120
 Provision for unfunded credit commitments | 1 | 1 | 2 | 4
 Reserve for unfunded credit commitments, June 30, 2026 | 88 | 15 | 21 | 124
-Allowance for credit losses, June 30, 2026 | $ | 828 | $ | 125 | $ | 660 | $ | 1,613",,
+Allowance for credit losses, June 30, 2026 | $ | 828 | $ | 125 | $ | 660 | $ | 1,613",partial,"Quote supports the $4 million unfunded commitment component, not the $68 million total."
 98762b0ba6b7,support,supported | partial | not_supported,"QUESTION: By how much did KeyCorp's noninterest income change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: KeyCorp's noninterest income increased by $38 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: 38.0 USD_mn
@@ -1045,7 +1045,7 @@ QUOTE: Compared to the second quarter of 2026, noninterest income increased by $
 PASSAGE (context for the quote only, not evidence):
 N/M = Not Meaningful
 Compared to the third quarter of 2025, noninterest income increased by $42 million. The increase was driven by a $30 million increase in investment banking and debt placement fees, a $15 million increase in trust and investment services income, and a $7 million increase in cards and payments income. These were partially offset by a $20 million decrease in commercial mortgage servicing fees.
-Compared to the second quarter of 2026, noninterest income increased by $38 million. The increase was driven by a $45 million increase in investment banking and debt placement fees, and a $6 million increase in trust and investment services income. These were partially offset by an $8 million decrease in corporate services income and a $6 million decrease in other income.",,
+Compared to the second quarter of 2026, noninterest income increased by $38 million. The increase was driven by a $45 million increase in investment banking and debt placement fees, and a $6 million increase in trust and investment services income. These were partially offset by an $8 million decrease in corporate services income and a $6 million decrease in other income.",supported,The quote provides direct evidence for the answer to the question.
 3227aee12a35,support,supported | partial | not_supported,"QUESTION: By how many basis points did Wells Fargo's taxable-equivalent net interest margin change from Q2 2026 to Q3 2026?
 ANSWER: Wells Fargo's taxable-equivalent net interest margin was unchanged from Q2 2026 to Q3 2026, at 2.43% in both quarters, so the change is 0 basis points.
 ANSWER VALUE: 0.0 bps
@@ -1072,7 +1072,7 @@ Return on assets (ROA) | 1.05 | % | 1.15 | 1.10
 Return on equity (ROE) | 13.8 | 15.0 | 12.8
 Return on average tangible common equity (ROTCE) 2 | 16.3 | 17.7 | 15.2
 Efficiency ratio 3 | 63 | 60 | 65
-Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",,
+Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",supported,The quote provides direct evidence for the answer to the question.
 a671ff9d3473,support,supported | partial | not_supported,"QUESTION: What share of Citigroup's Q3 2026 total revenues, net of interest expense, came from its Services segment? Give the answer in percent to one decimal place.
 ANSWER: Services Q3 2026 total revenues, net of interest expense were $6,614 million (10-Q). Citigroup's Q3 2026 reported total net revenues were $23,845 million (8-K). Services' share is 6,614 / 23,845 = 27.7%.
 ANSWER VALUE: 27.7 pct
@@ -1095,7 +1095,7 @@ Provisions for credit losses on other assets and held-to-maturity (HTM) debt sec
 Provision (release) for credit losses | $ | (26) | $ | 61 | NM | $ | 126 | $ | 465 | (73) | %
 Income from continuing operations before taxes | $ | 3,664 | $ | 2,962 | 24 | % | $ | 10,259 | $ | 7,929 | 29 | %
 Income taxes | 1,016 | 864 | 18 | 2,772 | 2,254 | 23
-Income from continuing operations | $ | 2,648 | $ | 2,098 | 26 | % | $ | 7,487 | $ | 5,675 | 32 | %",,
+Income from continuing operations | $ | 2,648 | $ | 2,098 | 26 | % | $ | 7,487 | $ | 5,675 | 32 | %",partial,"Quote gives Services revenue but not total Citigroup revenue, so it cannot establish the percentage share."
 2851028c2e40,support,supported | partial | not_supported,"QUESTION: By how many basis points did Huntington's annualized net charge-off ratio change from Q2 2026 to Q3 2026?
 ANSWER: Huntington's annualized net charge-off ratio increased by 6 basis points from Q2 2026 to Q3 2026.
 ANSWER VALUE: 6.0 bps
@@ -1106,14 +1106,14 @@ Three Months Ended | Year-to-Date
 Sep 30, | Jun 30, | Mar 31, | Dec 31, | Sep 30, | Sep 30, | Sep 30,
 Other consumer | 6.30 | 4.88 | 5.30 | 5.22 | 4.92 | 5.50 | 4.89
 Total consumer | 0.38 | 0.30 | 0.34 | 0.33 | 0.27 | 0.34 | 0.27
-Net charge-offs as a % of average loans and leases | 0.31 | % | 0.25 | % | 0.26 | % | 0.24 | % | 0.22 | % | 0.27 | % | 0.23 | %",,
+Net charge-offs as a % of average loans and leases | 0.31 | % | 0.25 | % | 0.26 | % | 0.24 | % | 0.22 | % | 0.27 | % | 0.23 | %",supported,The quote provides direct evidence for the answer to the question.
 bfb3922ebe1c,support,supported | partial | not_supported,"QUESTION: What were Wells Fargo's diluted earnings per common share for the second quarter of 2026?
 ANSWER: Wells Fargo's diluted earnings per common share for the second quarter of 2026 were $2.00.
 ANSWER VALUE: 2.0 usd_per_share
 CITED DOCUMENT: WFC-8K-2026Q2-EX993
 QUOTE: Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40
 PASSAGE (context for the quote only, not evidence):
-52Q26 Financial Results 2Q26 earnings Quarter ended $ Change from $ in millions, except per share data 2Q26 1Q26 2Q25 1Q26 2Q25 Net interest income $12,317 12,096 11,708 $221 609 Noninterest income 10,305 9,350 9,114 955 1,191 Total revenue 22,622 21,446 20,822 1,176 1,800 Net charge-offs 883 1,106 997 (223) (114) Change in the allowance for credit losses 31 29 8 2 23 Provision for credit losses1 914 1,135 1,005 (221) (91) Noninterest expense 13,661 14,330 13,379 (669) 282 Pre-tax income 8,047 5,981 6,438 2,066 1,609 Income tax expense 1,402 691 916 711 486 Effective income tax rate (%) 17.4 % 11.6 14.3 587 bps 313 Net income $6,407 5,253 5,494 $1,154 913 Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40 Diluted average common shares (# mm) 3,074.6 3,117.7 3,267.0 (43) (192) Return on equity (ROE) 15.0 % 12.2 12.8 275 bps 219 Return on average tangible common equity (ROTCE)2 17.7 14.5 15.2 326 254 Efficiency ratio 60 67 64 (643) (387) Endnotes are presented starting on page 18.",,
+52Q26 Financial Results 2Q26 earnings Quarter ended $ Change from $ in millions, except per share data 2Q26 1Q26 2Q25 1Q26 2Q25 Net interest income $12,317 12,096 11,708 $221 609 Noninterest income 10,305 9,350 9,114 955 1,191 Total revenue 22,622 21,446 20,822 1,176 1,800 Net charge-offs 883 1,106 997 (223) (114) Change in the allowance for credit losses 31 29 8 2 23 Provision for credit losses1 914 1,135 1,005 (221) (91) Noninterest expense 13,661 14,330 13,379 (669) 282 Pre-tax income 8,047 5,981 6,438 2,066 1,609 Income tax expense 1,402 691 916 711 486 Effective income tax rate (%) 17.4 % 11.6 14.3 587 bps 313 Net income $6,407 5,253 5,494 $1,154 913 Diluted earnings per common share $2.00 1.60 1.60 $0.40 0.40 Diluted average common shares (# mm) 3,074.6 3,117.7 3,267.0 (43) (192) Return on equity (ROE) 15.0 % 12.2 12.8 275 bps 219 Return on average tangible common equity (ROTCE)2 17.7 14.5 15.2 326 254 Efficiency ratio 60 67 64 (643) (387) Endnotes are presented starting on page 18.",partial,Quote includes $2.00 but lacks period headings to verify that it is Q2 2026.
 08678e30a0ca,support,supported | partial | not_supported,"QUESTION: By how many basis points did Huntington's annualized net charge-off ratio change from Q2 2026 to Q3 2026?
 ANSWER: Huntington's annualized net charge-off ratio (net charge-offs as a % of average loans and leases) rose from 0.25% in Q2 2026 to 0.31% in Q3 2026, an increase of 6 basis points.
 ANSWER VALUE: 6.0 bps
@@ -1141,7 +1141,7 @@ Home equity | 0.01 | 0.02 | (0.01) | 0.01 | 0.01
 RV and marine | 0.44 | 0.51 | 0.45 | 0.30 | 0.33
 Other consumer | 4.88 | 5.30 | 5.22 | 4.92 | 4.86
 Total consumer | 0.30 | 0.34 | 0.33 | 0.27 | 0.25
-Net charge-offs as a % of average loans and leases | 0.25 | % | 0.26 | % | 0.24 | % | 0.22 | % | 0.20 | %",,
+Net charge-offs as a % of average loans and leases | 0.25 | % | 0.26 | % | 0.24 | % | 0.22 | % | 0.20 | %",partial,Quote gives Q2 0.25% but omits the Q3 0.31% value needed to establish the change.
 878ebfbd6c83,support,supported | partial | not_supported,"QUESTION: By what percentage did Charles Schwab's total net revenues change from Q2 2026 to Q3 2026? Give the answer to one decimal place.
 ANSWER: Charles Schwab's total net revenues increased by 1.4% from Q2 2026 to Q3 2026.
 ANSWER VALUE: 1.4 pct
@@ -1168,7 +1168,7 @@ Communications | 13 | % | 21 | % | 198 | 163 | 142 | 149 | 176
 Depreciation and amortization | (8) | % | (1) | % | 198 | 201 | 206 | 212 | 215
 Amortization of acquired intangible assets | 11 | % | 8 | % | 142 | 132 | 127 | 127 | 128
 Regulatory fees and assessments | (18) | % | (16) | % | 63 | 75 | 62 | 59 | 77
-Other | 19 | % | 32 | % | 293 | 222 | 237 | 240 | 247",,
+Other | 19 | % | 32 | % | 293 | 222 | 237 | 240 | 247",supported,The quote provides direct evidence for the answer to the question.
 a4ae38acda90,support,supported | partial | not_supported,"QUESTION: What Common Equity Tier 1 (CET1) ratio did Wells Fargo report at September 30, 2026, in percent?
 ANSWER: Wells Fargo reported a CET1 ratio of 10.03% at September 30, 2026 under the Standardized Approach, its binding framework. The 8-K earnings release rounds this to 10.0%.
 ANSWER VALUE: 10.03 pct
@@ -1180,7 +1180,7 @@ We maintained a strong capital and liquidity position in the first nine months o
 • our Common Equity Tier 1 (CET1) ratio was 10.03% under the Standardized Approach (our binding framework), which continued to exceed the regulatory minimum and buffers of 8.50%;
 • our total loss absorbing capacity (TLAC) as a percentage of total risk-weighted assets was 22.99%, compared with the regulatory minimum of 21.50%; and
 • our liquidity coverage ratio (LCR) was 122%, which continued to exceed the regulatory minimum of 100%.
-See the “Capital Management” and the “Risk Management – Asset/Liability Management – Liquidity Risk and Funding” sections in this Report for additional information regarding our capital and liquidity, including the calculation of our regulatory capital and liquidity amounts.",,
+See the “Capital Management” and the “Risk Management – Asset/Liability Management – Liquidity Risk and Funding” sections in this Report for additional information regarding our capital and liquidity, including the calculation of our regulatory capital and liquidity amounts.",supported,The quote provides direct evidence for the answer to the question.
 0063392186c7,support,supported | partial | not_supported,"QUESTION: What total client assets did Charles Schwab report at the end of Q3 2026, in USD billions?
 ANSWER: Charles Schwab reported total client assets of $13,333.2 billion at September 30, 2026 (Q3 2026 quarter end).
 ANSWER VALUE: 13333.2 USD_bn
@@ -1204,7 +1204,7 @@ Total net new assets | 43 | % | 62 | % | $ | 192.4 | $ | 118.7 | $ | 139.9 | $ |
 Net market gains (losses) | 55.9 | 1,198.3 | (275.0) | 150.9 | 702.2
 Net growth (decline) | $ | 248.3 | $ | 1,317.0 | $ | (135.1) | $ | 309.1 | $ | 836.6
 New brokerage accounts (in thousands, for the quarter ended) | 9 | % | (10) | % | 1,243 | 1,388 | 1,299 | 1,268 | 1,143
-Client accounts (in thousands)",,
+Client accounts (in thousands)",supported,The quote provides direct evidence for the answer to the question.
 b49090ec87f3,support,supported | partial | not_supported,"QUESTION: What diluted earnings per common share did Goldman Sachs report for Q3 2026?
 ANSWER: Goldman Sachs reported diluted earnings per common share of $17.01 for Q3 2026.
 ANSWER VALUE: 17.01 usd_per_share
@@ -1220,7 +1220,7 @@ the first nine months of 2025.
 Annualized return on average common shareholders' equity (ROE) 2 was 18.7% for the third quarter of 2026 and 20.7% for the
 first nine months of 2026.
 Book value per common share increased by 1.4% during the third quarter of 2026 and by 4.2% during the first nine months of
-2026 to $ 372.64 .",,
+2026 to $ 372.64 .",supported,The quote provides direct evidence for the answer to the question.
 98017ad3eea7,support,supported | partial | not_supported,"QUESTION: In Q3 2026, did PNC's provision for credit losses exceed its net loan charge-offs? Give the difference in USD millions (provision minus net charge-offs).
 ANSWER: No, PNC's provision for credit losses was less than its net loan charge-offs in Q3 2026. The difference is -$68 million.
 ANSWER VALUE: -68.0 USD_mn
@@ -1231,7 +1231,7 @@ Provision for credit losses was $189 million in the third quarter of 2026, $191 
 Net loan charge-offs were $257 million in the third quarter of 2026, increasing $31 million and $78 million compared to the second quarter of 2026 and the third quarter of 2025, respectively. In both comparisons, the increase included $35 million in net loan charge-offs related to the student loan portfolio transfer. Compared to the third quarter of 2025, net loan charge-offs also increased due to higher commercial loan net charge-offs.
 The allowance for credit losses was $5.4 billion at September 30, 2026, $5.5 billion at June 30, 2026 and $5.3 billion at September 30, 2025. The allowance for credit losses as a percentage of total loans was 1.42% at September 30, 2026, 1.48% at June 30, 2026 and 1.61% at September 30, 2025.
 Delinquencies at September 30, 2026 were $1.3 billion, decreasing $135 million from June 30, 2026 due to lower consumer loan delinquencies. Compared to September 30, 2025, delinquencies increased $68 million due to higher commercial loan delinquencies.
-Nonperforming loans of $2.2 billion at September 30, 2026 increased $167 million compared to June 30, 2026 and $57 million compared to September 30, 2025. In both comparisons, the increase was driven by higher commercial nonperforming loans.",,
+Nonperforming loans of $2.2 billion at September 30, 2026 increased $167 million compared to June 30, 2026 and $57 million compared to September 30, 2025. In both comparisons, the increase was driven by higher commercial nonperforming loans.",supported,The quote provides direct evidence for the answer to the question.
 4ec63d06da99,support,supported | partial | not_supported,"QUESTION: By how many basis points did M&T Bank's net interest margin change from Q2 2026 to Q3 2026?
 ANSWER: M&T Bank's net interest margin decreased by 5 basis points from Q2 2026 to Q3 2026.
 ANSWER VALUE: -5.0 bps
@@ -1249,7 +1249,7 @@ Shareholders' equity | 28,331 | 27,939 | 28,583 | 1 | -1 | 28,305 | 28,748 | -2
 Total liabilities and shareholders' equity | $ | 218,860 | $ | 216,532 | $ | 211,053 | 1 | % | 4 | % | $ | 216,424 | $ | 209,889 | 3 | %
 Net interest spread | 2.97 | 3.04 | 2.88 | 3.01 | 2.83
 Contribution of interest-free funds | .68 | .66 | .81 | .67 | .82
-Net interest margin | 3.65 | % | 3.70 | % | 3.69 | % | 3.68 | % | 3.65 | %",,
+Net interest margin | 3.65 | % | 3.70 | % | 3.69 | % | 3.68 | % | 3.65 | %",supported,The quote provides direct evidence for the answer to the question.
 c826c6cab876,support,supported | partial | not_supported,"QUESTION: By how many basis points did Wells Fargo's taxable-equivalent net interest margin change from Q2 2026 to Q3 2026?
 ANSWER: Wells Fargo's taxable-equivalent net interest margin remained stable at 2.43% from Q2 2026 to Q3 2026, resulting in a change of 0 basis points.
 ANSWER VALUE: 0.0 bps
@@ -1276,13 +1276,13 @@ Return on assets (ROA) | 1.05 | % | 1.15 | 1.10
 Return on equity (ROE) | 13.8 | 15.0 | 12.8
 Return on average tangible common equity (ROTCE) 2 | 16.3 | 17.7 | 15.2
 Efficiency ratio 3 | 63 | 60 | 65
-Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",,
+Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",supported,The quote provides direct evidence for the answer to the question.
 ae8de70952bc,support,supported | partial | not_supported,"QUESTION: Using Bank of America's Q3 2026 earnings materials, explain why its efficiency ratio rose from Q2 2026 to Q3 2026.
 ANSWER: Bank of America’s reported efficiency ratio rose in Q3 2026 primarily because noninterest expense included a regulatory settlement charge. The reported ratio was 66%; excluding that charge, adjusted noninterest expense was $18.5 billion rather than $19.7 billion and the adjusted efficiency ratio was 62%. Global Markets also contributed pressure: its quarterly revenue fell from $8.022 billion to $5.867 billion while expenses declined much less, from $4.484 billion to $4.195 billion, causing that segment’s efficiency ratio to rise from 56% to 72%.
 CITED DOCUMENT: BAC-8K-2026Q3-EX991
 QUOTE: Noninterest expense 4,195 4,484 3,895
 PASSAGE (context for the quote only, not evidence):
-6 Global Markets1,2,3(C) Financial Results Three months ended ($ in millions) 9/30/2026 6/30/2026 9/30/2025 Total revenue2,3 $5,867 $8,022 $6,225 Net DVA 20 (57) 14 Total revenue (excl. net DVA)2,3,4 $5,847 $8,079 $6,211 Provision (benefit) for credit losses 3 (11) 9 Noninterest expense 4,195 4,484 3,895 Pretax income 1,669 3,549 2,321 Income tax expense 434 923 673 Net income $1,235 $2,626 $1,648 Net income (excl. net DVA)4 $1,220 $2,669 $1,637 Business Highlights2(C) Three months ended ($ in billions) 9/30/2026 6/30/2026 9/30/2025 Average total assets $1,091.8 $1,120.5 $1,024.3 Average trading-related assets 729.3 746.9 676.6 Average loans and leases 200.6 205.0 191.0 Sales and trading revenue 5.1 7.1 5.4 Sales and trading revenue (excl. net DVA)4 5.1 7.2 5.3 Global Markets IB fees 0.8 1.0 0.8 Efficiency ratio 72 % 56 % 63 % Return on average allocated capital 9 20 13 • Net income of $1.2 billion (incl. and excl. net DVA)4 • Revenue of $5.9 billion decreased 6%, driven by lower sales and trading revenue and investment banking fees • Noninterest expense of $4.2 billion increased 8%, driven by higher revenue-related expenses and investments in the business, including people and technology – Efficiency ratio of 72% • Return on average allocated capital of 9% • Average VaR of $51 million5 Business Highlights1,2,3,4(C) • Sales and trading revenue of $5.1 billion decreased 5% (incl. and excl. net DVA)4 – FICC revenue decreased 17% to $2.6 billion ($2.5 billion excl. net DVA),4",,
+6 Global Markets1,2,3(C) Financial Results Three months ended ($ in millions) 9/30/2026 6/30/2026 9/30/2025 Total revenue2,3 $5,867 $8,022 $6,225 Net DVA 20 (57) 14 Total revenue (excl. net DVA)2,3,4 $5,847 $8,079 $6,211 Provision (benefit) for credit losses 3 (11) 9 Noninterest expense 4,195 4,484 3,895 Pretax income 1,669 3,549 2,321 Income tax expense 434 923 673 Net income $1,235 $2,626 $1,648 Net income (excl. net DVA)4 $1,220 $2,669 $1,637 Business Highlights2(C) Three months ended ($ in billions) 9/30/2026 6/30/2026 9/30/2025 Average total assets $1,091.8 $1,120.5 $1,024.3 Average trading-related assets 729.3 746.9 676.6 Average loans and leases 200.6 205.0 191.0 Sales and trading revenue 5.1 7.1 5.4 Sales and trading revenue (excl. net DVA)4 5.1 7.2 5.3 Global Markets IB fees 0.8 1.0 0.8 Efficiency ratio 72 % 56 % 63 % Return on average allocated capital 9 20 13 • Net income of $1.2 billion (incl. and excl. net DVA)4 • Revenue of $5.9 billion decreased 6%, driven by lower sales and trading revenue and investment banking fees • Noninterest expense of $4.2 billion increased 8%, driven by higher revenue-related expenses and investments in the business, including people and technology – Efficiency ratio of 72% • Return on average allocated capital of 9% • Average VaR of $51 million5 Business Highlights1,2,3,4(C) • Sales and trading revenue of $5.1 billion decreased 5% (incl. and excl. net DVA)4 – FICC revenue decreased 17% to $2.6 billion ($2.5 billion excl. net DVA),4",supported,The quote provides direct evidence for the answer to the question.
 c78185c5fb2f,support,supported | partial | not_supported,"QUESTION: What total client assets did Charles Schwab report at the end of Q3 2026, in USD billions?
 ANSWER: Charles Schwab reported total client assets of $13,333.2 billion at the end of Q3 2026.
 ANSWER VALUE: 13333.2 USD_bn
@@ -1306,7 +1306,7 @@ Total net new assets | 43 | % | 62 | % | $ | 192.4 | $ | 118.7 | $ | 139.9 | $ |
 Net market gains (losses) | 55.9 | 1,198.3 | (275.0) | 150.9 | 702.2
 Net growth (decline) | $ | 248.3 | $ | 1,317.0 | $ | (135.1) | $ | 309.1 | $ | 836.6
 New brokerage accounts (in thousands, for the quarter ended) | 9 | % | (10) | % | 1,243 | 1,388 | 1,299 | 1,268 | 1,143
-Client accounts (in thousands)",,
+Client accounts (in thousands)",supported,The quote provides direct evidence for the answer to the question.
 225a7566e5ac,support,supported | partial | not_supported,"QUESTION: By how many basis points did Citigroup's efficiency ratio change from Q2 2026 to Q3 2026?
 ANSWER: Citigroup's efficiency ratio increased by 110 basis points from Q2 2026 to Q3 2026.
 ANSWER VALUE: 110.0 bps
@@ -1321,7 +1321,7 @@ Total Citigroup revenues—as reported | ​ | $ | 22,090 | ​ | $ | 19,871 | �
 Total Citigroup operating expenses—as reported | ​ | 14,290 | ​ | 13,840 | ​ | 14,311 | ​ | 14,215 | ​ | 13,952 | ​ | (2%) | ​ | (2%) | ​ | ​ | 41,292 | ​ | 42,478 | ​ | 3%
 Total Citigroup efficiency ratio—as reported | ​ | ​ | 64.7% | ​ | ​ | 69.6% | ​ | ​ | 58.1% | ​ | ​ | 57.4% | ​ | ​ | 58.5% | ​ | 110 bps | ​ | (620) bps | ​ | ​ | ​ | 63.2% | ​ | ​ | 58.0% | ​ | (520) bps
 Less: | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​
-Notable item(s) impact(s) on revenues (1) | ​ | ​ | - | ​ | ​ | (1,173) | ​ | ​ | - | ​ | ​ | - | ​ | ​ | - | ​ | ​ | ​ | ​ | ​ | ​ | ​ | - | ​ | ​ | - | ​ | ​",,
+Notable item(s) impact(s) on revenues (1) | ​ | ​ | - | ​ | ​ | (1,173) | ​ | ​ | - | ​ | ​ | - | ​ | ​ | - | ​ | ​ | ​ | ​ | ​ | ​ | ​ | - | ​ | ​ | - | ​ | ​",supported,The quote provides direct evidence for the answer to the question.
 5409a8593f5d,support,supported | partial | not_supported,"QUESTION: By how many percentage points did JPMorgan Chase's reported return on tangible common equity (ROTCE) change from Q2 2026 to Q3 2026?
 ANSWER: ROTCE fell by 9 percentage points, from 29% in Q2 2026 to 20% in Q3 2026.
 ANSWER VALUE: -9.0 pp
@@ -1345,7 +1345,7 @@ Tier 1 capital ratio – Standardized (d) | 15.1 | 15.2 | 15.5 | 15.8 | 16.1 | 1
 Total capital ratio – Standardized (d) | 17.0 | 17.2 | 17.4 | 17.7 | 17.8 | 17.0 | 17.8
 Tier 1 leverage ratio (c) | 6.6 | 6.6 | 6.9 | 6.9 | 6.9 | 6.6 | 6.9
 Supplementary leverage ratio (“SLR”) (c) | 5.5 | 5.6 | 5.8 | 5.8 | 5.9 | 5.5 | 5.9
-Selected balance sheet data (period-end)",,
+Selected balance sheet data (period-end)",supported,The quote provides direct evidence for the answer to the question.
 a42b844a4dd7,support,supported | partial | not_supported,"QUESTION: In Q3 2026, did PNC's provision for credit losses exceed its net loan charge-offs? Give the difference in USD millions (provision minus net charge-offs).
 ANSWER: No. PNC's provision for credit losses was $68 million less than its net loan charge-offs in Q3 2026.
 ANSWER VALUE: -68.0 USD_mn
@@ -1356,7 +1356,7 @@ Provision for credit losses was $189 million in the third quarter of 2026, $191 
 Net loan charge-offs were $257 million in the third quarter of 2026, increasing $31 million and $78 million compared to the second quarter of 2026 and the third quarter of 2025, respectively. In both comparisons, the increase included $35 million in net loan charge-offs related to the student loan portfolio transfer. Compared to the third quarter of 2025, net loan charge-offs also increased due to higher commercial loan net charge-offs.
 The allowance for credit losses was $5.4 billion at September 30, 2026, $5.5 billion at June 30, 2026 and $5.3 billion at September 30, 2025. The allowance for credit losses as a percentage of total loans was 1.42% at September 30, 2026, 1.48% at June 30, 2026 and 1.61% at September 30, 2025.
 Delinquencies at September 30, 2026 were $1.3 billion, decreasing $135 million from June 30, 2026 due to lower consumer loan delinquencies. Compared to September 30, 2025, delinquencies increased $68 million due to higher commercial loan delinquencies.
-Nonperforming loans of $2.2 billion at September 30, 2026 increased $167 million compared to June 30, 2026 and $57 million compared to September 30, 2025. In both comparisons, the increase was driven by higher commercial nonperforming loans.",,
+Nonperforming loans of $2.2 billion at September 30, 2026 increased $167 million compared to June 30, 2026 and $57 million compared to September 30, 2025. In both comparisons, the increase was driven by higher commercial nonperforming loans.",partial,"Quote gives net loan charge-offs but not provision for credit losses, so it cannot establish the difference."
 2d127f9211b8,support,supported | partial | not_supported,"QUESTION: By how much did Wells Fargo's noninterest income change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Wells Fargo's noninterest income decreased by $952 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: -952.0 USD_mn
@@ -1383,7 +1383,7 @@ Return on assets (ROA) | 1.05 | % | 1.15 | 1.10
 Return on equity (ROE) | 13.8 | 15.0 | 12.8
 Return on average tangible common equity (ROTCE) 2 | 16.3 | 17.7 | 15.2
 Efficiency ratio 3 | 63 | 60 | 65
-Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",,
+Net interest margin on a taxable-equivalent basis | 2.43 | 2.43 | 2.61",supported,The quote provides direct evidence for the answer to the question.
 4f6b27a76a55,support,supported | partial | not_supported,"QUESTION: What share of Citigroup's Q3 2026 total revenues, net of interest expense, came from its Services segment? Give the answer in percent to one decimal place.
 ANSWER: The Services segment accounted for 27.7% of Citigroup's Q3 2026 total revenues, net of interest expense.
 ANSWER VALUE: 27.7 pct
@@ -1401,7 +1401,7 @@ U.S. Consumer Cards (USCC) | 4,656 | 4,564 | 4,757 | 4,521 | 4,664 | 3% | - | �
 All Other—managed basis (1)(2) | 1,471 | (208) | 1,682 | 1,737 | 1,432 | (18%) | (3%) | ​ | ​ | ​ | 4,650 | ​ | ​ | 4,851 | ​ | 4%
 Reconciling Items—divestiture-related impacts (3) | 2 | (1) | 13 | 20 | 12 | (40%) | 500% | ​ | ​ | ​ | (175) | ​ | ​ | 45 | ​ | NM
 Total net revenues—reported | ​ | $ | 22,090 | ​ | $ | 19,871 | ​ | $ | 24,633 | ​ | $ | 24,766 | ​ | $ | 23,845 | ​ | (4%) | ​ | 8% | ​ | ​ | $ | 65,354 | ​ | $ | 73,244 | ​ | 12%
-Income (loss) from continuing operations | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​",,
+Income (loss) from continuing operations | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​ | ​",partial,"Quote gives total net revenues but not Services segment revenue, so it cannot establish the share."
 694fbb2f18dc,support,supported | partial | not_supported,"QUESTION: Using KeyCorp's Q3 2026 earnings release, explain what drove the change in its taxable-equivalent net interest income from Q2 2026 to Q3 2026.
 ANSWER: Taxable-equivalent net interest income rose about $50 million from Q2 2026 to Q3 2026 (from $1,258 million to $1,308 million, per the reconciliation table). The release attributes the increase to: growth in commercial and industrial loans and higher deposit balances; reinvesting proceeds from maturing low-yielding investment securities and fixed-rate swaps into higher-yielding investments; higher interest rates on repricing earning assets; and one additional day in Q3 versus Q2. Net interest margin rose 6 basis points over the same period. A separate bullet in the release states a $45 million, 6.0% increase, but it does not identify its comparison period, so it conflicts with the $50 million figure and I have relied on the $50 million figure, which matches the table.
 ANSWER VALUE: 50.0 USD_mn
@@ -1426,13 +1426,13 @@ Tangible assets (non-GAAP) (E) | $ | 190,288 | $ | 188,562 | $ | 184,644
 Tangible common equity to tangible assets ratio (non-GAAP) (D/E) | 6.87 | % | 7.74 | % | 8.06 | %
 Return on average tangible common equity consolidated (non-GAAP) (B/C) | 15.11 | % | 12.91 | % | 12.48 | % | 13.66 | % | 11.63 | %
 Common equity tier 1 (F) | $ | 17,037 | $ | 17,016 | $ | 17,050
-Add: AFS and Pension AOCI (loss) | (3,224) | (2,154) | (2,176)",,
+Add: AFS and Pension AOCI (loss) | (3,224) | (2,154) | (2,176)",partial,Quote gives taxable-equivalent net interest income amounts but no explanation of what drove the change.
 2bc77928b79c,support,supported | partial | not_supported,"QUESTION: Using Bank of America's Q3 2026 earnings materials, explain why its efficiency ratio rose from Q2 2026 to Q3 2026.
 ANSWER: The materials give Bank of America's consolidated efficiency ratio for Q3 2026 (66%) but not for Q2 2026, so the exact consolidated change can't be calculated. The Q3 2026 materials attribute the elevated ratio mainly to a regulatory settlement charge. Excluding that charge, adjusted noninterest expense was $18.5B and the adjusted efficiency ratio was 62%. Within the segments, Global Markets drove the largest increase, with its ratio rising from 56% to 72% as revenue fell about $2.2B (from $8,022M to $5,867M) while noninterest expense fell only about $289M (from $4,484M to $4,195M). Global Banking's ratio edged up from 51% to 52% as revenue dipped slightly and expense rose $51M. Consumer Banking's ratio improved from 51% to 50%.
 CITED DOCUMENT: BAC-8K-2026Q3-EX991
 QUOTE: Efficiency ratio 52 % 51 % 49 %
 PASSAGE (context for the quote only, not evidence):
-5 Global Banking1,2(C) Financial Results Three months ended ($ in millions) 9/30/2026 6/30/2026 9/30/2025 Total revenue2,3 $6,205 $6,236 $6,189 Provision for credit losses 210 215 269 Noninterest expense 3,250 3,199 3,044 Pretax income 2,745 2,822 2,876 Income tax expense 755 776 791 Net income $1,990 $2,046 $2,085 Business Highlights2(C) Three months ended ($ in billions) 9/30/2026 6/30/2026 9/30/2025 Average deposits $668.6 $651.9 $631.6 Average loans and leases 418.9 413.4 388.5 Total Corporation investment banking (IB) fees (excl. self- led) 1.8 2.1 2.0 Global Banking IB fees 1.0 1.2 1.2 Business Lending revenue 2.2 2.1 2.2 Global Transaction Services revenue 3.0 2.9 2.7 Efficiency ratio 52 % 51 % 49 % Return on average allocated capital 15 15 16 • Net income of $2.0 billion • Revenue of $6.2 billion3 was relatively flat, as higher NII and treasury service charges were offset by lower investment banking fees • Provision for credit losses of $210 million vs. $269 million – Net charge-offs of $209 million decreased $41 million – Net reserve build of $1 million vs. $19 million(H) • Noninterest expense of $3.3 billion increased 7%, driven by investments in the business, including people and technology – Efficiency ratio of 52% • Return on average allocated capital of 15% Business Highlights1,2(C) • Total Corporation investment banking fees (excl. self-led) of $1.8 billion decreased 11% • $669 billion in average deposits increased 6% • $419 billion in average loans and leases",,
+5 Global Banking1,2(C) Financial Results Three months ended ($ in millions) 9/30/2026 6/30/2026 9/30/2025 Total revenue2,3 $6,205 $6,236 $6,189 Provision for credit losses 210 215 269 Noninterest expense 3,250 3,199 3,044 Pretax income 2,745 2,822 2,876 Income tax expense 755 776 791 Net income $1,990 $2,046 $2,085 Business Highlights2(C) Three months ended ($ in billions) 9/30/2026 6/30/2026 9/30/2025 Average deposits $668.6 $651.9 $631.6 Average loans and leases 418.9 413.4 388.5 Total Corporation investment banking (IB) fees (excl. self- led) 1.8 2.1 2.0 Global Banking IB fees 1.0 1.2 1.2 Business Lending revenue 2.2 2.1 2.2 Global Transaction Services revenue 3.0 2.9 2.7 Efficiency ratio 52 % 51 % 49 % Return on average allocated capital 15 15 16 • Net income of $2.0 billion • Revenue of $6.2 billion3 was relatively flat, as higher NII and treasury service charges were offset by lower investment banking fees • Provision for credit losses of $210 million vs. $269 million – Net charge-offs of $209 million decreased $41 million – Net reserve build of $1 million vs. $19 million(H) • Noninterest expense of $3.3 billion increased 7%, driven by investments in the business, including people and technology – Efficiency ratio of 52% • Return on average allocated capital of 15% Business Highlights1,2(C) • Total Corporation investment banking fees (excl. self-led) of $1.8 billion decreased 11% • $669 billion in average deposits increased 6% • $419 billion in average loans and leases",partial,"Quote describes a segment ratio, not the consolidated ratio change or the stated consolidated explanation."
 8243d5b14018,support,supported | partial | not_supported,"QUESTION: In Q3 2026, did PNC's provision for credit losses exceed its net loan charge-offs? Give the difference in USD millions (provision minus net charge-offs).
 ANSWER: No. PNC's provision for credit losses in Q3 2026 ($189 million) was below its net loan charge-offs ($257 million). The provision minus net charge-offs is -$68 million.
 ANSWER VALUE: -68.0 USD_mn
@@ -1443,7 +1443,7 @@ Provision for credit losses was $189 million in the third quarter of 2026, $191 
 Net loan charge-offs were $257 million in the third quarter of 2026, increasing $31 million and $78 million compared to the second quarter of 2026 and the third quarter of 2025, respectively. In both comparisons, the increase included $35 million in net loan charge-offs related to the student loan portfolio transfer. Compared to the third quarter of 2025, net loan charge-offs also increased due to higher commercial loan net charge-offs.
 The allowance for credit losses was $5.4 billion at September 30, 2026, $5.5 billion at June 30, 2026 and $5.3 billion at September 30, 2025. The allowance for credit losses as a percentage of total loans was 1.42% at September 30, 2026, 1.48% at June 30, 2026 and 1.61% at September 30, 2025.
 Delinquencies at September 30, 2026 were $1.3 billion, decreasing $135 million from June 30, 2026 due to lower consumer loan delinquencies. Compared to September 30, 2025, delinquencies increased $68 million due to higher commercial loan delinquencies.
-Nonperforming loans of $2.2 billion at September 30, 2026 increased $167 million compared to June 30, 2026 and $57 million compared to September 30, 2025. In both comparisons, the increase was driven by higher commercial nonperforming loans.",,
+Nonperforming loans of $2.2 billion at September 30, 2026 increased $167 million compared to June 30, 2026 and $57 million compared to September 30, 2025. In both comparisons, the increase was driven by higher commercial nonperforming loans.",supported,The quote provides direct evidence for the answer to the question.
 af25a08ebe51,support,supported | partial | not_supported,"QUESTION: What net interest income did Huntington Bancshares report for Q3 2026 on a GAAP basis, in USD millions?
 ANSWER: Huntington Bancshares reported Q3 2026 GAAP net interest income of $2,069 million.
 ANSWER VALUE: 2069.0 USD_mn
@@ -1478,14 +1478,14 @@ Mortgage banking income | 45 | 43 | 130 | 102
 Net gains (losses) on sales of securities | — | — | 15 | ( 58 )
 Other noninterest income | 89 | 111 | 301 | 220
 Total noninterest income | 722 | 628 | 2,189 | 1,593
-Personnel costs | 990 | 757 | 2,992 | 2,150",,
+Personnel costs | 990 | 757 | 2,992 | 2,150",partial,"Quote gives the $2,069 million value but has no quarter headings to establish Q3 2026."
 fa1f86972d40,support,supported | partial | not_supported,"QUESTION: By how many basis points did Wells Fargo's taxable-equivalent net interest margin change from Q2 2026 to Q3 2026?
 ANSWER: Wells Fargo's taxable-equivalent net interest margin remained stable at 2.43% from Q2 2026 to Q3 2026, resulting in a change of 0 basis points.
 ANSWER VALUE: 0.0 bps
 CITED DOCUMENT: WFC-8K-2026Q3-EX993
 QUOTE: • Net interest margin of 2.43%, stable with 2Q26
 PASSAGE (context for the quote only, not evidence):
-63Q26 Financial Results Net Interest Income ($ in millions) 11,950 12,331 12,096 12,317 12,517 Net Interest Margin (NIM) on a taxable-equivalent basis 3Q25 4Q25 1Q26 2Q26 3Q26 2.43% Net interest income • Net interest income (NII) of $12.5 billion, up $567 million, or 5%, from 3Q25 – NII excluding Markets2 of $12.1 billion, up $283 million, or 2%, driven by higher loan and investment securities balances and fixed rate asset repricing, partially offset by the impact of lower interest rates on floating rate assets, as well as higher deposit costs reflecting growth in interest- bearing commercial deposits and a modest decline in noninterest-bearing deposits – Markets NII of $428 million, up $284 million, reflecting the impact of lower interest rates and balance sheet growth • NII up $200 million, or 2%, from 2Q26 – NII excluding Markets2 up $273 million, or 2%, driven by higher loan and investment securities balances, one additional day in the quarter, fixed rate asset repricing, and the impact of higher interest rates on floating rate assets, partially offset by higher deposit costs reflecting a higher mix of interest-bearing deposits • Net interest margin of 2.43%, stable with 2Q26 2.61% 2.60% 2.47% 2.43% 1 Endnotes are presented starting on page 18.",,
+63Q26 Financial Results Net Interest Income ($ in millions) 11,950 12,331 12,096 12,317 12,517 Net Interest Margin (NIM) on a taxable-equivalent basis 3Q25 4Q25 1Q26 2Q26 3Q26 2.43% Net interest income • Net interest income (NII) of $12.5 billion, up $567 million, or 5%, from 3Q25 – NII excluding Markets2 of $12.1 billion, up $283 million, or 2%, driven by higher loan and investment securities balances and fixed rate asset repricing, partially offset by the impact of lower interest rates on floating rate assets, as well as higher deposit costs reflecting growth in interest- bearing commercial deposits and a modest decline in noninterest-bearing deposits – Markets NII of $428 million, up $284 million, reflecting the impact of lower interest rates and balance sheet growth • NII up $200 million, or 2%, from 2Q26 – NII excluding Markets2 up $273 million, or 2%, driven by higher loan and investment securities balances, one additional day in the quarter, fixed rate asset repricing, and the impact of higher interest rates on floating rate assets, partially offset by higher deposit costs reflecting a higher mix of interest-bearing deposits • Net interest margin of 2.43%, stable with 2Q26 2.61% 2.60% 2.47% 2.43% 1 Endnotes are presented starting on page 18.",supported,The quote provides direct evidence for the answer to the question.
 4295e10e3050,support,supported | partial | not_supported,"QUESTION: What total client assets did Charles Schwab report at the end of Q3 2026, in USD billions?
 ANSWER: Charles Schwab reported total client assets of $13,333.2 billion at the end of Q3 2026.
 ANSWER VALUE: 13333.2 USD_bn
@@ -1509,7 +1509,7 @@ Income before taxes on income | 3,777 | 3,021 | 25 | % | 10,634 | 8,279 | 28 | %
 Taxes on income | 871 | 663 | 31 | % | 2,449 | 1,886 | 30 | %
 Net income | 2,906 | 2,358 | 23 | % | 8,185 | 6,393 | 28 | %
 Preferred stock dividends and other | 95 | 81 | 17 | % | 296 | 343 | (14) | %
-Net income available to common stockholders | $ | 2,811 | $ | 2,277 | 23 | % | $ | 7,889 | $ | 6,050 | 30 | %",,
+Net income available to common stockholders | $ | 2,811 | $ | 2,277 | 23 | % | $ | 7,889 | $ | 6,050 | 30 | %",supported,The quote provides direct evidence for the answer to the question.
 7d9b30b0c97c,support,supported | partial | not_supported,"QUESTION: According to Regions' Form 10-Q for the quarter ended September 30, 2026, by how many basis points did Regions Financial Corporation's Common Equity Tier 1 (CET1) capital ratio change from December 31, 2025 to September 30, 2026?
 ANSWER: Regions Financial Corporation's CET1 capital ratio decreased by 5 basis points, from 10.89% at December 31, 2025 to 10.84% at September 30, 2026.
 ANSWER VALUE: -5.0 bps
@@ -1529,7 +1529,7 @@ Regions Financial Corporation | 13.77 | % | 13.89 | % | 8.00 | % | 10.50 | % | 1
 Regions Bank | 13.23 | 13.37 | 8.00 | 10.50 | 10.00
 Leverage capital:
 Regions Financial Corporation | 9.79 | % | 9.68 | % | 4.00 | % | 4.00 | % | N/A
-Regions Bank | 9.57 | 9.48 | 4.00 | 4.00 | 5.00 | %",,
+Regions Bank | 9.57 | 9.48 | 4.00 | 4.00 | 5.00 | %",supported,The quote provides direct evidence for the answer to the question.
 373b3e656492,support,supported | partial | not_supported,"QUESTION: By how much did Morgan Stanley's firm-wide net interest revenue (interest income minus interest expense) change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Morgan Stanley's firm-wide net interest revenue increased by $470 million from Q2 2026 to Q3 2026, from $2,780 million to $3,250 million.
 ANSWER VALUE: 470.0 USD_mn
@@ -1555,7 +1555,7 @@ Net revenues | 20,338 | 21,348 | 18,224 | (5 | %) | 12 | % | 62,266 | 52,755 | 1
 Provision for credit losses | 148 | 98 | — | 51 | % | * | 344 | 331 | 4 | %
 Non-interest expenses:
 Compensation and benefits | 7,997 | 8,187 | 7,442 | (2 | %) | 7 | % | 24,726 | 22,153 | 12 | %
-Non-compensation expenses:",,
+Non-compensation expenses:",partial,"Quote gives net interest amounts without quarter headings, so it does not establish the stated Q2-to-Q3 movement."
 d3e0a74dda24,support,supported | partial | not_supported,"QUESTION: What net interest income did Huntington Bancshares report for Q3 2026 on a GAAP basis, in USD millions?
 ANSWER: Huntington Bancshares reported net interest income of $2,069 million for Q3 2026 on a GAAP basis.
 ANSWER VALUE: 2069.0 USD_mn
@@ -1581,7 +1581,7 @@ Total noninterest income | 722 | 785 | 682 | 582 | 628 | 2,189 | 1,593
 Personnel costs | 990 | 1,010 | 992 | 845 | 757 | 2,992 | 2,150
 Outside data processing and other services | 290 | 326 | 311 | 222 | 198 | 927 | 550
 Equipment | 79 | 96 | 93 | 67 | 66 | 268 | 201
-Net occupancy | 96 | 90 | 85 | 56 | 57 | 271 | 176",,
+Net occupancy | 96 | 90 | 85 | 56 | 57 | 271 | 176",partial,"Quote gives the $2,069 million value but does not clearly attach the Q3 period to it."
 addd2e10ba27,support,supported | partial | not_supported,"QUESTION: By how many percentage points did JPMorgan Chase's reported return on tangible common equity (ROTCE) change from Q2 2026 to Q3 2026?
 ANSWER: JPMorgan Chase's reported ROTCE decreased by 9 percentage points, from 29% in Q2 2026 to 20% in Q3 2026.
 ANSWER VALUE: -9.0 pp
@@ -1597,7 +1597,7 @@ Less: Other intangible assets | 2,378 | 2,560 | 2,407 | 2,678 | 2,462 | 2,749
 Add: Certain deferred tax liabilities (a) | 2,897 | 2,916 | 2,900 | 2,917 | 2,908 | 2,927
 Tangible common equity | $ | 299,130 | $ | 290,018 | $ | 299,116 | $ | 283,843 | $ | 292,931 | $ | 277,712
 Return on tangible common equity | NA | NA | 20 | % | 20 | % | 24 | % | 21 | %
-Tangible book value per share | $ | 112.64 | $ | 107.56 | NA | NA | NA | NA",,
+Tangible book value per share | $ | 112.64 | $ | 107.56 | NA | NA | NA | NA",partial,Quote gives 20% and other figures but does not clearly identify the Q2 2026 comparison value of 29%.
 7a7cd0f52319,support,supported | partial | not_supported,"QUESTION: By how much did Bank of America's total sales and trading revenue change from Q2 2026 to Q3 2026, in USD millions (including net DVA)?
 ANSWER: Bank of America's total sales and trading revenue (including net DVA) fell by $2,023 million, from $7,098 million in Q2 2026 to $5,075 million in Q3 2026.
 ANSWER VALUE: -2023.0 USD_mn
@@ -1619,7 +1619,7 @@ Sales and trading revenue breakdown
 Commissions | 2,172 | 1,882 | 684 | 728 | 760 | 628 | 614
 Trading | 10,696 | 10,061 | 2,554 | 4,421 | 3,721 | 2,001 | 3,140
 Other | 367 | 919 | (31) | 184 | 214 | 275 | 268
-Total sales and trading revenue | $ | 18,560 | $ | 16,355 | $ | 5,075 | $ | 7,098 | $ | 6,387 | $ | 4,516 | $ | 5,362",,
+Total sales and trading revenue | $ | 18,560 | $ | 16,355 | $ | 5,075 | $ | 7,098 | $ | 6,387 | $ | 4,516 | $ | 5,362",supported,The quote provides direct evidence for the answer to the question.
 6ab678404190,support,supported | partial | not_supported,"QUESTION: By how much did Bank of America's total sales and trading revenue change from Q2 2026 to Q3 2026, in USD millions (including net DVA)?
 ANSWER: The total sales and trading revenue decreased by $2,023 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: -2023.0 USD_mn
@@ -1641,7 +1641,7 @@ Sales and trading revenue breakdown
 Commissions | 2,172 | 1,882 | 684 | 728 | 760 | 628 | 614
 Trading | 10,696 | 10,061 | 2,554 | 4,421 | 3,721 | 2,001 | 3,140
 Other | 367 | 919 | (31) | 184 | 214 | 275 | 268
-Total sales and trading revenue | $ | 18,560 | $ | 16,355 | $ | 5,075 | $ | 7,098 | $ | 6,387 | $ | 4,516 | $ | 5,362",,
+Total sales and trading revenue | $ | 18,560 | $ | 16,355 | $ | 5,075 | $ | 7,098 | $ | 6,387 | $ | 4,516 | $ | 5,362",supported,The quote provides direct evidence for the answer to the question.
 be0a1136b510,support,supported | partial | not_supported,"QUESTION: By how much did KeyCorp's noninterest income change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: KeyCorp's noninterest income increased by $38 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: 38.0 USD_mn
@@ -1650,7 +1650,7 @@ QUOTE: Compared to the second quarter of 2026, noninterest income increased by $
 PASSAGE (context for the quote only, not evidence):
 N/M = Not Meaningful
 Compared to the third quarter of 2025, noninterest income increased by $42 million. The increase was driven by a $30 million increase in investment banking and debt placement fees, a $15 million increase in trust and investment services income, and a $7 million increase in cards and payments income. These were partially offset by a $20 million decrease in commercial mortgage servicing fees.
-Compared to the second quarter of 2026, noninterest income increased by $38 million. The increase was driven by a $45 million increase in investment banking and debt placement fees, and a $6 million increase in trust and investment services income. These were partially offset by an $8 million decrease in corporate services income and a $6 million decrease in other income.",,
+Compared to the second quarter of 2026, noninterest income increased by $38 million. The increase was driven by a $45 million increase in investment banking and debt placement fees, and a $6 million increase in trust and investment services income. These were partially offset by an $8 million decrease in corporate services income and a $6 million decrease in other income.",supported,The quote provides direct evidence for the answer to the question.
 6c93e8bb6595,support,supported | partial | not_supported,"QUESTION: What Common Equity Tier 1 (CET1) ratio did KeyCorp report at the end of Q3 2026, in percent?
 ANSWER: The Common Equity Tier 1 (CET1) ratio reported by KeyCorp at the end of Q3 2026 was 11.1%.
 ANSWER VALUE: 11.1 pct
@@ -1663,7 +1663,7 @@ Common Equity Tier 1 (a) | 11.1 | % | 11.2 | % | 11.8 | %
 Tier 1 risk-based capital (a) | 12.3 | 12.8 | 13.5
 Total risk-based capital (a) | 14.3 | 14.9 | 15.8
 Tangible common equity to tangible assets (b) | 6.9 | 7.7 | 8.1
-Leverage (a) | 9.9 | 10.3 | 10.4",,
+Leverage (a) | 9.9 | 10.3 | 10.4",supported,The quote provides direct evidence for the answer to the question.
 1327271747de,support,supported | partial | not_supported,"QUESTION: Which of Bank of America's four business segments had the highest net income margin (net income divided by total revenue) in Q3 2026?
 ANSWER: Global Banking had the highest Q3 2026 net income margin, at approximately 32.1% ($1,990 million of net income divided by $6,205 million of total revenue).
 ANSWER VALUE: 32.1 pct
@@ -1691,7 +1691,7 @@ Investment banking fees | 2,138 | — | 88 | 1,154 | 965 | (69)
 Other income (loss) | 304 | 32 | 35 | 648 | (123) | (288)
 Total noninterest income (loss) | 15,561 | 2,130 | 4,983 | 3,038 | 6,111 | (701)
 Total revenue, net of interest expense | 31,721 | 11,336 | 6,871 | 6,236 | 8,022 | (744)
-Provision for credit losses | 1,366 | 1,160 | 11 | 215 | (11) | (9)",,
+Provision for credit losses | 1,366 | 1,160 | 11 | 215 | (11) | (9)",partial,Quote gives segment net income but not revenues needed to calculate and rank the margins.
 480237fbd481,support,supported | partial | not_supported,"QUESTION: What Common Equity Tier 1 (CET1) ratio did KeyCorp report at the end of Q3 2026, in percent?
 ANSWER: KeyCorp reported a Common Equity Tier 1 (CET1) ratio of 11.1% at 9/30/2026 (end of Q3 2026). The earnings release notes this 9/30/2026 ratio is an estimate.
 ANSWER VALUE: 11.1 pct
@@ -1699,7 +1699,7 @@ CITED DOCUMENT: KEY-8K-2026Q3-EX992
 QUOTE: 9/30/2026 ratio is estimated 3Q26
 PASSAGE (context for the quote only, not evidence):
 Financial Review
-$ in millions, excluding per share metrics From continuing operations, unless otherwise noted Reported QoQ Δ YoY Δ EPS $0.51 16 % 24 % Net interest income(1),(2) $1,308 4 % 10 % Noninterest income $744 5 % 6 % Revenue(1),(2) $2,052 4 % 8 % Noninterest expense $1,245 2 % 5 % Provision for credit losses $61 (34) % (43) % CET1(4) 11.1% ~(10) bps ~(70) bps Cash efficiency ratio(1) 60.6% (129) bps (154) bps ROTCE(1) 15.1% 222 bps 260 bps Tangible book value per common share $12.35 (9) % (8) % • EPS of $0.51, up 24% YoY • Record revenue of $2.04Bn, up 8% YoY; Taxable-equivalent revenue(1) of $2.05Bn ◦ Net interest income(1) up 10% YoY and 4% QoQ ◦ NIM(2) of 2.95%, up 20 bps YoY and 6 bps QoQ ◦ Noninterest income up 6% YoY, driven by strong growth across priority fee-based businesses • Noninterest expenses up 5% YoY, excluding a select item in 3Q25(3) • NCOs of 32 bps, down 10 bps both YoY and QoQ ◦ Provision for credit losses of $61MM; reserve release of $28MM • CET1 ratio of 11.1%(4) ◦ Marked CET1 ratio of 9.0%(1),(4) • ROTCE(1) of 15.1%, up 260 bps YoY • Repurchased $320MM of common stock (1) Non-GAAP measure: see appendix for reconciliation; (2) Taxable-equivalent basis; (3) Reflects comparison of adjusted metrics. Non-GAAP measure: see appendix for reconciliation; (4) 9/30/2026 ratio is estimated 3Q26 Highlights 4 (3) (3) (3) (3)",,
+$ in millions, excluding per share metrics From continuing operations, unless otherwise noted Reported QoQ Δ YoY Δ EPS $0.51 16 % 24 % Net interest income(1),(2) $1,308 4 % 10 % Noninterest income $744 5 % 6 % Revenue(1),(2) $2,052 4 % 8 % Noninterest expense $1,245 2 % 5 % Provision for credit losses $61 (34) % (43) % CET1(4) 11.1% ~(10) bps ~(70) bps Cash efficiency ratio(1) 60.6% (129) bps (154) bps ROTCE(1) 15.1% 222 bps 260 bps Tangible book value per common share $12.35 (9) % (8) % • EPS of $0.51, up 24% YoY • Record revenue of $2.04Bn, up 8% YoY; Taxable-equivalent revenue(1) of $2.05Bn ◦ Net interest income(1) up 10% YoY and 4% QoQ ◦ NIM(2) of 2.95%, up 20 bps YoY and 6 bps QoQ ◦ Noninterest income up 6% YoY, driven by strong growth across priority fee-based businesses • Noninterest expenses up 5% YoY, excluding a select item in 3Q25(3) • NCOs of 32 bps, down 10 bps both YoY and QoQ ◦ Provision for credit losses of $61MM; reserve release of $28MM • CET1 ratio of 11.1%(4) ◦ Marked CET1 ratio of 9.0%(1),(4) • ROTCE(1) of 15.1%, up 260 bps YoY • Repurchased $320MM of common stock (1) Non-GAAP measure: see appendix for reconciliation; (2) Taxable-equivalent basis; (3) Reflects comparison of adjusted metrics. Non-GAAP measure: see appendix for reconciliation; (4) 9/30/2026 ratio is estimated 3Q26 Highlights 4 (3) (3) (3) (3)",supported,The quote provides direct evidence for the answer to the question.
 fbf92f1213c5,support,supported | partial | not_supported,"QUESTION: By how much did Morgan Stanley's firm-wide net interest revenue (interest income minus interest expense) change from Q2 2026 to Q3 2026, in USD millions?
 ANSWER: Morgan Stanley's firm-wide net interest revenue increased by $470 million from Q2 2026 to Q3 2026.
 ANSWER VALUE: 470.0 USD_mn
@@ -1725,7 +1725,7 @@ Net revenues | 21,348 | 20,580 | 16,792 | 4 | % | 27 | % | 41,928 | 34,531 | 21 
 Provision for credit losses | 98 | 98 | 196 | — | % | (50 | %) | 196 | 331 | (41 | %)
 Non-interest expenses:
 Compensation and benefits | 8,187 | 8,542 | 7,190 | (4 | %) | 14 | % | 16,729 | 14,711 | 14 | %
-Non-compensation expenses:",,
+Non-compensation expenses:",partial,Quote gives the Q2 value but omits the Q3 value needed to establish the stated change.
 e8c9928cfabf,support,supported | partial | not_supported,"QUESTION: What net interest income did PNC report for Q3 2026 on a GAAP basis, in USD millions?
 ANSWER: PNC reported Q3 2026 GAAP net interest income of $4,206 million.
 ANSWER VALUE: 4206.0 USD_mn
@@ -1736,7 +1736,7 @@ Nine months ended | Three months ended
 In millions | September 30, 2026 | September 30, 2025 | September 30, 2026 | September 30, 2025
 Net interest income (GAAP) | $ | 12,274 | $ | 10,679 | $ | 4,206 | $ | 3,648
 Taxable-equivalent adjustments | 82 | 86 | 26 | 30
-Net interest income (non-GAAP) | $ | 12,356 | $ | 10,765 | $ | 4,232 | $ | 3,678",,
+Net interest income (non-GAAP) | $ | 12,356 | $ | 10,765 | $ | 4,232 | $ | 3,678",supported,The quote provides direct evidence for the answer to the question.
 2beee23242e2,support,supported | partial | not_supported,"QUESTION: By how many basis points did Huntington's annualized net charge-off ratio change from Q2 2026 to Q3 2026?
 ANSWER: Huntington's annualized net charge-off ratio increased by 6 basis points, from 0.25% in Q2 2026 to 0.31% in Q3 2026.
 ANSWER VALUE: 6.0 bps
@@ -1747,4 +1747,4 @@ Three Months Ended | Year-to-Date
 Sep 30, | Jun 30, | Mar 31, | Dec 31, | Sep 30, | Sep 30, | Sep 30,
 Other consumer | 6.30 | 4.88 | 5.30 | 5.22 | 4.92 | 5.50 | 4.89
 Total consumer | 0.38 | 0.30 | 0.34 | 0.33 | 0.27 | 0.34 | 0.27
-Net charge-offs as a % of average loans and leases | 0.31 | % | 0.25 | % | 0.26 | % | 0.24 | % | 0.22 | % | 0.27 | % | 0.23 | %",,
+Net charge-offs as a % of average loans and leases | 0.31 | % | 0.25 | % | 0.26 | % | 0.24 | % | 0.22 | % | 0.27 | % | 0.23 | %",supported,The quote provides direct evidence for the answer to the question.
