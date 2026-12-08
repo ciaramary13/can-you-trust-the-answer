@@ -154,7 +154,7 @@
 4. **Quotes stitched by the chunker (C1).** Proposal: a quote also counts as found if it appears word for word in a chunk the model was shown from that document. Scoring re-runs from the logs, so this can be decided later.
 5. **Recall@5 0.69 against the 0.80 gate.** The gate is not moved (T3). Proposal: report the reranked setup as it is, and add the gold-context condition (model given the gold passage) so reasoning errors can be separated from retrieval misses; the labelling runs show why (shared abstentions, hban005).
 6. **C1 re-chunking, or record it as a limitation.** It would change every chunk and every retrieval number.
-7. **Question count.** 125 now; Niharika's target is 150-175, Ciara proposed freezing at 100. All questions must be verified and split before the main runs, since adding questions later re-runs every model.
+7. **Resolved (6 Dec): question set frozen at 125** (100 tune, 25 holdout; split fingerprint `ab3db14b80c7`). No new questions; adding any later would re-run every model. Ciara verified the 25 wave-2 drafts on 6 Dec (PR #24): 124 of 125 verified, hban009 needs a rubric fix (accept a $0.8-0.9bn decline) before the holdout is scored.
 8. **BM25 baseline** (planned 9 Nov, not since): build it or record it as dropped.
 9. **Judge model and price.** Gemini 4 Argon's promotional pricing ended 30 Nov; confirm the dated model and the host before the judge pass.
 10. **Sign-off of spec 1.1:** C1 zero-width amendment, N4a, S1 passage, X4 partial, T5-T8.

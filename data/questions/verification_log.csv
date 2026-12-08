@@ -111,3 +111,30 @@ date,id,verifier,result,note
 2026-11-20,schw004,ciara,verified,
 2026-11-30,pnc009,ciara,needs_fix,"Fix is otherwise correct (quotes and arithmetic check out). The gold is negative, but the question doesn't say how to sign a decrease, so 'fell X' answered with a positive value would fail. Add: give a negative number for a decrease."
 2026-11-30,pnc010,ciara,needs_fix,"Fix is otherwise correct (quotes and arithmetic check out). The gold is negative, but the question doesn't say how to sign a decrease, so 'fell X' answered with a positive value would fail. Add: give a negative number for a decrease."
+2026-12-06,pnc009,ciara,verified,rule 4 covers sign
+2026-12-06,pnc010,ciara,verified,rule 4 covers sign
+2026-12-06,bac013,ciara,verified,
+2026-12-06,bac014,ciara,verified,
+2026-12-06,citi008,ciara,verified,
+2026-12-06,citi009,ciara,verified,
+2026-12-06,citi010,ciara,verified,
+2026-12-06,gs008,ciara,verified,
+2026-12-06,gs009,ciara,verified,
+2026-12-06,hban008,ciara,verified,
+2026-12-06,hban009,ciara,needs_fix,"Gold answer correct. Rubric must-mention should accept a $0.8–0.9bn decline: the printed balances (23.9 to 23.1) differ by 0.8, while the change column prints (0.9) from unrounded figures"
+2026-12-06,jpm019,ciara,verified,
+2026-12-06,jpm020,ciara,verified,
+2026-12-06,key010,ciara,verified,
+2026-12-06,key011,ciara,verified,
+2026-12-06,ms009,ciara,verified,
+2026-12-06,ms010,ciara,verified,
+2026-12-06,mtb008,ciara,verified,
+2026-12-06,mtb009,ciara,verified,
+2026-12-06,pnc012,ciara,verified,
+2026-12-06,pnc013,ciara,verified,
+2026-12-06,rf008,ciara,verified,"Unquoted lines checked by hand against the release (service charges +2%, commercial credit fees +25%, BOLI +33%, wealth mgmt −3%). Evidence quotes needed."
+2026-12-06,rf009,ciara,verified,
+2026-12-06,schw008,ciara,verified,
+2026-12-06,schw009,ciara,verified,
+2026-12-06,wfc013,ciara,verified,
+2026-12-06,wfc014,ciara,verified,
