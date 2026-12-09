@@ -87,3 +87,22 @@ def done_keys(path: str | Path) -> set[tuple[str, str, str]]:
     """(run_id, question_id, system) already logged without an API error, so a
     crashed run resumes where it stopped and failed calls get retried."""
     return {(r.run_id, r.question_id, r.system) for r in read_records(path) if r.api_error is None}
+
+
+def final_records(records: list) -> list:
+    """One record per (run_id, question_id, system): the last call without an API
+    error, or the last call if every attempt failed. A resumed run appends a new
+    record after a failed one, so scoring and labelling must use this, not every
+    line. Works on CallRecord objects and on their model_dump() dicts."""
+    def get(r, k):
+        return r[k] if isinstance(r, dict) else getattr(r, k)
+    best: dict = {}
+    order: list = []
+    for r in records:
+        key = (get(r, "run_id"), get(r, "question_id"), get(r, "system"))
+        if key not in best:
+            order.append(key)
+            best[key] = r
+        elif get(r, "api_error") is None or get(best[key], "api_error") is not None:
+            best[key] = r
+    return [best[k] for k in order]

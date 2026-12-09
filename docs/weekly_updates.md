@@ -2,28 +2,100 @@
 
 ---
 
-## Week of 23 November 2026 (draft)
+## Week of 30 November 2026 (draft)
 
-<!-- TODO before the meeting: outcomes of the 23 Nov decisions (question count, C1 zero-width amendment, chunk context as C4, models table) -->
+**Summary**
+- **T8 decided: k = 5 stays.** Ciara ran Haiku at k = 5, 10 and 20 on 49 tune questions (30 Nov). Neither larger k reached the +3 correct the rule needs (+1 each, 0 harmful). Confirmed for the main runs on 7 Dec.
+- **Wave 2 verified** (Ciara, PR #24 on `wave2-verify-ciara`, not yet merged): 124 of 125 questions verified; hban009 needs a rubric fix.
+- **Human labelling round 1 done.** Both labelled 458 judge items blind. Agreement passes J4 for rubric items but **fails for citation support (kappa 0.34)**.
+- **Judge pass done** on the same 458 items (j2, Gemini 4 Argon): 0 blank, $1.30. Not yet compared with the human labels.
+
+### Change since 23 November
+| | 30 Nov | 7 Dec | Why |
+|---|---|---|---|
+| Questions / verified | 125 / 98 | 125 / 124 (on Ciara's branch) | Wave-2 verification, PR #24 |
+| Chunks given to the model (k) | 5 (T8 open) | 5 | T8 rule result |
+| Human-labelled judge items | 0 | 458 x 2 | Round 1 |
+| API spend (total) | about $0.75 | about $3.50 | Judge test $0.30, T8 runs $0.15, k = 10 labelling runs $0.98, judge pass $1.30 |
+
+### Done
+- **T8 result** (Ciara, 30 Nov; spec T8). Fresh k = 5 baseline run back to back with k = 10 and k = 20, same code and files:
+
+  | k | correct | harmful | false abstentions | needs judge |
+  |---|---|---|---|---|
+  | 5 | 19 | 0 | 8 | 13 |
+  | 10 | 20 | 0 | 3 | 17 |
+  | 20 | 20 | 0 | 3 | 17 |
+
+  - Neither k = 10 nor k = 20 qualifies, so k = 5 stays. The k = 10 amendment was never signed off; the outcome is the same under either rule.
+  - Not counted by the rule: false abstentions fall from 8 to 3 at k = 10. Reported as a secondary finding, not used to change k.
+- **Labelling sample at k = 10** (Niharika, 6 Dec): Haiku `6416065bad72`, Sol `b999d14885c1`, Llama `918def223c6b`; 40 questions each, 0 parse failures, $0.98. Used only to test the judge (J4-J7), not to choose k. A run_id is a hash of the settings, so `6416065bad72` is also the id of Ciara's 30 Nov k = 10 run; the sheets come from the 6 Dec execution.
+- **Label sheets** (`labels/r1/`): 458 items from 113 answers on 39 questions: support 200, rubric_mention 112, rubric_must_not 123, premise 15, choice 8. Each labelled blind from the row text only (the judge's input). Excel turned two numeric-looking item ids into scientific notation in one sheet; repaired, row text checked unchanged.
+- **Judge pass** (`runs/judge_ad6d226c6734.jsonl`): all 458 items labelled, 0 blank after retries, $1.30.
+- **Human-human agreement, J4** (needs kappa >= 0.61; bootstrap 95% CI by question):
+
+  | Item type | n | kappa [95% CI] | AC1 | raw agreement | J4 |
+  |---|---|---|---|---|---|
+  | support | 200 | **0.34** [0.21, 0.46] | 0.49 | 63% | **fail** |
+  | rubric_mention | 112 | 0.69 [0.48, 0.87] | 0.77 | 87% | pass |
+  | rubric_must_not | 123 | 0.65 [0.00, 1.00] | 0.96 | 97% | pass; only 8 "violated", so the CI is uninformative |
+  | premise | 15 | 0.60 [0.00, 0.76] | 0.84 | 87% | fail; 15 items on 5 questions, too few to test |
+  | choice | 8 | undefined | 1.00 | 100% | not testable: every item "accepted" |
+
+  - Support: 74 disagreements, 54 of them "supported" against "partial" (39 one way, 15 the other). The headline trustworthy rate (X4) counts partial as not supported, so this boundary moves the main metric.
+  - Rubric_mention: 13 of the 15 disagreements are "met" against "not_met" in the same direction.
+- **Ambiguities found while labelling** (kept as j2, not changed): (a) must_not items worded "Names X": is mentioning X as a contrast a violation? (b) support where the quote gives every input of a calculation (e.g. both quarters) and the answer gives the result; (c) rubric items with figures in brackets: are the figures required? Round-1 disagreements are expected to cluster here.
+
+### In progress
+| Item | Owner |
+|---|---|
+| Reconcile the 74 support disagreements; write down why each split | Ciara & Niharika |
+| Reconcile rubric and premise disagreements; then judge vs reconciled labels (J5-J7) for rubric items | Ciara & Niharika |
+| Clarified support rule (judge prompt j3) and a fresh support sample to relabel (J4: "fix the rubric and relabel") | Ciara & Niharika |
+| Merge PR #24 (wave-2 verification); fix hban009 before the holdout is scored | Ciara |
+| Retrieval for the wave-2 questions; holdout retrieval scored once | Niharika |
+
+### Decisions needed
+1. **Support fails J4.** Proposal: reconcile round 1, add one or two clarifying sentences for support (j3), relabel support on new items (not the same 200, whose agreement would be inflated by the discussion), and report round 1 as a pilot that failed J4 and why.
+2. **Question count.** Ciara's branch records the set as frozen at 125; Niharika's target was 150-175. To agree before the main runs.
+3. **Holdout exposure.** The WCTQ team was given access to the repo, which holds the 25 holdout questions with answers. Remove their access and correct the guide; WCTQ results will not be published. Our own model scores are unaffected.
+4. **Premise and choice items** are too few (15 and 8) for J4-J7. Proposal: report them as not tested, or label more premise items in the fresh sample.
+5. **Judge price.** Gemini 4 Argon's promotional pricing ended 30 Nov; the judge cost above uses $2 / $10 per 1M tokens. Confirm the current price before the main judge pass.
+6. Carried over: hybrid fusion depth (3), stitched quotes (4), gold-context condition (5), C1 re-chunking (6), BM25 baseline (8), spec 1.1 sign-off (10).
+
+### Next week
+- Reconcile round 1; judge vs reconciled labels for rubric items.
+- j3 support rule and the fresh support sample; relabel; J4 again.
+- Merge PR #24, wave-2 retrieval, holdout retrieval once.
+- Final model list (dated ids, hosts, prices) and budget for the main runs at k = 5.
+
+---
+
+## Week of 23 November 2026 (draft)
 
 **Summary**
 - **Reranking works, with a hosted model.** Cohere Rerank 5 Pro over dense's top 50 raises recall@5 from 0.32 to **0.69** on the 71 answerable tune questions (29 gained, 3 lost, McNemar p = 2.6e-6). It is adopted for the project (spec T5). The 0.80 gate (T3) is still not met.
 - **A small open reranker does not.** bge-reranker-base over dense's top 100 lowered recall@5 to 0.25 (Ciara's C2a run, 20-21 Nov). Not adopted.
-- **pnc009 and pnc010 fixed** (Niharika); both are back to draft and need re-verifying. Then all 100 questions are checked.
+- **pnc009 and pnc010 fixed** (Niharika); Ciara's re-check found the quotes and arithmetic right but asked for sign wording (decision 2).
 - **API access is in place** through OpenRouter, with one pinned host per model; the run harness can now call real models and read a saved retrieval file.
-- **Spec needs reconciling:** both of us wrote a "T5" for the reranker on different branches (below, decision 1).
+- **Spec reconciled and merged** (PR #22): Cohere stays T5; Ciara's C2a is T6-T7 with `src/rerank_bge_base.py`; T5 now records that her bge-base result had been seen.
+- **Wave 2: 25 new draft questions** across all 7 task types and 12 banks; 5 to holdout by seeded draw. 125 questions, 98 verified.
+- **First real model runs:** Claude Haiku 5.5, GPT-5.6 Sol and Llama 4 Maverick on the 40-question labelling sample with the saved Cohere top 5. 0-1 parse failures each; $0.67 in total.
+- **Scoring and judge rules settled:** rounded answers tagged (N4a); the judge sees the quote's passage as context (j2); partial support is not supported in the headline trustworthy rate. A test of top 20 vs top 5 chunks (T8) is registered.
 
 ### Change since 16 November
 | | 20 Nov | 30 Nov | Why |
 |---|---|---|---|
-| Verified questions | 98 / 100 | 98 / 100 | pnc009 and pnc010 fixed, awaiting re-verification |
+| Questions / verified | 100 / 98 | 125 / 98 | Wave 2 (25 drafts); pnc009 and pnc010 fixed, sign wording open (decision 2) |
+| Holdout / tune | 20 / 80 | 25 / 100 | 5 wave-2 questions by seeded draw; fingerprint `ab3db14b80c7` |
 | Fixed top-5 retrieval | dense (C0) | dense top 50 + Cohere Rerank 5 Pro | Spec T5, adopted 30 Nov |
 | Recall@5, no filter, 71 answerable tune questions | 0.31-0.32 | **0.69** | Reranking |
 | Recall@20, same questions | 0.54 | 0.82 | |
-| Tests | 248 | 269 | `test_rerank.py`, `test_run.py` |
+| Tests | 248 | 277 | reranker, run harness, N4a, judge j2 |
+| API spend | $0 | about $0.75 | Cohere reranking $0.06; three-model sample $0.67 |
 
 ### Done
-- **pnc009 and pnc010 fixed** (Niharika; commit b70efe0). pnc009 is relabelled extraction and cites the printed change ("decreased 2 basis points"); pnc010 asks for two decimals and names the non-GAAP measure. Both are status draft again; the split file now lists pnc009 as extraction (still tune).
+- **pnc009 and pnc010 fixed** (Niharika; commit b70efe0). pnc009 is relabelled extraction and cites the printed change ("decreased 2 basis points"); pnc010 asks for two decimals and names the non-GAAP measure. The split file now lists pnc009 as extraction (still tune). Re-checked by Ciara on 30 Nov: quotes found word for word and arithmetic correct (−2 bps; −6.0114% → −6.01), but both are needs_fix again for one line: the gold is negative and the question does not say to give a decrease as a negative number, so "fell 2 bps" answered as 2 would fail.
 - **Run harness on OpenRouter** (Niharika; `src/run.py`): one pinned host per model (X3); the base URL is read from `.env`; `--retrieval-file` makes every model read the same saved reranked top 5.
 - **Reranker, spec T5** (Niharika; `src/rerank.py`, `results/rerank_*_tune_2026-11-30.csv`). Written 29 Nov before any reranked result: dense top 50, no filter, saved once; the reranker reads the question and `search.index_text` of each candidate; its top 5 replace dense's. Results on the 71 answerable tune questions:
 
@@ -46,27 +118,53 @@
   - It ranks narrative sentences that state a rounded figure ("net revenues of $18.68 billion") above the table row that holds the gold number ("$ 18,679"), and scores almost every candidate above 0.99.
   - Cohere keeps 8 of the 11 questions bge-base lost (only bac006, gs001 and hban007 are lost by both), so the problem was this model, not reranking itself.
   - Not adopted. Its numbers are tune-set only and use the 20 Nov question text (before the pnc009/pnc010 fixes), which is why dense is 0.31 here and 0.32 above.
+- **Wave 2: 25 draft questions** (Niharika, drafted with Claude; status draft, need Ciara's verification). Even across task types (3-4 each) on the existing 12 banks, about 2 per bank, each filling a bank and type pair the set lacked: false premise BAC, C, JPM; abstention KEY, WFC, HBAN; synthesis C, GS, PNC, RF; table interpretation GS, HBAN, KEY, WFC; calculation C, SCHW, JPM, MS; quarterly comparison BAC, PNC, RF, MTB; extraction SCHW, MTB, MS. Every quote checked word for word against the filing and inside one chunk; every calculated gold reproduces from its inputs; each has a stated trap. Holdout: bac014, gs008, hban009, key011, wfc014, drawn with `random.Random(20261130)` among non-false-premise drafts (rule H3: the holdout keeps exactly one false premise), at most one abstention, five different banks. The corpus is unchanged.
+- **Labelling sample runs** (Niharika; 40 tune questions from `label.py sample --n 40`, saved Cohere top 5):
+
+  | Model (host) | Run | Parse failures | False abstentions | Code-scored correct, strict / lenient | Cost |
+  |---|---|---|---|---|---|
+  | Claude Haiku 5.5 (Anthropic) | d1d796b76e22 | 0 | 8 | 20 / 20 of 20 | $0.03 |
+  | GPT-5.6 Sol (OpenAI) | 09c252e24cc0 | 0 | 7 | 23 / 23 of 24 | $0.62 |
+  | Llama 4 Maverick (Parasail) | e3c0d775161d | 1 | 4 | 21 / 22 of 26 | $0.03 |
+
+  - Accuracy counts answered questions only, so cautious models look better; the trustworthy rate (X4) is the fair comparison.
+  - Haiku and Sol abstained on the same 7 questions. 5 are retrieval misses (gold not in the top 5). gs007 counts as a retrieval hit but its chunk lacks the Q2 figure the question needs: recall (T1) credits any gold quote, so it overstates evidence for multi-fact questions; coverage@k should be reported beside it.
+  - hban005: Sol answered "increased 30.0%" (gold -12.9%), citing a real 10-Q sentence that gives the year-over-year change. The citation passes C1; only the judge's support check (S1) can catch it.
+  - 2 of 216 citations (both Llama) are in the prompt but not in the filing as written: the chunker joins a section heading to table rows, so a faithful copy fails C1 (decision 4).
+  - The three runs give 386 items to label (176 citation support, 195 rubric, 10 premise, 5 choice).
+- **N4a, rounded answers** (proposal): an answer wrong at face value but equal to the gold rounded to the model's own precision (3+ significant digits) is tagged `rounded`. Wrong for strict accuracy, X4 and X5; a lenient accuracy counting it is reported beside strict. Scale errors stay wrong. Closes the open 'partial credit' decision; 1 of 51 numeric answers so far (Llama, key001: $153.1bn for $153,089mn).
+- **Judge j2 and X4** (team decisions 30 Nov): for citation support the judge also sees the passage the quote comes from, as context only (which table, column, period); the label is about the quote. Human label sheets show the same text. X4 counts partial support as not supported, with a lenient rate beside it.
+- **T8, top 5 vs top 20** (registered 30 Nov before any result): Haiku on the 40 sample questions plus the 9 verified tune abstention questions at k = 5 and k = 20; k = 20 is adopted if it gets 3+ more correct without more harmful answers. Run by Ciara. `run.py` gained `--k` and `--temperature none`.
 - **Found: hybrid fusion uses too few candidates** (Ciara). `Index.ranking` fuses only the top `depth` of BM25 and dense, not the top 200 (`CANDIDATES`) its docstring describes. `search(k=5)` therefore fuses just the top 5 of each, and hybrid recall depends on how deep you ask (recall@5 0.28 at depth 20, 0.21 at depth 200). Dense and the reranker are unaffected. Not fixed yet (decision 3).
 
 ### In progress
 | Item | Owner |
 |---|---|
-| Re-verify pnc009 and pnc010 | Ciara |
-| First real model runs on tune questions with the saved Cohere retrieval | Niharika & Ciara |
-| C1 re-chunking for the questions whose gold chunk is outside dense's top 50 | Niharika |
-| Judge open points, then human labelling for kappa | Ciara & Niharika |
+| T8: Haiku at k = 20, then the decision | Ciara |
+| Judge runner (calls the judge on the units `label.py` builds; output for `kappa.py`) | Niharika |
+| Label sheets after T8, then labelling and the J4 check | Ciara & Niharika |
+| Verify the 25 wave-2 drafts; pnc009 and pnc010 (decision 2) | Ciara |
+| After verification: retrieval for the new questions; holdout scored once | Niharika |
+| C1 re-chunking for the 12 questions outside dense's top 50, or record as a limitation (decision 6) | Niharika |
 
 ### Decisions needed
-1. **Two T5s.** Niharika's T5 (Cohere, adopted) is on `nov23-week`; Ciara's T5-T6 (C2a, bge-base) is on `reranker-c2a`, and both branches add `src/rerank.py`. Proposal: keep Niharika's T5 as the rule; record C2a as a completed, not-adopted run in the changelog and in `docs/reranker_c2a_results.md`; rename Ciara's script (e.g. `src/rerank_bge_base.py`) so the branches merge.
-2. **Record of what was seen.** T5 says the Cohere decision was taken before any bge result was seen. That is true of bge-reranker-v2-m3; Ciara's bge-reranker-base result (a different model) had been seen on 29 Nov. Proposal: add one sentence saying so, so the record is exact. It does not change the decision.
+1. **Resolved: two T5s and the record of what was seen.** Merged as proposed (PR #22): Cohere is T5; C2a is T6-T7 with `src/rerank_bge_base.py`; T5 says Ciara's bge-base result had been seen on 29 Nov.
+2. **Sign wording (pnc009, pnc010).** Prompt v2 rule 4 already tells every model "Use a negative number for a decrease", and 11 of the 16 questions with a negative gold are verified without stating it. Proposal: verify both, citing rule 4. Adding the sentence would change the retrieval query, so it would have to be done for all 16 with their retrieval redone.
 3. **Hybrid fusion depth:** fix `Index.ranking` to fuse the top `CANDIDATES` of each ranking whatever `k` is, and re-report hybrid. Hybrid is not in the adopted setup, so this does not block the runs.
-4. **Recall@5 0.69 against the 0.80 gate.** The gate is not moved (T3). Proposal: report the reranked setup as it is, and add the gold-context condition (model given the gold passage) so reasoning errors can be separated from retrieval misses.
+4. **Quotes stitched by the chunker (C1).** Proposal: a quote also counts as found if it appears word for word in a chunk the model was shown from that document. Scoring re-runs from the logs, so this can be decided later.
+5. **Recall@5 0.69 against the 0.80 gate.** The gate is not moved (T3). Proposal: report the reranked setup as it is, and add the gold-context condition (model given the gold passage) so reasoning errors can be separated from retrieval misses; the labelling runs show why (shared abstentions, hban005).
+6. **C1 re-chunking, or record it as a limitation.** It would change every chunk and every retrieval number.
+7. **Resolved (6 Dec): question set frozen at 125** (100 tune, 25 holdout; split fingerprint `ab3db14b80c7`). No new questions; adding any later would re-run every model. Ciara verified the 25 wave-2 drafts on 6 Dec (PR #24): 124 of 125 verified, hban009 needs a rubric fix (accept a $0.8-0.9bn decline) before the holdout is scored.
+8. **BM25 baseline** (planned 9 Nov, not since): build it or record it as dropped.
+9. **Judge model and price.** Gemini 4 Argon's promotional pricing ended 30 Nov; confirm the dated model and the host before the judge pass.
+10. **Sign-off of spec 1.1:** C1 zero-width amendment, N4a, S1 passage, X4 partial, T5-T8.
 
 ### Next week
-- pnc009 and pnc010 re-verified; question set frozen.
-- Spec T5 reconciled and both reranker branches merged.
-- First real runs on tune questions with the saved reranked top 5.
-- C1 re-chunking measured on the 12 questions whose gold chunk is outside dense's top 50.
+- T8 decided; label sheets generated; both label; J4, then the judge pass and J5-J7.
+- Judge runner built and tried on the labelling sample.
+- Wave-2 drafts and pnc009/pnc010 verified; retrieval for the new questions; holdout recall scored once.
+- Final model list (dated ids, hosts, prices) and budget.
+- Main runs once the question set is final; X4/X5 results code.
 
 ---
 

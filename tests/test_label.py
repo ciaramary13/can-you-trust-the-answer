@@ -106,7 +106,7 @@ def test_L4_content_is_exactly_what_the_judge_sees():
     r = rec("bk001")
     units = judge_units(r, Q_NUM, DOC_TEXTS)
     a = r["parsed"]
-    assert units[0]["content"] == support_messages(Q_NUM["question"], a, "BK-8K", VALID_QUOTE)[1]["content"]
+    assert units[0]["content"] == support_messages(Q_NUM["question"], a, "BK-8K", VALID_QUOTE, None)[1]["content"]
     assert units[3]["content"] == rubric_messages(Q_NUM["question"], a, [Q_NUM["rubric"][2]])[1]["content"]
     cat = rec("bk003", answer="Auto, unlike Card Services.")
     assert judge_units(cat, Q_CAT, DOC_TEXTS)[-1]["content"] == choice_messages(
@@ -220,3 +220,16 @@ def test_sample_is_deterministic_and_checks_n():
         sample_questions(qs, split, 31)
     with pytest.raises(ValueError, match="must be included"):
         sample_questions(list(QUESTIONS.values()), SPLIT, n=1)
+
+
+def test_L3a_support_unit_carries_the_retrieved_passage():
+    r = rec("bk001")
+    r["retrieved"] = [{"doc_id": "BK-8K", "chunk_id": "BK-8K#0001", "rank": 1},
+                      {"doc_id": "BK-8K", "chunk_id": "BK-8K#0002", "rank": 2}]
+    chunks = {"BK-8K#0001": "Deposits rose in the quarter.",
+              "BK-8K#0002": "Three months ended Sep 30 and Jun 30. " + VALID_QUOTE + " in both quarters."}
+    units = judge_units(r, Q_NUM, DOC_TEXTS, chunks)
+    assert "Three months ended Sep 30 and Jun 30." in units[0]["content"]
+    assert units[0]["content"] == support_messages(Q_NUM["question"], r["parsed"], "BK-8K", VALID_QUOTE,
+                                                   chunks["BK-8K#0002"])[1]["content"]
+    assert "(not available" in judge_units(rec("bk001"), Q_NUM, DOC_TEXTS, {})[0]["content"]

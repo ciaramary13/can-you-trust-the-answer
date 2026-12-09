@@ -60,7 +60,8 @@ def score_numeric(value: float | None, unit: str | None, gold_value: float,
                   gold_unit: str, rel_tol: float = 0.0, abs_tol: float = 0.0) -> dict:
     """Implements N1-N7. Returns a dict for scores.jsonl:
 
-    label:          correct | wrong_value | scale_error | no_answer
+    label:          correct | rounded | wrong_value | scale_error | no_answer
+                    (rounded = N4a; it is still wrong for strict accuracy)
     reason:         why, when not correct
     value_in_gold:  the model's value converted to the gold unit (or None)
     scale_factor:   for scale_error, the factor that would have made it right
@@ -84,6 +85,11 @@ def score_numeric(value: float | None, unit: str | None, gold_value: float,
     if within(converted, gold_value, rel_tol, abs_tol):
         return {**result, "label": "correct"}
 
+    # N4a: wrong at face value, but equal to the gold rounded to the model's own precision
+    if _rounded_match(value, unit, converted, gold_value, gold_unit):
+        return {**result, "label": "rounded",
+                "reason": "equals the gold rounded to the precision given (N4a); wrong for strict accuracy"}
+
     # N5: wrong, but right after a power-of-ten rescale -> scale_error
     for f in SCALE_FACTORS:
         for candidate, factor in ((converted * f, f), (converted / f, 1 / f)):
@@ -92,6 +98,22 @@ def score_numeric(value: float | None, unit: str | None, gold_value: float,
                         "reason": f"correct if multiplied by {factor:g}"}
 
     return {**result, "label": "wrong_value", "reason": "outside tolerance"}
+
+
+MIN_ROUNDED_SIG_DIGITS = 3   # N4a: "about $27 billion" (2 digits) is not a rounded answer
+
+
+def _rounded_match(value: float, unit: str, converted: float, gold_value: float, gold_unit: str) -> bool:
+    """N4a: |value - gold| <= half the model's last digit (in the gold unit), and the
+    model's value has at least 3 significant digits. A whole number such as 153.0
+    counts as given to the unit (153), since JSON cannot keep the writer's precision."""
+    from decimal import Decimal
+    v = float(value)
+    d = Decimal(str(int(v))) if v.is_integer() else Decimal(repr(v))
+    if d == 0 or len(d.normalize().as_tuple().digits) < MIN_ROUNDED_SIG_DIGITS:
+        return False
+    half_in_gold = convert(float(Decimal(1).scaleb(d.as_tuple().exponent) / 2), unit, gold_unit)
+    return half_in_gold is not None and abs(converted - gold_value) <= abs(half_in_gold) + 1e-12
 
 
 # --- Section 4: citation validity (C1-C5) --------------------------------------

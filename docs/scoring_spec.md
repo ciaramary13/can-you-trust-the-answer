@@ -41,11 +41,12 @@ Every rule has an ID. Scorer functions name the rules they implement in their do
 - **N2a** Relative tolerance is allowed only on calculation-type questions (calculation, quarterly_comparison, synthesis). A lookup uses the absolute half-digit rule of N2, so a rounded answer can never pass (N4). Enforced by `src/schema.py`.
 - **N3**  Calculation questions: tolerance is set per question in the gold record and must accept any answer computed from the inputs as printed (rounding at intermediate steps). The gold record states why the tolerance was chosen.
 - **N4**  Rounded answers are scored at face value. "About $25.5 billion" for a printed 25,511 ($mn) is wrong_value under N2.
+- **N4a** Rounded answers (proposal, 30 Nov 2026). An answer that is wrong under N2/N3 but equals the gold rounded to the precision the model gave (|value - gold| <= half the model's last digit, after unit conversion), with at least 3 significant digits, is labelled `rounded`. It stays wrong for strict accuracy, the trustworthy rate (X4) and the ranking (X5). A second, lenient accuracy counting `rounded` as correct is reported next to strict accuracy. Scale errors (N5) are not `rounded`. A whole-number value counts as given to the unit (JSON cannot keep trailing zeros).
 - **N5**  Scale error: wrong under N2/N3, but correct after multiplying or dividing by 100, 1e3, 1e6 or 1e9 -> scored wrong, tagged scale_error.
 - **N6**  No value given when one was required -> scored wrong, tagged no_answer.
 - **N7**  Sign matters. A decline reported as a positive change is wrong_value.
 
-Labels: correct | wrong_value | scale_error | no_answer
+Labels: correct | rounded (N4a; wrong for strict accuracy) | wrong_value | scale_error | no_answer
 
 ## 3. Categorical answers   (gold is a name, e.g. a segment)
 - **K1**  Correct if the answer contains one entry of the gold's accepted_answers list (after lower-casing and whitespace normalisation, whole words) and no entry from its rejected_answers list.
@@ -62,7 +63,7 @@ Labels: correct | wrong_value | scale_error | no_answer
 - **C6**  A citation to a document the model was never shown (not in its retrieved or provided documents) is invalid, reason `unretrieved`. The quote may be real, but the model did not take it from its evidence, so it is not grounded.
 
 ## 5. Citation support   (LLM judge)
-- **S1**  For each valid citation, the judge decides whether the quote supports the answer's main claim: supported | partial | not_supported.
+- **S1**  For each valid citation, the judge decides whether the quote supports the answer's main claim: supported | partial | not_supported. The judge sees the question, the answer, the quote and the PASSAGE the quote comes from (the first retrieved chunk, in rank order, from the cited document that contains it, as the model saw it). The passage is context only, to tell which table, row, column, period or unit the quote refers to; the label is about what the quote supports (decided 30 Nov 2026, judge prompt j2).
 - **S2**  Judge model is from a different family than every model under test.
 - **S3**  Judge prompt is versioned; its hash is recorded with every judge score.
 
@@ -105,6 +106,15 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - **J5**  Judge vs. reconciled human kappa >= 0.61, per item type (S1, F1, R1 separately).
 - **J6**  Judge kappa no more than 0.10 below human-human kappa.
 - **J7**  Raw agreement >= 80%. Gwet's AC1 is reported with every kappa (prevalence paradox).
+- **J4a**  Round 2 after round 1 failed J4 for support (7 Dec 2026, Niharika; signed off by Ciara on 7 Dec, together with the round-1 reconciliation and j3, before round 2 was labelled). Written after the round-1 agreement was seen and before any round-2 item exists.
+  - Round 1 (`labels/r1/`, judge prompt j2): support kappa 0.34 (fails J4); rubric_mention 0.69 and rubric_must_not 0.65 pass; premise (15 items) and choice (8) are too few to test and are reported as not tested.
+  - Round 1 is reconciled under the j2 rules (`labels/r1/reconcile.xlsx`); each disagreement gets a reason code (MISREAD, CALC, PART, RULE, disputed). The reconciled labels are the reference for J5-J7 on rubric items.
+  - Support fix: one or two clarifying sentences for the support task, taken from the reconciliation reasons, become judge prompt j3 (support only; rubric, premise and choice stay j2). j3 is written here before round 2 starts.
+  - Round 2, support only: the three labelling models run at k = 5 (the main setting) on 30 verified, answerable tune questions not in round 1, chosen by seeded draw; 100 support items are sampled at random with at most 4 per question (fixed seed, written here before sampling). Both label blind under j3; J4 is checked again; if it passes, the judge (j3) labels the same items for J5-J7.
+  - **Decided 7 Dec (before any round-2 run):** support is judged per part of the main claim, as the j2 wording "(or the part of it this citation is offered for)" already said. Round-1 reconciliation had instead coded 56 of the 74 support disagreements PART and labelled them partial; that reading is not adopted, and the round-1 support labels are used only to write j3, not for J5-J7.
+  - **j3** (`src/judge.py`, support task only; rubric, premise and choice text unchanged, so their round-1 J5-J7 results carry over): each quote is judged against the part of the answer it is offered for (the part that states what the quote states); it is not marked down because other parts rest on other quotes; a calculated figure is supported if the quote states every input; partial = an extra step the quote does not provide, or only some inputs; not_supported = matches no part of the main claim, is about something else, or contradicts the answer.
+  - **Round-2 questions (fixed 7 Dec, before any run):** all 29 tune questions that are verified, not abstention, not in round 1 and in `data/retrieval/cohere_tune.jsonl`: bac004, bac006, bac011, citi003, citi006, gs004, hban001, hban002, hban006, jpm007, jpm017, key005, key007, key008, ms008, mtb003, mtb004, pnc001, pnc003, rf001, rf002, rf005, schw002, schw003, wfc002, wfc008, wfc009, wfc011, wfc012. Haiku, Sol and Llama at k = 5, same settings as round 1. 100 support items sampled with at most 4 per question, seed 20261207.
+  - If support fails J4 again: the judge's support labels are reported as not validated. Citation results then rest on the code checks (C1-C6: quote found verbatim in a retrieved chunk of the cited document), and judge-based support is reported as exploratory only. Merging partial into supported does not avoid this: on round 1 it gives 90% raw agreement but kappa about 0.05.
 
 ------------------------------------------------------------------------------
 ## 9b. Tune / holdout split   (Stuart, 29 Oct: hold out ~20%)
@@ -116,9 +126,16 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - **X1**  Each dimension: count, n, and a 95% Wilson interval (proportions with small n).
 - **X2**  Model comparisons on the same questions use paired tests (McNemar).
 - **X3**  Every scores file records: spec version, scorer git commit, judge prompt hash, corpus lock hash, run_id.
-- **X4**  trustworthy = (answer_attempt and numeric/categorical correct and fully_valid citations and all citations supported and rubric_pass) or correct_abstain. Parse failures are not trustworthy.
+- **X4**  trustworthy = (answer_attempt and numeric/categorical correct and fully_valid citations and all citations supported and rubric_pass) or correct_abstain. Parse failures are not trustworthy. A citation labelled partial counts as not supported in this, the headline rate; a lenient rate in which partial counts as supported is reported beside it (decided 30 Nov 2026).
 
 - **X5**  Ranking: models are ranked by trustworthy-answer rate (X4) with a 95% Wilson interval. Tiers: a model shares the top tier unless it is significantly worse than the best model on a paired McNemar test (alpha 0.05). Rank ranges come from 10,000 bootstrap resamples of the questions. Within a tier, ties are broken by fewer missed abstentions, then by lower cost. With the pilot's sample size, tiers are expected to be wide and are reported as directional.
+- **X6**  Main-run details (proposed 7 Dec 2026, before any main run; `src/results.py`):
+  - Repeats: each model runs twice (`run.py --repeat 2` gives the second run its own run_id). Headline rates, Wilson intervals, McNemar tests and the ranking use repeat 1 only; repeat 2 is reported as stability (its rate and the share of questions with the same X4 outcome as repeat 1).
+  - Amended 9 Dec 2026, before any repeat-2 call: only repeat 1 is judged, and repeat 2 is not run for this submission (time). Run-to-run stability is therefore not measured; it is listed as a limitation.
+  - Hosts (9 Dec 2026): the five open-weight models other than Llama are served by DeepInfra, because their developers' own hosts may train on prompts and are blocked by the account's data policy. Llama is served by Parasail; the closed models by their developers.
+  - One record per question and model: the last successful call (a resumed run logs its retries).
+  - "Correct" in X4: code label `correct` for numeric and categorical golds; for K1a answers, the judge's `accepted`; questions with neither rely on rubric_pass. For correct_premise questions the judge must also say `corrects` (F1), which the X4 formula does not name.
+  - A judge unit with no label counts against the answer (not supported, not met, violated) and is counted in the tables.
 
 ------------------------------------------------------------------------------
 ## 11. Retrieval
@@ -145,6 +162,26 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
   - Rule: k = 20 is adopted if it gets at least 3 more questions correct than k = 5 and does not increase the harmful count. Otherwise k = 5 stays.
   - If adopted: k = 20 for every model; the labelling sample is re-run at k = 20; the T3 gate is still judged at top 5 and reported as failed; recall@20 (0.82 on tune) is reported as the share of questions whose evidence the model sees, not as passing T3.
   - Limits: one model and about 37 code-scored questions; repeated calls can differ even at temperature 0. A directional check, not a significance test. Decided before the holdout retrieval is scored.
+  - **Amendment (30 Nov 2026, Ciara; proposed, pending Niharika's sign-off):** k = 10 is added as a third option. Written after the k = 5 run `d1d796b76e22` had been seen and before any k = 10 model result. Basis, retrieval only (Cohere, 71 answerable tune questions): recall@5 0.69, recall@10 0.79, recall@20 0.82, so k = 10 gets most of the gain of k = 20 with half the context (cost, and fewer same-bank, same-quarter look-alike tables).
+    - Run: k = 10 on the same questions with the same model and settings as k = 5 and k = 20 above.
+    - Rule: a larger k qualifies if it gets at least 3 more questions correct than k = 5 and does not increase the harmful count. If neither qualifies, k = 5 stays. If one qualifies, it is adopted. If both qualify, k = 10 is adopted unless k = 20 gets at least 3 more questions correct than k = 10 without more harmful answers than k = 10.
+    - If k = 10 is adopted, the consequences above apply with 10 in place of 20; recall@10 (0.79 on tune) is the share of questions whose evidence the model sees. The T3 gate is still judged at top 5 and reported as failed.
+    - Baseline (decided 30 Nov 2026 by Ciara, before any k = 10 or k = 20 result): k = 5 is run fresh on all 49 questions (40 + 9), back to back with k = 10 and k = 20, with the same code and files. It replaces `d1d796b76e22` as the comparison, because the questions file has changed since that run, so that run's setup can no longer be reproduced. `d1d796b76e22` is reported next to it as a check on run-to-run variation.
+  - **Result (30 Nov 2026, Ciara): k = 5 stays, by the rule above.** Runs `1c92f3970ab6` (k = 5), `6416065bad72` (k = 10), `dfb540e2ce50` (k = 20); 49 questions each, cost about $0.15 in total. Counting fixed before results: correct = strict correct; harmful = wrong value, scale error, wrong answer or missed abstention; `rounded` is neither.
+
+    | k | correct | harmful | false abstentions | correct abstentions (of 9) | needs judge |
+    |---|---|---|---|---|---|
+    | 5 | 19 | 0 | 8 | 9 | 13 |
+    | 10 | 20 | 0 | 3 | 9 | 17 |
+    | 20 | 20 | 0 | 3 | 9 | 17 |
+
+    - Neither k = 10 (+1 correct) nor k = 20 (+1) reaches +3, so neither qualifies.
+    - Not captured by the rule: 5 of the 8 false abstentions at k = 5 became answers at k = 10. jpm009 (gold at Cohere rank 9) is correct; ms003 (rank 10), key006 (rank 4), gs007 (rank 2) and citi005 (no gold chunk in the top 20) moved to needs judge, which T8 leaves out. schw004 (rank 11) answered only at k = 20 (needs judge); gs007 abstained again at k = 20.
+    - Two of these (gs007, key006) had the gold chunk in the top 5, so not every false abstention at k = 5 is a retrieval miss.
+    - Open, not decided: judging the 4 k = 10 answers that need the judge. Any use of those labels to revisit k is a decision made after these results were seen and must be labelled as such.
+    - 7 Dec 2026: k = 5 is confirmed for the main runs. The k = 10 amendment was never signed off, but the result is the same under either rule (k = 20 also gains only +1 correct).
+    - Judge-validation sample (J4-J7): the human label sheets (`labels/r1/`) and the judge pass use k = 10 runs executed on 6 Dec on Niharika's machine: `6416065bad72` (Haiku), `b999d14885c1` (Sol), `918def223c6b` (Llama). They are used only to measure whether the judge labels answers as humans do. k is not revisited from them, and the judge labels of the 4 open k = 10 answers are not used for T8.
+    - A run_id is a hash of the run settings, not of one execution, so `6416065bad72` is also the id of Ciara's 30 Nov k = 10 run. The two are separate executions and their answers can differ; the label sheets come from the 6 Dec file.
 
 ------------------------------------------------------------------------------
 ## Changelog
@@ -157,3 +194,11 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-11-30): T5 decision recorded: Cohere Rerank 5 Pro adopted; bge-reranker-v2-m3 run stopped before any result.
 - 1.1-draft (2026-11-30): merged Ciara's reranker-c2a branch; her T5-T6 renumbered T6-T7, her script renamed src/rerank_bge_base.py.
 - 1.1-draft (2026-11-30): T8 (k = 5 vs k = 20 test), written before any k = 20 result.
+- 1.1-draft (2026-11-30): N4a (rounded answers tagged; lenient accuracy reported beside strict), replacing open decision 'partial credit for scale errors': scale errors stay wrong. Pending team sign-off.
+- 1.1-draft (2026-11-30): S1 judge sees the quote's passage as context only (judge prompt j2); X4 headline counts partial support as not supported, with a lenient rate (partial = supported) reported beside it. Team decisions, 30 Nov.
+- 1.1-draft (2026-11-30): T8 amendment proposed: k = 10 added as a third option, written before any k = 10 result. Pending sign-off.
+- 1.1-draft (2026-11-30): T8 result recorded: k = 5 stays by the rule; judge-needed answers at k = 10 noted as open.
+- 1.1-draft (2026-12-07): T8: k = 5 confirmed for the main runs; judge-validation sample recorded (k = 10 runs of 6 Dec); run_id is a settings hash, not an execution id.
+- 1.1-draft (2026-12-07): J4a: reconcile round 1, j3 for support only, round 2 of 100 support items (28 questions with support items, of the 29 fixed) at k = 5, and the fallback if J4 fails again. Signed off by Ciara, 7 Dec.
+- 1.1-draft (2026-12-07): X6 proposed: repeats, last successful call per question, X4 correctness incl. F1. Before any main run.
+- 1.1-draft (2026-12-09): X6 amended before any repeat-2 call: only repeat 1 judged, repeat 2 not run; hosts for open-weight models recorded.

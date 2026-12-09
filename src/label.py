@@ -21,6 +21,9 @@ Design choices (each can be overturned by the team):
       A parse failure, API error or abstention gives the judge nothing to decide:
       it is already scored by code (O2, A1).
   L3  Only VALID citations get a support unit (S1: C1-C6 first, then the judge).
+  L3a A support unit carries its PASSAGE (S1, judge j2): the first retrieved chunk
+      (in rank order) from the cited document whose text contains the quote, as the
+      model saw it; None when no retrieved chunk contains it.
   L4  Each row shows exactly the text the judge gets for that unit (the user
       message from src/judge.py), and instructions.md holds the judge's own
       instructions (J1, J5: like is compared with like). For rubric rows the
@@ -50,7 +53,7 @@ from typing import Iterable, Mapping
 
 from judge import COMMON, TASKS, choice_messages, premise_messages, rubric_messages, support_messages
 from kappa import LABEL_SETS
-from scoring import abstention_outcome, score_categorical, score_citations
+from scoring import abstention_outcome, normalize, score_categorical, score_citations
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LABELLERS = ("niha", "ciara")
@@ -87,7 +90,20 @@ def rubric_item_type(rubric_type: str) -> str:
     raise ValueError(f"unknown rubric item type {rubric_type!r}")
 
 
-def judge_units(rec: Mapping, q: Mapping, doc_texts: Mapping[str, str]) -> list[dict]:
+def passage_for(rec: Mapping, doc_id: str, quote: str, chunk_texts: Mapping[str, str] | None) -> str | None:
+    """L3a: the retrieved chunk (rank order) from doc_id that contains the quote."""
+    if not chunk_texts:
+        return None
+    nq = normalize(quote)
+    for r in sorted(rec.get("retrieved", []), key=lambda r: r.get("rank", 0)):
+        text = chunk_texts.get(r.get("chunk_id"))
+        if r["doc_id"] == doc_id and text and nq in normalize(text):
+            return text
+    return None
+
+
+def judge_units(rec: Mapping, q: Mapping, doc_texts: Mapping[str, str],
+                chunk_texts: Mapping[str, str] | None = None) -> list[dict]:
     """Every unit the judge decides for one logged call. rec is a run-log record
     as a dict (runlog.CallRecord.model_dump()). Each unit: item_type, unit (a
     stable name within the call) and content (what the judge's user message says)."""
@@ -102,7 +118,8 @@ def judge_units(rec: Mapping, q: Mapping, doc_texts: Mapping[str, str]) -> list[
     for i, (cit, row) in enumerate(zip(a["citations"], checked["citations"])):
         if row["valid"]:
             units.append({"item_type": "support", "unit": f"citation:{i}",
-                          "content": support_messages(q["question"], a, cit["doc_id"], cit["quote"])[1]["content"]})
+                          "content": support_messages(q["question"], a, cit["doc_id"], cit["quote"],
+                                                      passage_for(rec, cit["doc_id"], cit["quote"], chunk_texts))[1]["content"]})
     for i, item in enumerate(q.get("rubric") or [], start=1):
         units.append({"item_type": rubric_item_type(item["type"]), "unit": f"rubric:r{i}",
                       "content": rubric_messages(q["question"], a, [item])[1]["content"]})
@@ -126,7 +143,8 @@ def item_id(rec: Mapping, unit: str) -> str:
 
 
 def build_items(records: Iterable[Mapping], questions: Mapping[str, dict], doc_texts: Mapping[str, str],
-                split: Mapping[str, str] | None = None) -> list[dict]:
+                split: Mapping[str, str] | None = None,
+                chunk_texts: Mapping[str, str] | None = None) -> list[dict]:
     items, seen = [], set()
     for rec in records:
         qid = rec["question_id"]
@@ -136,7 +154,7 @@ def build_items(records: Iterable[Mapping], questions: Mapping[str, dict], doc_t
         if key in seen:
             raise ValueError(f"{key} is logged twice; label one call per question and system")
         seen.add(key)
-        for u in judge_units(rec, questions[qid], doc_texts):
+        for u in judge_units(rec, questions[qid], doc_texts, chunk_texts):
             items.append({"item_id": item_id(rec, u["unit"]), "item_type": u["item_type"],
                           "content": u["content"], "question_id": qid, "run_id": rec["run_id"],
                           "system": rec["system"], "model_version": rec.get("model_version", ""),
@@ -230,11 +248,13 @@ def main(argv=None) -> None:
         print(" ".join(ids))
         return
     from run import load_doc_texts
-    from runlog import read_records
-    records = [r.model_dump() for p in args.logs for r in read_records(p)]
+    from runlog import final_records, read_records
+    records = [r.model_dump() for p in args.logs for r in final_records(read_records(p))]
     doc_ids = ({r["doc_id"] for rec in records for r in rec["retrieved"]}
                | {c["doc_id"] for rec in records if rec["parsed"] for c in rec["parsed"]["citations"]})
-    items = build_items(records, questions, load_doc_texts(doc_ids), split)
+    from chunker import read_chunks
+    chunk_texts = {c.chunk_id: c.text for c in read_chunks()}
+    items = build_items(records, questions, load_doc_texts(doc_ids), split, chunk_texts)
     paths = write_sheets(items, args.out, args.labellers, args.seed)
     print(summary(items))
     for name, p in paths.items():
