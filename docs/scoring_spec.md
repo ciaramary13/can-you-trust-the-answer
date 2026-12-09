@@ -131,6 +131,8 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - **X5**  Ranking: models are ranked by trustworthy-answer rate (X4) with a 95% Wilson interval. Tiers: a model shares the top tier unless it is significantly worse than the best model on a paired McNemar test (alpha 0.05). Rank ranges come from 10,000 bootstrap resamples of the questions. Within a tier, ties are broken by fewer missed abstentions, then by lower cost. With the pilot's sample size, tiers are expected to be wide and are reported as directional.
 - **X6**  Main-run details (proposed 7 Dec 2026, before any main run; `src/results.py`):
   - Repeats: each model runs twice (`run.py --repeat 2` gives the second run its own run_id). Headline rates, Wilson intervals, McNemar tests and the ranking use repeat 1 only; repeat 2 is reported as stability (its rate and the share of questions with the same X4 outcome as repeat 1).
+  - Amended 9 Dec 2026, before any repeat-2 call: only repeat 1 is judged, and repeat 2 is not run for this submission (time). Run-to-run stability is therefore not measured; it is listed as a limitation.
+  - Hosts (9 Dec 2026): the five open-weight models other than Llama are served by DeepInfra, because their developers' own hosts may train on prompts and are blocked by the account's data policy. Llama is served by Parasail; the closed models by their developers.
   - One record per question and model: the last successful call (a resumed run logs its retries).
   - "Correct" in X4: code label `correct` for numeric and categorical golds; for K1a answers, the judge's `accepted`; questions with neither rely on rubric_pass. For correct_premise questions the judge must also say `corrects` (F1), which the X4 formula does not name.
   - A judge unit with no label counts against the answer (not supported, not met, violated) and is counted in the tables.
@@ -199,3 +201,4 @@ Adopted 2 Nov from docs/kappa_threshold.md (Stuart asked the team to choose, 29 
 - 1.1-draft (2026-12-07): T8: k = 5 confirmed for the main runs; judge-validation sample recorded (k = 10 runs of 6 Dec); run_id is a settings hash, not an execution id.
 - 1.1-draft (2026-12-07): J4a: reconcile round 1, j3 for support only, round 2 of 100 support items (28 questions with support items, of the 29 fixed) at k = 5, and the fallback if J4 fails again. Signed off by Ciara, 7 Dec.
 - 1.1-draft (2026-12-07): X6 proposed: repeats, last successful call per question, X4 correctness incl. F1. Before any main run.
+- 1.1-draft (2026-12-09): X6 amended before any repeat-2 call: only repeat 1 judged, repeat 2 not run; hosts for open-weight models recorded.

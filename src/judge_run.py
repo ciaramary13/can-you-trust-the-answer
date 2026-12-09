@@ -64,16 +64,24 @@ def label_of(verdict) -> str:
 
 def judge_items(items: list[dict], questions: Mapping[str, dict], client, model: str,
                 temperature: float | None, out: Path, parse_tries: int = 3,
-                price_in: float | None = None, price_out: float | None = None) -> Path:
-    """Call the judge on every item not yet in `out`; append one line per item (G3, G5)."""
+                price_in: float | None = None, price_out: float | None = None, workers: int = 1) -> Path:
+    """Call the judge on every item not yet in `out`; append one line per item (G3, G5).
+    workers > 1 judges several items at once (threads); lines are still written one at a
+    time by this thread, so the file stays one JSON object per line."""
     from run import call_with_retries
     done = set()
     if out.exists():
         done = {json.loads(l)["item_id"] for l in out.read_text(encoding="utf-8").splitlines() if l.strip()}
     out.parent.mkdir(parents=True, exist_ok=True)
-    for i, it in enumerate(items, 1):
-        if it["item_id"] in done:
-            continue
+    todo = [(i, it) for i, it in enumerate(items, 1) if it["item_id"] not in done]
+
+    def write(i, it, line):
+        with out.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(line, ensure_ascii=False) + "\n")
+        # G6: progress only, never the label: the labellers watch this console (J1 blind).
+        print(f"  {i}/{len(items)} {it['item_type']}{'' if line['label'] else ': FAILED (blank)'}")
+
+    def judge_one(it):
         task = TASK_OF[it["item_type"]]
         rubric = [rubric_item_of(it, questions[it["question_id"]])] if task == "rubric" else None
         messages = _messages(task, it["content"])
@@ -103,10 +111,18 @@ def judge_items(items: list[dict], questions: Mapping[str, dict], client, model:
                 "judge_prompt_version": JUDGE_PROMPT_VERSION, "judge_prompt_hash": judge_prompt_hash(),
                 "temperature": temperature, "attempts": attempts,
                 "input_tokens": tin_all, "output_tokens": tout_all, "cost_usd": cost}
-        with out.open("a", encoding="utf-8", newline="\n") as fh:
-            fh.write(json.dumps(line, ensure_ascii=False) + "\n")
-        # G6: progress only, never the label: the labellers watch this console (J1 blind).
-        print(f"  {i}/{len(items)} {it['item_type']}{'' if label else ': FAILED (blank)'}")
+        return line
+
+    if workers <= 1:
+        for i, it in todo:
+            write(i, it, judge_one(it))
+    else:
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(judge_one, it): (i, it) for i, it in todo}
+            for f in as_completed(futures):
+                i, it = futures[f]
+                write(i, it, f.result())
     return out
 
 
@@ -146,6 +162,7 @@ def main(argv=None) -> None:
     r.add_argument("--provider", required=True, help="the one host to pin (X3)")
     r.add_argument("--temperature", type=_temperature, default=0.0)
     r.add_argument("--parse-tries", type=int, default=3)
+    r.add_argument("--workers", type=int, default=1, help="items judged at once (threads)")
     r.add_argument("--price-in", type=float)
     r.add_argument("--price-out", type=float)
     c = sub.add_parser("csv")
@@ -172,7 +189,7 @@ def main(argv=None) -> None:
     out = RUNS_DIR / f"judge_{judge_id}.jsonl"
     print(f"{len(items)} items from {len(args.logs)} logs -> {out}")
     judge_items(items, questions, OpenRouterClient(args.provider), args.model, args.temperature, out,
-                args.parse_tries, args.price_in, args.price_out)
+                args.parse_tries, args.price_in, args.price_out, args.workers)
     lines = [json.loads(l) for l in out.read_text(encoding="utf-8").splitlines() if l.strip()]
     failed = sum(1 for l in lines if l["label"] is None)
     cost = sum(l["cost_usd"] or 0 for l in lines)

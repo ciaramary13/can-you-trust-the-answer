@@ -11,8 +11,9 @@ Design choices (each can be overturned by the team):
       system, repeats are ordered by their first call's timestamp: repeat 1 is the
       earliest. Headline rates, Wilson intervals (X1), McNemar tests (X2) and the
       ranking (X5) use repeat 1 only, so every model is measured once on the same
-      questions. Later repeats are reported as stability: their rates and the share
-      of questions whose trustworthy outcome matches repeat 1.
+      questions. Only repeat 1 is judged. Later repeats are reported as stability: the
+      share of questions whose code-checked outcome (abstention outcome, code answer
+      label, citation validity) matches repeat 1.
   R2  One record per question and system: the last successful call (runlog.final_records).
   R3  Correctness for X4: numeric and categorical golds use the code label (`correct`;
       `rounded` is not correct, N4a); a categorical answer sent to the judge (K1a) is
@@ -206,17 +207,20 @@ def summarise(rows_by_sys: dict[str, list[list[dict]]], costs: dict[str, float],
         lo, hi = rr[int(0.025 * (len(rr) - 1))], rr[int(0.975 * (len(rr) - 1))]
         lines.append(f"| {i} | {s} | {rate[s]:.0%} | {b} / {c} | {p:.3g} | {tier} | {lo}-{hi} |")
 
-    # Stability across repeats (R1).
+    # Stability across repeats (R1): code-checked outcome only, because only repeat 1 is judged.
+    def code_outcome(x):
+        return (x["outcome"], x["answer"], x["fully_valid"])
     rep_lines = []
     for s, reps in rows_by_sys.items():
         if len(reps) > 1:
-            first = {x["question_id"]: x["trust_strict"] for x in reps[0]}
+            first = {x["question_id"]: code_outcome(x) for x in reps[0]}
             for k, r in enumerate(reps[1:], start=2):
-                same = sum(first.get(x["question_id"]) == x["trust_strict"] for x in r)
-                rep_lines.append(f"| {s} | {k} | {sum(x['trust_strict'] for x in r)}/{len(r)} | {same}/{len(r)} |")
+                same = sum(first.get(x["question_id"]) == code_outcome(x) for x in r)
+                rep_lines.append(f"| {s} | {k} | {same}/{len(r)} |")
     if rep_lines:
-        lines += ["", "Repeats (stability; not used for the headline or the ranking):", "",
-                  "| System | Repeat | X4 strict | Same outcome as repeat 1 |", "|---|---|---|---|", *rep_lines]
+        lines += ["", "Repeats (stability on the code checks: outcome, code answer label and citation validity; "
+                  "not used for the headline or the ranking):", "",
+                  "| System | Repeat | Same code-checked outcome as repeat 1 |", "|---|---|---|", *rep_lines]
     return "\n".join(lines)
 
 
